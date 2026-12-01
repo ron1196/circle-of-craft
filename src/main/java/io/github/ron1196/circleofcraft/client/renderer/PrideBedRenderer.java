@@ -27,7 +27,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 @OnlyIn(Dist.CLIENT)
 public class PrideBedRenderer implements BlockEntityRenderer<PrideBedBlockEntity> {
 
-    private static final ResourceLocation TEXTURE = CircleOfCraftMod.id("textures/entity/pride_bed.png");
+    private static final ResourceLocation TEXTURE = CircleOfCraftMod.id("textures/entity/pride_bed/pride_bed.png");
 
     private final ModelPart headRoot;
     private final ModelPart footRoot;

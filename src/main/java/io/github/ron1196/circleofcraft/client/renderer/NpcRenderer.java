@@ -20,7 +20,7 @@ public class NpcRenderer extends MobRenderer<Mob, EntityModel<Mob>> {
             float shadowRadius,
             float scale) {
         super(context, model, shadowRadius);
-        this.texture = CircleOfCraftMod.id("textures/entity/" + textureName + ".png");
+        this.texture = CircleOfCraftMod.id("textures/entity/" + textureName + "/" + textureName + ".png");
         this.scale = scale;
     }
 

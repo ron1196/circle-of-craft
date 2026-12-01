@@ -1,11 +1,15 @@
 {
   "type": "circleofcraft:upendi",
   "generator": {
-    "type": "minecraft:noise",
+    "type": "circleofcraft:classic",
+    "layout": "upendi",
+    "settings": "circleofcraft:upendi",
     "biome_source": {
-      "type": "minecraft:fixed",
-      "biome": "circleofcraft:upendi"
-    },
-    "settings": "circleofcraft:upendi"
+      "type": "circleofcraft:classic",
+      "layout": "upendi",
+      "biomes": [
+        "circleofcraft:upendi"
+      ]
+    }
   }
 }

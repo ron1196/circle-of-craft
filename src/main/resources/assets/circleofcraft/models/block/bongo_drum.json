@@ -1,1 +1,22 @@
-{"parent":"minecraft:block/cube_column","textures":{"end":"circleofcraft:block/drum_top","side":"circleofcraft:block/drum_side"}}
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "circleofcraft:block/drum_side",
+    "end": "circleofcraft:block/drum_top",
+    "side": "circleofcraft:block/drum_side"
+  },
+  "elements": [
+    {
+      "from": [1, 0, 1],
+      "to": [15, 12, 15],
+      "faces": {
+        "down": { "texture": "#end", "cullface": "down" },
+        "up": { "texture": "#end" },
+        "north": { "texture": "#side" },
+        "south": { "texture": "#side" },
+        "west": { "texture": "#side" },
+        "east": { "texture": "#side" }
+      }
+    }
+  ]
+}

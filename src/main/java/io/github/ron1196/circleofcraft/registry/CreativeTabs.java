@@ -160,7 +160,11 @@ public class CreativeTabs {
                         output.accept(ModItems.YAM.get());
                         output.accept(ModItems.MAIZE_STALKS.get());
                         // Decorative block entities
-                        output.accept(ModItems.HYENA_HEAD_ITEM.get());
+                        for (int hyenaType = 0; hyenaType < 4; hyenaType++) {
+                            ItemStack head = new ItemStack(ModItems.HYENA_HEAD_ITEM.get());
+                            head.getOrCreateTagElement("BlockEntityTag").putInt("HyenaType", hyenaType);
+                            output.accept(head);
+                        }
                         // Dyeable rugs
                         output.accept(ModItems.RUG_WHITE_ITEM.get());
                         output.accept(ModItems.RUG_LIGHT_GRAY_ITEM.get());
@@ -393,6 +397,10 @@ public class CreativeTabs {
                 output.accept(ModItems.GIRAFFE_SPAWN_EGG.get());
                 output.accept(ModItems.RHINO_SPAWN_EGG.get());
                 output.accept(ModItems.GEMSBOK_SPAWN_EGG.get());
+                output.accept(ModItems.WILDEBEEST_SPAWN_EGG.get());
+                output.accept(ModItems.HIPPO_SPAWN_EGG.get());
+                output.accept(ModItems.OSTRICH_SPAWN_EGG.get());
+                output.accept(ModItems.ELEPHANT_SPAWN_EGG.get());
                 output.accept(ModItems.DIKDIK_SPAWN_EGG.get());
                 output.accept(ModItems.FLAMINGO_SPAWN_EGG.get());
                 output.accept(ModItems.ZAZU_SPAWN_EGG.get());

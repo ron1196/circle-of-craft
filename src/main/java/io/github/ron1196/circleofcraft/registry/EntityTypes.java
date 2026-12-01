@@ -74,13 +74,21 @@ public class EntityTypes {
     public static final RegistryObject<EntityType<LionEntity>> LION =
             registerCreature("lion", LionEntity::new, 1.3F, 1.6F);
     public static final RegistryObject<EntityType<ZebraEntity>> ZEBRA =
-            registerCreature("zebra", ZebraEntity::new, 1.1F, 1.4F);
+            registerCreature("zebra", ZebraEntity::new, 1.4F, 1.5F);
     public static final RegistryObject<EntityType<GiraffeEntity>> GIRAFFE =
-            registerCreature("giraffe", GiraffeEntity::new, 1.7F, 2.8F);
+            registerCreature("giraffe", GiraffeEntity::new, 1.9F, 5.4F);
     public static final RegistryObject<EntityType<RhinoEntity>> RHINO =
-            registerCreature("rhino", RhinoEntity::new, 1.3F, 1.2F);
+            registerCreature("rhino", RhinoEntity::new, 2.3F, 2.4F);
     public static final RegistryObject<EntityType<GemsbokEntity>> GEMSBOK =
             registerCreature("gemsbok", GemsbokEntity::new, 0.9F, 1.4F);
+    public static final RegistryObject<EntityType<WildebeestEntity>> WILDEBEEST =
+            registerCreature("wildebeest", WildebeestEntity::new, 1.4F, 1.6F);
+    public static final RegistryObject<EntityType<HippoEntity>> HIPPO =
+            registerCreature("hippo", HippoEntity::new, 1.8F, 1.6F);
+    public static final RegistryObject<EntityType<OstrichEntity>> OSTRICH =
+            registerCreature("ostrich", OstrichEntity::new, 1.0F, 2.3F);
+    public static final RegistryObject<EntityType<ElephantEntity>> ELEPHANT =
+            registerCreature("elephant", ElephantEntity::new, 2.9F, 3.2F);
     public static final RegistryObject<EntityType<DikDikEntity>> DIKDIK =
             registerCreature("dikdik", DikDikEntity::new, 0.6F, 1.0F);
     public static final RegistryObject<EntityType<FlamingoEntity>> FLAMINGO =
@@ -114,7 +122,11 @@ public class EntityTypes {
     public static final RegistryObject<EntityType<OutlanderEntity>> OUTLANDER =
             registerMonster("outlander", OutlanderEntity::new, 1.3F, 1.6F);
     public static final RegistryObject<EntityType<VultureEntity>> VULTURE =
-            registerMonster("vulture", VultureEntity::new, 0.8F, 1.5F);
+            ENTITY_TYPES.register("vulture", () -> EntityType.Builder.of(VultureEntity::new, MobCategory.MONSTER)
+                    .sized(0.8F, 1.5F)
+                    .clientTrackingRange(10)
+                    .updateInterval(1)
+                    .build("vulture"));
     public static final RegistryObject<EntityType<CrocodileEntity>> CROCODILE =
             registerMonster("crocodile", CrocodileEntity::new, 3.0F, 0.7F);
     public static final RegistryObject<EntityType<TermiteEntity>> TERMITE =
@@ -133,7 +145,7 @@ public class EntityTypes {
     public static final RegistryObject<EntityType<TimonEntity>> TIMON =
             registerCreature(TimonEntity.REGISTRY_NAME, TimonEntity::new, 0.4F, 0.9F);
     public static final RegistryObject<EntityType<PumbaaEntity>> PUMBAA =
-            registerCreature(PumbaaEntity.REGISTRY_NAME, PumbaaEntity::new, 1.2F, 1.3F);
+            registerCreature(PumbaaEntity.REGISTRY_NAME, PumbaaEntity::new, 0.9F, 0.9F);
     public static final RegistryObject<EntityType<ScarEntity>> SCAR =
             registerMonster(ScarEntity.REGISTRY_NAME, ScarEntity::new, 1.3F, 1.6F);
     public static final RegistryObject<EntityType<ZiraEntity>> ZIRA = ENTITY_TYPES.register(

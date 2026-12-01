@@ -61,10 +61,17 @@ public class ClientEvents {
 
     // Passive animal layers
     public static final ModelLayerLocation LION_LAYER = layer("lion");
+    public static final ModelLayerLocation LION_BABY_LAYER = layer("lion_baby");
     public static final ModelLayerLocation ZEBRA_LAYER = layer("zebra");
+    public static final ModelLayerLocation ZEBRA_BABY_LAYER = layer("zebra_baby");
     public static final ModelLayerLocation GIRAFFE_LAYER = layer("giraffe");
+    public static final ModelLayerLocation GIRAFFE_BABY_LAYER = layer("giraffe_baby");
     public static final ModelLayerLocation RHINO_LAYER = layer("rhino");
     public static final ModelLayerLocation GEMSBOK_LAYER = layer("gemsbok");
+    public static final ModelLayerLocation WILDEBEEST_LAYER = layer("wildebeest");
+    public static final ModelLayerLocation HIPPO_LAYER = layer("hippo");
+    public static final ModelLayerLocation OSTRICH_LAYER = layer("ostrich");
+    public static final ModelLayerLocation ELEPHANT_LAYER = layer("elephant");
     public static final ModelLayerLocation DIKDIK_LAYER = layer("dikdik");
     public static final ModelLayerLocation FLAMINGO_LAYER = layer("flamingo");
     public static final ModelLayerLocation ZAZU_LAYER = layer("zazu");
@@ -77,10 +84,12 @@ public class ClientEvents {
     public static final ModelLayerLocation VULTURE_LAYER = layer("vulture");
     public static final ModelLayerLocation CROCODILE_LAYER = layer("crocodile");
     public static final ModelLayerLocation TERMITE_LAYER = layer("termite");
+    public static final ModelLayerLocation TERMITE_QUEEN_LAYER = layer("termite_queen");
 
     // NPC layers (reuse animal mesh definitions)
     public static final ModelLayerLocation RAFIKI_LAYER = layer(RafikiEntity.REGISTRY_NAME);
     public static final ModelLayerLocation SIMBA_LAYER = layer(SimbaEntity.REGISTRY_NAME);
+    public static final ModelLayerLocation SIMBA_BABY_LAYER = layer("simba_baby");
     public static final ModelLayerLocation TIMON_LAYER = layer(TimonEntity.REGISTRY_NAME);
     public static final ModelLayerLocation PUMBAA_LAYER = layer(PumbaaEntity.REGISTRY_NAME);
     public static final ModelLayerLocation SCAR_LAYER = layer(ScarEntity.REGISTRY_NAME);
@@ -101,6 +110,9 @@ public class ClientEvents {
     // Block entity models
     public static final ModelLayerLocation MOUNTED_SHOOTER_LAYER = layer("mounted_shooter");
 
+    // Worn Animalspeak Amulet
+    public static final ModelLayerLocation AMULET_LAYER = layer("amulet");
+
     // Keybinds
     public static final KeyMapping SIMBA_SIT_KEY = new KeyMapping(
             "key.circleofcraft.simba_sit",
@@ -117,30 +129,39 @@ public class ClientEvents {
     public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
         // Passive
         event.registerLayerDefinition(LION_LAYER, LionModel::createBodyLayer);
+        event.registerLayerDefinition(LION_BABY_LAYER, LionBabyModel::createBodyLayer);
         event.registerLayerDefinition(ZEBRA_LAYER, ZebraModel::createBodyLayer);
+        event.registerLayerDefinition(ZEBRA_BABY_LAYER, ZebraBabyModel::createBodyLayer);
         event.registerLayerDefinition(GIRAFFE_LAYER, GiraffeModel::createBodyLayer);
+        event.registerLayerDefinition(GIRAFFE_BABY_LAYER, GiraffeBabyModel::createBodyLayer);
         event.registerLayerDefinition(RHINO_LAYER, RhinoModel::createBodyLayer);
         event.registerLayerDefinition(GEMSBOK_LAYER, GemsbokModel::createBodyLayer);
+        event.registerLayerDefinition(WILDEBEEST_LAYER, WildebeestModel::createBodyLayer);
+        event.registerLayerDefinition(HIPPO_LAYER, HippoModel::createBodyLayer);
+        event.registerLayerDefinition(OSTRICH_LAYER, OstrichModel::createBodyLayer);
+        event.registerLayerDefinition(ELEPHANT_LAYER, ElephantModel::createBodyLayer);
         event.registerLayerDefinition(DIKDIK_LAYER, DikDikModel::createBodyLayer);
         event.registerLayerDefinition(FLAMINGO_LAYER, FlamingoModel::createBodyLayer);
         event.registerLayerDefinition(ZAZU_LAYER, ZazuModel::createBodyLayer);
-        event.registerLayerDefinition(BUG_LAYER, TermiteModel::createBodyLayer);
+        event.registerLayerDefinition(BUG_LAYER, InsectModel::createBodyLayer);
 
         // Hostile
         event.registerLayerDefinition(HYENA_LAYER, HyenaModel::createBodyLayer);
-        event.registerLayerDefinition(SKELETAL_HYENA_LAYER, HyenaModel::createBodyLayer);
+        event.registerLayerDefinition(SKELETAL_HYENA_LAYER, HyenaModel::createSkeletalLayer);
         event.registerLayerDefinition(OUTLANDER_LAYER, OutlanderModel::createBodyLayer);
         event.registerLayerDefinition(VULTURE_LAYER, VultureModel::createBodyLayer);
         event.registerLayerDefinition(CROCODILE_LAYER, CrocodileModel::createBodyLayer);
-        event.registerLayerDefinition(TERMITE_LAYER, TermiteModel::createBodyLayer);
+        event.registerLayerDefinition(TERMITE_LAYER, InsectModel::createBodyLayer);
+        event.registerLayerDefinition(TERMITE_QUEEN_LAYER, InsectModel::createBodyLayer);
 
         // NPC layers (proper models ported from original mod)
         event.registerLayerDefinition(RAFIKI_LAYER, RafikiModel::createBodyLayer);
         event.registerLayerDefinition(SIMBA_LAYER, SimbaModel::createBodyLayer);
+        event.registerLayerDefinition(SIMBA_BABY_LAYER, LionBabyModel::createBodyLayer);
         event.registerLayerDefinition(TIMON_LAYER, TimonModel::createBodyLayer);
         event.registerLayerDefinition(PUMBAA_LAYER, PumbaaModel::createBodyLayer);
         event.registerLayerDefinition(SCAR_LAYER, LionModel::createBodyLayer);
-        event.registerLayerDefinition(ZIRA_LAYER, OutlanderModel::createBodyLayer);
+        event.registerLayerDefinition(ZIRA_LAYER, LionModel::createBodyLayer);
 
         // Ticket Lion (lion mesh)
         event.registerLayerDefinition(TICKET_LION_LAYER, LionModel::createBodyLayer);
@@ -152,40 +173,21 @@ public class ClientEvents {
         event.registerLayerDefinition(SKELETAL_HYENA_HEAD_LAYER, SkeletalHyenaHeadModel::createBodyLayer);
 
         // Block entity layers
-        event.registerLayerDefinition(HYENA_HEAD_LAYER, HyenaHeadBlockEntityRenderer::createHeadLayer);
+        event.registerLayerDefinition(HYENA_HEAD_LAYER, HyenaModel::createHeadLayer);
         event.registerLayerDefinition(MOUNTED_SHOOTER_LAYER, MountedShooterModel::createBodyLayer);
+
+        event.registerLayerDefinition(AMULET_LAYER, AmuletModel::createBodyLayer);
     }
 
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         // Passive
-        event.registerEntityRenderer(
-                EntityTypes.LION.get(),
-                ctx -> new LionRenderer(
-                        ctx,
-                        new LionModel<>(ctx.bakeLayer(LION_LAYER)),
-                        LionEntity.SHADOW_RADIUS,
-                        LionEntity.BABY_SCALE));
-        event.registerEntityRenderer(
-                EntityTypes.ZEBRA.get(),
-                ctx -> new AnimalRenderer<>(
-                        ctx,
-                        new ZebraModel<>(ctx.bakeLayer(ZEBRA_LAYER)),
-                        "zebra",
-                        ZebraEntity.SHADOW_RADIUS,
-                        ZebraEntity.BABY_SCALE));
-        event.registerEntityRenderer(
-                EntityTypes.GIRAFFE.get(),
-                ctx -> new GiraffeRenderer(
-                        ctx, new GiraffeModel<>(ctx.bakeLayer(GIRAFFE_LAYER)), GiraffeEntity.BABY_SCALE));
+        event.registerEntityRenderer(EntityTypes.LION.get(), LionRenderer::new);
+        event.registerEntityRenderer(EntityTypes.ZEBRA.get(), ZebraRenderer::new);
+        event.registerEntityRenderer(EntityTypes.GIRAFFE.get(), GiraffeRenderer::new);
         event.registerEntityRenderer(
                 EntityTypes.RHINO.get(),
-                ctx -> new AnimalRenderer<>(
-                        ctx,
-                        new RhinoModel<>(ctx.bakeLayer(RHINO_LAYER)),
-                        "rhino",
-                        RhinoEntity.SHADOW_RADIUS,
-                        RhinoEntity.BABY_SCALE));
+                ctx -> new RhinoRenderer(ctx, new RhinoModel(ctx.bakeLayer(RHINO_LAYER)), RhinoEntity.SHADOW_RADIUS));
         event.registerEntityRenderer(
                 EntityTypes.GEMSBOK.get(),
                 ctx -> new AnimalRenderer<>(
@@ -195,33 +197,64 @@ public class ClientEvents {
                         GemsbokEntity.SHADOW_RADIUS,
                         GemsbokEntity.BABY_SCALE));
         event.registerEntityRenderer(
+                EntityTypes.WILDEBEEST.get(),
+                ctx -> new AnimalRenderer<>(
+                        ctx,
+                        new WildebeestModel<>(ctx.bakeLayer(WILDEBEEST_LAYER)),
+                        "wildebeest",
+                        WildebeestEntity.SHADOW_RADIUS,
+                        WildebeestEntity.BABY_SCALE));
+        event.registerEntityRenderer(
+                EntityTypes.HIPPO.get(),
+                ctx -> new AnimalRenderer<>(
+                        ctx,
+                        new HippoModel(ctx.bakeLayer(HIPPO_LAYER)),
+                        "hippo",
+                        HippoEntity.SHADOW_RADIUS,
+                        HippoEntity.BABY_SCALE));
+        event.registerEntityRenderer(
+                EntityTypes.OSTRICH.get(),
+                ctx -> new AnimalRenderer<>(
+                        ctx,
+                        new OstrichModel(ctx.bakeLayer(OSTRICH_LAYER)),
+                        "ostrich",
+                        OstrichEntity.SHADOW_RADIUS,
+                        OstrichEntity.BABY_SCALE));
+        event.registerEntityRenderer(
+                EntityTypes.ELEPHANT.get(),
+                ctx -> new AnimalRenderer<>(
+                        ctx,
+                        new ElephantModel(ctx.bakeLayer(ELEPHANT_LAYER)),
+                        "elephant",
+                        ElephantEntity.SHADOW_RADIUS,
+                        ElephantEntity.BABY_SCALE));
+        event.registerEntityRenderer(
                 EntityTypes.DIKDIK.get(),
                 ctx -> new DikDikRenderer(
                         ctx,
-                        new DikDikModel<>(ctx.bakeLayer(DIKDIK_LAYER)),
+                        new DikDikModel(ctx.bakeLayer(DIKDIK_LAYER)),
                         DikDikEntity.SHADOW_RADIUS,
                         DikDikEntity.BABY_SCALE));
         event.registerEntityRenderer(
                 EntityTypes.FLAMINGO.get(),
                 ctx -> new AnimalRenderer<>(
                         ctx,
-                        new FlamingoModel<>(ctx.bakeLayer(FLAMINGO_LAYER)),
+                        new FlamingoModel(ctx.bakeLayer(FLAMINGO_LAYER)),
                         "flamingo",
                         FlamingoEntity.SHADOW_RADIUS,
                         FlamingoEntity.BABY_SCALE));
         event.registerEntityRenderer(
                 EntityTypes.ZAZU.get(),
-                ctx -> new AnimalRenderer<>(
+                ctx -> new ZazuRenderer(
                         ctx,
-                        new ZazuModel<>(ctx.bakeLayer(ZAZU_LAYER)),
-                        "zazu",
+                        new ZazuModel(ctx.bakeLayer(ZAZU_LAYER)),
                         ZazuEntity.SHADOW_RADIUS,
                         ZazuEntity.BABY_SCALE));
         event.registerEntityRenderer(
                 EntityTypes.BUG.get(),
                 ctx -> new BugRenderer<>(
                         ctx,
-                        new TermiteModel<>(ctx.bakeLayer(BUG_LAYER)),
+                        new InsectModel<>(ctx.bakeLayer(BUG_LAYER)),
                         "bug",
                         BugEntity.SHADOW_RADIUS,
                         BugEntity.BABY_SCALE));
@@ -242,41 +275,38 @@ public class ClientEvents {
                 ctx -> new MobRenderer<>(ctx, new VultureModel<>(ctx.bakeLayer(VULTURE_LAYER)), "vulture", 0.5F));
         event.registerEntityRenderer(
                 EntityTypes.CROCODILE.get(),
-                ctx -> new MobRenderer<>(ctx, new CrocodileModel<>(ctx.bakeLayer(CROCODILE_LAYER)), "crocodile", 0.7F));
+                ctx -> new CrocodileRenderer(ctx, new CrocodileModel(ctx.bakeLayer(CROCODILE_LAYER)), 0.8F));
         event.registerEntityRenderer(
                 EntityTypes.TERMITE.get(),
-                ctx -> new TermiteRenderer<>(ctx, new TermiteModel<>(ctx.bakeLayer(TERMITE_LAYER)), 0.15F));
+                ctx -> new TermiteRenderer<>(ctx, new InsectModel<>(ctx.bakeLayer(TERMITE_LAYER)), 0.2F));
         event.registerEntityRenderer(EntityTypes.TERMITE_QUEEN.get(), TermiteQueenRenderer::new);
 
         // NPCs — proper models ported from original mod (shadow, scale from old code)
         event.registerEntityRenderer(
                 EntityTypes.RAFIKI.get(),
                 ctx -> new RafikiRenderer(ctx, new RafikiModel(ctx.bakeLayer(RAFIKI_LAYER)), 0.35F, 1.0F));
-        event.registerEntityRenderer(
-                EntityTypes.SIMBA.get(),
-                ctx -> new NpcRenderer(
-                        ctx, new SimbaModel(ctx.bakeLayer(SIMBA_LAYER)), SimbaEntity.REGISTRY_NAME, 0.5F));
+        event.registerEntityRenderer(EntityTypes.SIMBA.get(), SimbaRenderer::new);
         event.registerEntityRenderer(
                 EntityTypes.TIMON.get(),
                 ctx -> new NpcRenderer(
-                        ctx, new TimonModel(ctx.bakeLayer(TIMON_LAYER)), TimonEntity.REGISTRY_NAME, 0.2F, 0.5F));
+                        ctx, new TimonModel<>(ctx.bakeLayer(TIMON_LAYER)), TimonEntity.REGISTRY_NAME, 0.2F));
         event.registerEntityRenderer(
                 EntityTypes.PUMBAA.get(),
                 ctx -> new NpcRenderer(
-                        ctx, new PumbaaModel(ctx.bakeLayer(PUMBAA_LAYER)), PumbaaEntity.REGISTRY_NAME, 0.6F));
+                        ctx, new PumbaaModel(ctx.bakeLayer(PUMBAA_LAYER)), PumbaaEntity.REGISTRY_NAME, 0.7F));
         event.registerEntityRenderer(
                 EntityTypes.SCAR.get(),
                 ctx -> new NpcRenderer(
-                        ctx, new NpcLionModel(ctx.bakeLayer(SCAR_LAYER)), ScarEntity.REGISTRY_NAME, 0.7F));
+                        ctx, new NpcLionModel<>(ctx.bakeLayer(SCAR_LAYER)), ScarEntity.REGISTRY_NAME, 0.7F));
         event.registerEntityRenderer(
                 EntityTypes.ZIRA.get(),
                 ctx -> new NpcRenderer(
-                        ctx, new NpcLionModel(ctx.bakeLayer(ZIRA_LAYER)), ZiraEntity.REGISTRY_NAME, 0.5F));
+                        ctx, new NpcLionModel<>(ctx.bakeLayer(ZIRA_LAYER)), ZiraEntity.REGISTRY_NAME, 0.5F));
 
         // Ticket Lion
         event.registerEntityRenderer(
                 EntityTypes.TICKET_LION.get(),
-                ctx -> new NpcRenderer(ctx, new NpcLionModel(ctx.bakeLayer(TICKET_LION_LAYER)), "ticket_lion", 0.7F));
+                ctx -> new NpcRenderer(ctx, new NpcLionModel<>(ctx.bakeLayer(TICKET_LION_LAYER)), "ticket_lion", 0.7F));
 
         // Rug
         event.registerEntityRenderer(
@@ -293,11 +323,11 @@ public class ClientEvents {
 
         // Projectiles
         event.registerEntityRenderer(EntityTypes.DART.get(), ctx -> new ArrowRenderer<>(ctx) {
-            private final ResourceLocation BLUE = CircleOfCraftMod.id("textures/entity/dart_blue.png");
-            private final ResourceLocation RED = CircleOfCraftMod.id("textures/entity/dart_red.png");
-            private final ResourceLocation YELLOW = CircleOfCraftMod.id("textures/entity/dart_yellow.png");
-            private final ResourceLocation PINK = CircleOfCraftMod.id("textures/entity/dart_pink.png");
-            private final ResourceLocation BLACK = CircleOfCraftMod.id("textures/entity/dart_black.png");
+            private final ResourceLocation BLUE = CircleOfCraftMod.id("textures/entity/dart/dart_blue.png");
+            private final ResourceLocation RED = CircleOfCraftMod.id("textures/entity/dart/dart_red.png");
+            private final ResourceLocation YELLOW = CircleOfCraftMod.id("textures/entity/dart/dart_yellow.png");
+            private final ResourceLocation PINK = CircleOfCraftMod.id("textures/entity/dart/dart_pink.png");
+            private final ResourceLocation BLACK = CircleOfCraftMod.id("textures/entity/dart/dart_black.png");
 
             @Override
             public @NotNull ResourceLocation getTextureLocation(@NotNull DartEntity entity) {
@@ -311,7 +341,7 @@ public class ClientEvents {
             }
         });
         event.registerEntityRenderer(EntityTypes.SPEAR.get(), ctx -> new ArrowRenderer<>(ctx) {
-            private final ResourceLocation SPEAR = CircleOfCraftMod.id("textures/entity/spear.png");
+            private final ResourceLocation SPEAR = CircleOfCraftMod.id("textures/entity/spear/spear.png");
 
             @Override
             public @NotNull ResourceLocation getTextureLocation(@NotNull SpearEntity entity) {

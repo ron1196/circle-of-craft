@@ -1,0 +1,72 @@
+package io.github.ron1196.circleofcraft.world.terrain;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.ron1196.circleofcraft.world.terrain.layer.Layer;
+import io.github.ron1196.circleofcraft.world.terrain.layer.TerrainLayers;
+import java.util.Arrays;
+import org.junit.jupiter.api.Test;
+
+class TerrainShapeTest {
+
+    @Test
+    void prideLandsRiversStayNarrow() {
+        Layer layer = TerrainLayers.create(TerrainLayout.PRIDE_LANDS, 12345L);
+        int[] ids = layer.sample(0, 0, 256, 256);
+        int rivers = 0;
+        boolean sawLand = false;
+        for (int id : ids) {
+            assertTrue(id > 0, "land map emitted an ocean cell");
+            if (id == TerrainBiomes.RIVER) {
+                rivers++;
+            } else {
+                sawLand = true;
+            }
+        }
+        assertTrue(sawLand);
+        double fraction = rivers / (double) ids.length;
+        assertTrue(fraction > 0.005 && fraction < 0.15, "river fraction was " + fraction);
+        assertEquals(ids[0], TerrainLayers.create(TerrainLayout.PRIDE_LANDS, 12345L).sample(0, 0, 1, 1)[0]);
+    }
+
+    @Test
+    void savannahStaysAboveSeaLevel() {
+        TerrainNoise noise = new TerrainNoise(99L);
+        int above = 0;
+        int samples = 64;
+        for (int i = 0; i < samples; i++) {
+            int y = noise.surfaceY(i * 32, i * 17, TerrainShapeTest::savannah, false);
+            if (y >= TerrainNoise.SEA_LEVEL) {
+                above++;
+            }
+        }
+        assertTrue(above >= samples * 0.7, "only " + above + " of " + samples + " savannah columns cleared sea level");
+    }
+
+    @Test
+    void riversDropBelowSeaLevel() {
+        TerrainNoise noise = new TerrainNoise(99L);
+        int below = 0;
+        int samples = 32;
+        for (int i = 0; i < samples; i++) {
+            int y = noise.surfaceY(i * 24, -i * 13, TerrainShapeTest::river, false);
+            if (y < TerrainNoise.SEA_LEVEL) {
+                below++;
+            }
+        }
+        assertTrue(below >= samples * 0.7, "only " + below + " of " + samples + " river columns were below sea level");
+    }
+
+    private static int[] savannah(int x, int z, int width, int height) {
+        int[] ids = new int[width * height];
+        Arrays.fill(ids, TerrainBiomes.SAVANNAH);
+        return ids;
+    }
+
+    private static int[] river(int x, int z, int width, int height) {
+        int[] ids = new int[width * height];
+        Arrays.fill(ids, TerrainBiomes.RIVER);
+        return ids;
+    }
+}

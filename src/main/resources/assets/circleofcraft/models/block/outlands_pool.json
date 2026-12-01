@@ -1,1 +1,23 @@
-{"parent":"minecraft:block/cube_column","textures":{"end":"circleofcraft:block/outlands_pool","side":"circleofcraft:block/outlands_pool_side"}}
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "circleofcraft:block/outlands_pool",
+    "end": "circleofcraft:block/outlands_pool",
+    "side": "circleofcraft:block/outlands_pool_side"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 10, 16],
+      "faces": {
+        "down": { "texture": "#end", "cullface": "down" },
+        "up": { "texture": "#end" },
+        "north": { "texture": "#side", "uv": [0, 6, 16, 16], "cullface": "north" },
+        "south": { "texture": "#side", "uv": [0, 6, 16, 16], "cullface": "south" },
+        "west": { "texture": "#side", "uv": [0, 6, 16, 16], "cullface": "west" },
+        "east": { "texture": "#side", "uv": [0, 6, 16, 16], "cullface": "east" }
+      }
+    }
+  ]
+}

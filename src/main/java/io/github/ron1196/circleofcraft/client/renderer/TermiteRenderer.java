@@ -12,8 +12,9 @@ import org.jetbrains.annotations.NotNull;
 
 public class TermiteRenderer<M extends EntityModel<TermiteEntity>> extends MobRenderer<TermiteEntity, M> {
 
-    private static final ResourceLocation TEXTURE = CircleOfCraftMod.id("textures/entity/termite.png");
-    private static final float SCALE = 0.4F;
+    private static final ResourceLocation TEXTURE = CircleOfCraftMod.id("textures/entity/termite/termite.png");
+    /** Ant mesh is already the size of the termite hitbox. The old 0.4 scale was for a much larger mesh. */
+    private static final float SCALE = 0.9F;
 
     public TermiteRenderer(EntityRendererProvider.Context context, M model, float shadowRadius) {
         super(context, model, shadowRadius);

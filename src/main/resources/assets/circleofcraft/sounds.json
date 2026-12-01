@@ -44,19 +44,25 @@
   "entity.rhino.ambient": {
     "subtitle": "subtitles.circleofcraft.entity.rhino.ambient",
     "sounds": [
-      "circleofcraft:entity/rhino/rhino"
+      "circleofcraft:entity/rhino/rhinoceros_idle_0",
+      "circleofcraft:entity/rhino/rhinoceros_idle_1",
+      "circleofcraft:entity/rhino/rhinoceros_idle_2"
     ]
   },
   "entity.rhino.hurt": {
     "subtitle": "subtitles.circleofcraft.entity.rhino.hurt",
     "sounds": [
-      "circleofcraft:entity/rhino/rhino_hurt"
+      "circleofcraft:entity/rhino/rhinoceros_hurt_0",
+      "circleofcraft:entity/rhino/rhinoceros_hurt_1"
     ]
   },
-  "entity.rhino.death": {
-    "subtitle": "subtitles.circleofcraft.entity.rhino.death",
+  "entity.rhino.step": {
+    "subtitle": "subtitles.circleofcraft.entity.rhino.step",
     "sounds": [
-      "circleofcraft:entity/rhino/rhino_death"
+      "circleofcraft:entity/rhino/elephant_walk_0",
+      "circleofcraft:entity/rhino/elephant_walk_1",
+      "circleofcraft:entity/rhino/elephant_walk_2",
+      "circleofcraft:entity/rhino/elephant_walk_3"
     ]
   },
   "entity.zazu.ambient": {
@@ -74,19 +80,25 @@
   "entity.crocodile.ambient": {
     "subtitle": "subtitles.circleofcraft.entity.crocodile.ambient",
     "sounds": [
-      "circleofcraft:entity/crocodile/crocodile"
+      "circleofcraft:entity/crocodile/crocodile_idle_0",
+      "circleofcraft:entity/crocodile/crocodile_idle_1",
+      "circleofcraft:entity/crocodile/crocodile_idle_2",
+      "circleofcraft:entity/crocodile/crocodile_idle_3"
     ]
   },
-  "entity.crocodile.snap": {
-    "subtitle": "subtitles.circleofcraft.entity.crocodile.snap",
+  "entity.crocodile.hurt": {
+    "subtitle": "subtitles.circleofcraft.entity.crocodile.hurt",
     "sounds": [
-      "circleofcraft:entity/crocodile/crocodile_snap"
+      "circleofcraft:entity/crocodile/crocodile_hurt_0",
+      "circleofcraft:entity/crocodile/crocodile_hurt_1",
+      "circleofcraft:entity/crocodile/crocodile_hurt_2"
     ]
   },
-  "entity.crocodile.death": {
-    "subtitle": "subtitles.circleofcraft.entity.crocodile.death",
+  "entity.crocodile.bite": {
+    "subtitle": "subtitles.circleofcraft.entity.crocodile.bite",
     "sounds": [
-      "circleofcraft:entity/crocodile/crocodile_death"
+      "circleofcraft:entity/crocodile/crocodile_bite_0",
+      "circleofcraft:entity/crocodile/crocodile_bite_1"
     ]
   },
   "entity.vulture.ambient": {
@@ -128,6 +140,47 @@
     "subtitle": "subtitles.circleofcraft.entity.flamingo.death",
     "sounds": [
       "circleofcraft:entity/flamingo/flamingo_death"
+    ]
+  },
+  "entity.elephant.ambient": {
+    "subtitle": "subtitles.circleofcraft.entity.elephant.ambient",
+    "sounds": [
+      "circleofcraft:entity/elephant/elephant_idle_0",
+      "circleofcraft:entity/elephant/elephant_idle_1",
+      "circleofcraft:entity/elephant/elephant_idle_2",
+      "circleofcraft:entity/elephant/elephant_idle_4"
+    ]
+  },
+  "entity.elephant.hurt": {
+    "subtitle": "subtitles.circleofcraft.entity.elephant.hurt",
+    "sounds": [
+      "circleofcraft:entity/elephant/elephant_hurt_0",
+      "circleofcraft:entity/elephant/elephant_hurt_1",
+      "circleofcraft:entity/elephant/elephant_hurt_2"
+    ]
+  },
+  "entity.elephant.death": {
+    "subtitle": "subtitles.circleofcraft.entity.elephant.death",
+    "sounds": [
+      "circleofcraft:entity/elephant/elephant_die_0",
+      "circleofcraft:entity/elephant/elephant_die_1"
+    ]
+  },
+  "entity.elephant.trumpet": {
+    "subtitle": "subtitles.circleofcraft.entity.elephant.trumpet",
+    "sounds": [
+      "circleofcraft:entity/elephant/elephant_trumpet_0",
+      "circleofcraft:entity/elephant/elephant_trumpet_1",
+      "circleofcraft:entity/elephant/elephant_trumpet_2"
+    ]
+  },
+  "entity.elephant.step": {
+    "subtitle": "subtitles.circleofcraft.entity.elephant.step",
+    "sounds": [
+      "circleofcraft:entity/elephant/elephant_walk_0",
+      "circleofcraft:entity/elephant/elephant_walk_1",
+      "circleofcraft:entity/elephant/elephant_walk_2",
+      "circleofcraft:entity/elephant/elephant_walk_3"
     ]
   },
   "block.bongo_drum.hit": {

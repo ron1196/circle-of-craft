@@ -61,6 +61,30 @@
         "weight": 8,
         "minCount": 2,
         "maxCount": 4
+      },
+      {
+        "type": "circleofcraft:wildebeest",
+        "weight": 8,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "circleofcraft:ostrich",
+        "weight": 7,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "circleofcraft:elephant",
+        "weight": 4,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "circleofcraft:hippo",
+        "weight": 4,
+        "minCount": 1,
+        "maxCount": 2
       }
     ],
     "ambient": [],
@@ -73,9 +97,7 @@
   "spawn_costs": {},
   "carvers": {
     "air": [
-      "minecraft:cave",
-      "minecraft:cave_extra_underground",
-      "minecraft:canyon"
+      "circleofcraft:caves"
     ]
   },
   "features": [
