@@ -8,7 +8,7 @@ plugins {
     id 'com.diffplug.spotless' version '6.25.0'
 }
 
-version = System.getenv('MOD_VERSION') ?: '0.0.0-dev'
+version = System.getenv('MOD_VERSION') ?: '1.0.0'
 group = 'io.github.ron1196'
 
 base {
@@ -16,7 +16,7 @@ base {
 }
 
 tasks.named('jarJar').configure {
-    archiveClassifier = "mc${minecraft_version}"
+    archiveFileName = "circleofcraft-${minecraft_version}-${project.version}.jar"
 }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
@@ -28,6 +28,9 @@ minecraft {
     runs {
         configureEach {
             workingDirectory project.file('run')
+            if (System.getProperty('os.name').toLowerCase(java.util.Locale.ROOT).contains('windows')) {
+                jvmArgs '-Djavax.net.ssl.trustStoreType=Windows-ROOT', '-Djavax.net.ssl.trustStore=NONE'
+            }
             property 'forge.logging.markers', 'REGISTRIES'
             property 'forge.logging.console.level', 'debug'
             property 'mixin.env.remapRefMap', 'true'
@@ -83,17 +86,6 @@ mixin {
 }
 
 repositories {
-    maven {
-        name = 'GeckoLib'
-        url 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
-        content {
-            includeGroupByRegex("software\\.bernie.*")
-            includeGroup("com.eliotlash.mclib")
-        }
-    }
-}
-
-repositories {
     mavenCentral()
 }
 
@@ -119,7 +111,6 @@ repositories {
 
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
-    implementation fg.deobf('software.bernie.geckolib:geckolib-forge-1.20.1:4.8.3')
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 
     // MixinExtras: provides @WrapOperation and friends. Forge 1.20.1 does not
@@ -170,7 +161,7 @@ tasks.withType(ProcessResources).configureEach {
             "mod_version"            : project.version,
             "mod_authors"            : "ron1196",
             "mod_description"        : "Circle of Craft is a massive total conversion inspired by The Lion King: explore new dimensions, befriend and battle savanna wildlife, and follow a story-driven questline to reclaim the Pride Lands.",
-            "mod_credits"            : "Original Lion King Mod by redrosewarrior1.",
+            "mod_credits"            : "Original Lion King Mod by Mevans. Alexthe668, Carro1001, Paint_Ninja, crispytwig, Starfish Studios.",
             "mod_display_url"        : "https://github.com/ron1196/circle-of-craft",
             "mod_issue_url"          : "https://github.com/ron1196/circle-of-craft/issues"
     ]

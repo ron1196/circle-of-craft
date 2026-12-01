@@ -6,6 +6,7 @@ import io.github.ron1196.circleofcraft.network.Networking;
 import io.github.ron1196.circleofcraft.registry.*;
 import io.github.ron1196.circleofcraft.registry.ModItems;
 import io.github.ron1196.circleofcraft.world.structure.StructureTypes;
+import io.github.ron1196.circleofcraft.world.terrain.TerrainTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -13,7 +14,6 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.slf4j.Logger;
-import software.bernie.geckolib.GeckoLib;
 
 @Mod(CircleOfCraftMod.MOD_ID)
 public class CircleOfCraftMod {
@@ -26,8 +26,6 @@ public class CircleOfCraftMod {
     }
 
     public CircleOfCraftMod() {
-        GeckoLib.initialize();
-
         IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
 
         ModBlocks.BLOCKS.register(modEventBus);
@@ -39,6 +37,10 @@ public class CircleOfCraftMod {
         Features.FEATURES.register(modEventBus);
         StructureTypes.STRUCTURE_TYPES.register(modEventBus);
         StructureTypes.STRUCTURE_PIECE_TYPES.register(modEventBus);
+        StructureTypes.STRUCTURE_PLACEMENT_TYPES.register(modEventBus);
+        TerrainTypes.BIOME_SOURCES.register(modEventBus);
+        TerrainTypes.CHUNK_GENERATORS.register(modEventBus);
+        TerrainTypes.CARVERS.register(modEventBus);
         ModSoundEvents.SOUND_EVENTS.register(modEventBus);
         ParticleTypes.PARTICLE_TYPES.register(modEventBus);
         RecipeTypes.RECIPE_TYPES.register(modEventBus);

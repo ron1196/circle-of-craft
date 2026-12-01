@@ -2,136 +2,171 @@ package io.github.ron1196.circleofcraft.client.model;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import io.github.ron1196.circleofcraft.entity.animal.GemsbokEntity;
 import io.github.ron1196.circleofcraft.entity.animal.ModAnimal;
-import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 
-public class GemsbokModel<T extends ModAnimal> extends EntityModel<T> {
+public class GemsbokModel<T extends ModAnimal> extends HierarchicalModel<T> {
 
-    private final ModelPart head;
-    private final ModelPart tail;
-    private final ModelPart earLeft;
-    private final ModelPart earRight;
+    private final ModelPart root;
     private final ModelPart neck;
-    private final ModelPart body;
-    private final ModelPart leg1;
-    private final ModelPart leg2;
-    private final ModelPart leg3;
-    private final ModelPart leg4;
-    private final ModelPart leftHorn;
-    private final ModelPart rightHorn;
+    private final ModelPart tail;
+    private final ModelPart tailTip;
 
-    public GemsbokModel(ModelPart root) {
-        this.head = root.getChild("head");
-        this.tail = root.getChild("tail");
-        this.earLeft = root.getChild("ear_left");
-        this.earRight = root.getChild("ear_right");
-        this.neck = root.getChild("neck");
-        this.body = root.getChild("body");
-        this.leg1 = root.getChild("leg1");
-        this.leg2 = root.getChild("leg2");
-        this.leg3 = root.getChild("leg3");
-        this.leg4 = root.getChild("leg4");
-        this.leftHorn = root.getChild("left_horn");
-        this.rightHorn = root.getChild("right_horn");
+    public GemsbokModel(ModelPart baked) {
+        this.root = baked.getChild("Root");
+        this.neck = this.root.getChild("body").getChild("neck");
+        this.tail = this.root.getChild("body").getChild("tail");
+        this.tailTip = this.tail.getChild("Tail2");
     }
 
     public static LayerDefinition createBodyLayer() {
         MeshDefinition mesh = new MeshDefinition();
-        PartDefinition root = mesh.getRoot();
-
-        root.addOrReplaceChild(
-                "head",
-                CubeListBuilder.create().texOffs(28, 0).addBox(-3.0F, -10.0F, -6.0F, 6.0F, 7.0F, 12.0F),
-                PartPose.offset(0.0F, 4.0F, -9.0F));
-
-        root.addOrReplaceChild(
-                "tail",
-                CubeListBuilder.create().texOffs(0, 0).addBox(0.0F, 0.0F, 0.0F, 2.0F, 12.0F, 2.0F),
-                PartPose.offsetAndRotation(-1.0F, 3.0F, 11.0F, 0.2967059F, 0.0F, 0.0F));
-
-        root.addOrReplaceChild(
-                "ear_left",
-                CubeListBuilder.create().texOffs(28, 19).addBox(-3.8F, -12.0F, 3.0F, 1.0F, 3.0F, 2.0F),
-                PartPose.offset(0.0F, 4.0F, -9.0F));
-
-        root.addOrReplaceChild(
-                "ear_right",
-                CubeListBuilder.create().texOffs(34, 19).addBox(2.8F, -12.0F, 3.0F, 1.0F, 3.0F, 2.0F),
-                PartPose.offset(0.0F, 4.0F, -9.0F));
-
-        root.addOrReplaceChild(
-                "neck",
-                CubeListBuilder.create().texOffs(0, 14).addBox(-2.5F, -6.0F, -5.0F, 5.0F, 8.0F, 9.0F),
-                PartPose.offsetAndRotation(0.0F, 4.0F, -9.0F, -1.064650F, 0.0F, 0.0F));
-
-        root.addOrReplaceChild(
+        PartDefinition parts = mesh.getRoot();
+        PartDefinition p_Root = parts.addOrReplaceChild("Root", CubeListBuilder.create(), PartPose.offset(0F, 24F, 0F));
+        PartDefinition p_Body = p_Root.addOrReplaceChild(
                 "body",
-                CubeListBuilder.create().texOffs(0, 31).addBox(-7.0F, -10.0F, -7.0F, 13.0F, 10.0F, 23.0F),
-                PartPose.offset(0.5F, 12.0F, -3.0F));
-
-        root.addOrReplaceChild(
-                "leg1",
-                CubeListBuilder.create().texOffs(0, 38).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F),
-                PartPose.offset(-4.0F, 12.0F, 10.0F));
-
-        root.addOrReplaceChild(
-                "leg2",
-                CubeListBuilder.create().texOffs(0, 38).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F),
-                PartPose.offset(4.0F, 12.0F, 10.0F));
-
-        root.addOrReplaceChild(
-                "leg3",
-                CubeListBuilder.create().texOffs(0, 38).addBox(-2.0F, 0.0F, -3.0F, 4.0F, 12.0F, 4.0F),
-                PartPose.offset(-4.0F, 12.0F, -7.0F));
-
-        root.addOrReplaceChild(
-                "leg4",
-                CubeListBuilder.create().texOffs(0, 38).addBox(-2.0F, 0.0F, -3.0F, 4.0F, 12.0F, 4.0F),
-                PartPose.offset(4.0F, 12.0F, -7.0F));
-
-        root.addOrReplaceChild(
-                "left_horn",
-                CubeListBuilder.create().texOffs(0, 0).addBox(-2.8F, -9.5F, 5.8F, 1.0F, 1.0F, 13.0F),
-                PartPose.offset(0.0F, 4.0F, -9.0F));
-
-        root.addOrReplaceChild(
-                "right_horn",
-                CubeListBuilder.create().texOffs(0, 0).addBox(1.8F, -9.5F, 5.8F, 1.0F, 1.0F, 13.0F),
-                PartPose.offset(0.0F, 4.0F, -9.0F));
-
-        return LayerDefinition.create(mesh, 128, 64);
+                CubeListBuilder.create()
+                        .texOffs(0, 0)
+                        .addBox(-5F, -5F, -6F, 10F, 10F, 17F)
+                        .texOffs(66, 71)
+                        .addBox(-5.5F, -6.95F, -8F, 11F, 12F, 10F),
+                PartPose.offset(0F, -14F, 0F));
+        PartDefinition p_Head =
+                p_Body.addOrReplaceChild("neck", CubeListBuilder.create(), PartPose.offset(0F, -1F, -8F));
+        PartDefinition p_bone = p_Head.addOrReplaceChild(
+                "bone",
+                CubeListBuilder.create()
+                        .texOffs(6, 33)
+                        .addBox(-3.5F, -7F, -5F, 7F, 12F, 7F)
+                        .texOffs(20, 52)
+                        .addBox(-2.5F, -6F, -10F, 5F, 4F, 5F)
+                        .texOffs(75, 51)
+                        .addBox(-1F, -9F, -1F, 2F, 7F, 5F)
+                        .texOffs(26, 108)
+                        .addBox(1F, -18F, -5F, 2F, 11F, 3F)
+                        .texOffs(61, 107)
+                        .addBox(1F, -18F, -2F, 2F, 3F, 10F)
+                        .texOffs(61, 107)
+                        .mirror()
+                        .addBox(-3F, -18F, -2F, 2F, 3F, 10F)
+                        .mirror(false)
+                        .texOffs(26, 108)
+                        .mirror()
+                        .addBox(-3F, -18F, -5F, 2F, 11F, 3F)
+                        .mirror(false),
+                PartPose.offset(0F, -3F, 1F));
+        p_bone.addOrReplaceChild(
+                "boneHorn0",
+                CubeListBuilder.create().texOffs(54, 0).addBox(-1F, -16F, -1F, 2F, 16F, 2F),
+                PartPose.offsetAndRotation(2F, -6.25F, -3F, -45F * Mth.DEG_TO_RAD, 0F, 0F));
+        p_bone.addOrReplaceChild(
+                "boneHorn1",
+                CubeListBuilder.create().texOffs(54, 0).addBox(-1F, -16F, -1F, 2F, 16F, 2F),
+                PartPose.offsetAndRotation(-2F, -6.25F, -3F, -45F * Mth.DEG_TO_RAD, 0F, 0F));
+        PartDefinition p_Ear1 = p_bone.addOrReplaceChild(
+                "leftEar",
+                CubeListBuilder.create().texOffs(54, 18).addBox(-1F, -2F, -1F, 4F, 3F, 1F),
+                PartPose.offset(4F, -7F, 0F));
+        PartDefinition p_Ear2 = p_bone.addOrReplaceChild(
+                "rightEar",
+                CubeListBuilder.create().texOffs(54, 22).addBox(-3F, -2F, -1F, 4F, 3F, 1F),
+                PartPose.offset(-4F, -7F, 0F));
+        PartDefinition p_Tail1 = p_Body.addOrReplaceChild(
+                "tail",
+                CubeListBuilder.create().texOffs(1, 53).addBox(-1F, -1.5F, 0F, 2F, 2F, 7F),
+                PartPose.offset(0F, -5.25F, 10.5F));
+        PartDefinition p_Tail2 = p_Tail1.addOrReplaceChild(
+                "Tail2",
+                CubeListBuilder.create().texOffs(40, 27).addBox(-1.5F, -1.5F, -1F, 3F, 3F, 12F),
+                PartPose.offset(0F, -0.5F, 7F));
+        PartDefinition frontLegs = p_Root.addOrReplaceChild("frontLegs", CubeListBuilder.create(), PartPose.ZERO);
+        frontLegs.addOrReplaceChild(
+                "leftArm",
+                CubeListBuilder.create().texOffs(48, 59).addBox(-2F, -1F, -1F, 3F, 10F, 3F),
+                PartPose.offset(3F, -9F, -4.75F));
+        frontLegs.addOrReplaceChild(
+                "rightArm",
+                CubeListBuilder.create()
+                        .texOffs(48, 59)
+                        .mirror()
+                        .addBox(-1F, -1F, -1F, 3F, 10F, 3F)
+                        .mirror(false),
+                PartPose.offset(-3F, -9F, -4.75F));
+        PartDefinition backLegs = p_Root.addOrReplaceChild("backLegs", CubeListBuilder.create(), PartPose.ZERO);
+        backLegs.addOrReplaceChild(
+                "leftLeg",
+                CubeListBuilder.create()
+                        .texOffs(0, 62)
+                        .mirror()
+                        .addBox(-1F, -1F, -1F, 3F, 10F, 3F)
+                        .mirror(false),
+                PartPose.offset(2F, -9F, 10F));
+        backLegs.addOrReplaceChild(
+                "rightLeg",
+                CubeListBuilder.create().texOffs(0, 62).addBox(-1F, -1F, -1F, 3F, 10F, 3F),
+                PartPose.offset(-3F, -9F, 10F));
+        return LayerDefinition.create(mesh, 128, 128);
     }
 
     @Override
     public void setupAnim(
-            T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        this.head.xRot = headPitch / 57.29578F + 0.4014257F;
-        this.head.yRot = netHeadYaw / 57.29578F;
+            @NotNull T entity,
+            float limbSwing,
+            float limbSwingAmount,
+            float ageInTicks,
+            float netHeadYaw,
+            float headPitch) {
+        this.root().getAllParts().forEach(ModelPart::resetPose);
+        if (entity instanceof GemsbokEntity gemsbok) {
+            var animation = gemsbok.animations();
+            float idle = animation.idleWeight;
+            float walk = animation.walkWeight;
+            float run = animation.runWeight;
+            float sum = idle + walk + run;
+            if (sum > 1.0E-4F) {
+                idle /= sum;
+                walk /= sum;
+                run /= sum;
+            }
+            float tailX = this.tail.x;
+            float tailY = this.tail.y;
+            float tailZ = this.tail.z;
+            ClipBlend.apply(this, animation.idle, ZebraAnimation.ZEBRA_IDLE, ageInTicks, 1.0F, idle);
+            ClipBlend.apply(
+                    this,
+                    animation.walk,
+                    ZebraAnimation.ZEBRA_WALK,
+                    ageInTicks,
+                    LionModel.playbackSpeed(entity, limbSwingAmount, 2.0F),
+                    walk);
+            ClipBlend.apply(
+                    this,
+                    animation.run,
+                    ZebraAnimation.ZEBRA_RUN,
+                    ageInTicks,
+                    LionModel.playbackSpeed(entity, limbSwingAmount, 1.5F),
+                    run);
+            this.tail.x = tailX;
+            this.tail.y = tailY;
+            this.tail.z = tailZ;
+            HerdTails.gemsbok(this.tail, this.tailTip, ageInTicks / 20.0F, idle, walk + run);
+        }
+        this.neck.xRot += headPitch * Mth.DEG_TO_RAD;
+        this.neck.yRot += netHeadYaw * Mth.DEG_TO_RAD;
+    }
 
-        this.neck.xRot = -1.064650F;
-        this.neck.yRot = this.head.yRot * 0.7F;
-
-        this.earLeft.xRot = this.head.xRot;
-        this.earLeft.yRot = this.head.yRot;
-        this.earRight.xRot = this.head.xRot;
-        this.earRight.yRot = this.head.yRot;
-
-        this.leftHorn.xRot = this.head.xRot;
-        this.leftHorn.yRot = this.head.yRot;
-        this.rightHorn.xRot = this.head.xRot;
-        this.rightHorn.yRot = this.head.yRot;
-
-        this.tail.xRot = 0.2967059F;
-
-        this.leg1.xRot = Mth.cos(limbSwing * 0.6662F) * 1.4F * limbSwingAmount;
-        this.leg2.xRot = Mth.cos(limbSwing * 0.6662F + (float) Math.PI) * 1.4F * limbSwingAmount;
-        this.leg3.xRot = Mth.cos(limbSwing * 0.6662F + (float) Math.PI) * 1.4F * limbSwingAmount;
-        this.leg4.xRot = Mth.cos(limbSwing * 0.6662F) * 1.4F * limbSwingAmount;
+    @Override
+    public @NotNull ModelPart root() {
+        return this.root;
     }
 
     @Override
@@ -144,17 +179,6 @@ public class GemsbokModel<T extends ModAnimal> extends EntityModel<T> {
             float green,
             float blue,
             float alpha) {
-        head.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        tail.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        earLeft.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        earRight.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        neck.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        body.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        leg1.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        leg2.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        leg3.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        leg4.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        leftHorn.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        rightHorn.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+        this.root.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
     }
 }

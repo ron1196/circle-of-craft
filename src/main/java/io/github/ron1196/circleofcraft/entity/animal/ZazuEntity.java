@@ -8,6 +8,9 @@ import io.github.ron1196.circleofcraft.registry.ModItems;
 import io.github.ron1196.circleofcraft.registry.ModSoundEvents;
 import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -33,10 +36,24 @@ public class ZazuEntity extends ModAnimal {
 
     private static final int TALK_COOLDOWN = 300;
 
+    private static final EntityDataAccessor<Integer> DATA_PECK =
+            SynchedEntityData.defineId(ZazuEntity.class, EntityDataSerializers.INT);
+
+    public float flyProgress;
+    public float prevFlyProgress;
+    public float peckProgress;
+    public float prevPeckProgress;
+
     private int talkTick = TALK_COOLDOWN;
 
     public ZazuEntity(EntityType<? extends Animal> type, Level level) {
         super(type, level);
+    }
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(DATA_PECK, 0);
     }
 
     @Override
@@ -58,6 +75,33 @@ public class ZazuEntity extends ModAnimal {
         super.tick();
         if (talkTick < TALK_COOLDOWN) {
             talkTick++;
+        }
+        this.prevFlyProgress = this.flyProgress;
+        this.prevPeckProgress = this.peckProgress;
+        boolean airborne = !this.onGround() && !this.isInWater();
+        if (airborne) {
+            if (this.flyProgress < 5.0F) {
+                this.flyProgress++;
+            }
+        } else if (this.flyProgress > 0.0F) {
+            this.flyProgress--;
+        }
+        int peck = this.entityData.get(DATA_PECK);
+        if (peck > 0) {
+            if (this.peckProgress < 5.0F) {
+                this.peckProgress++;
+            }
+        } else if (this.peckProgress > 0.0F) {
+            this.peckProgress--;
+        }
+        if (!this.level().isClientSide) {
+            if (peck > 0) {
+                this.entityData.set(DATA_PECK, peck - 1);
+            } else if (this.onGround()
+                    && this.getDeltaMovement().horizontalDistanceSqr() < 0.01D
+                    && this.random.nextInt(90) == 0) {
+                this.entityData.set(DATA_PECK, 7);
+            }
         }
     }
 

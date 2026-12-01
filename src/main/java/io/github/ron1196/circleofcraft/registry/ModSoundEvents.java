@@ -24,7 +24,7 @@ public class ModSoundEvents {
     // Rhino sounds
     public static final RegistryObject<SoundEvent> RHINO_AMBIENT = register("entity.rhino.ambient");
     public static final RegistryObject<SoundEvent> RHINO_HURT = register("entity.rhino.hurt");
-    public static final RegistryObject<SoundEvent> RHINO_DEATH = register("entity.rhino.death");
+    public static final RegistryObject<SoundEvent> RHINO_STEP = register("entity.rhino.step");
 
     // Zazu sounds
     public static final RegistryObject<SoundEvent> ZAZU_AMBIENT = register("entity.zazu.ambient");
@@ -32,8 +32,8 @@ public class ModSoundEvents {
 
     // Crocodile sounds
     public static final RegistryObject<SoundEvent> CROCODILE_AMBIENT = register("entity.crocodile.ambient");
-    public static final RegistryObject<SoundEvent> CROCODILE_SNAP = register("entity.crocodile.snap");
-    public static final RegistryObject<SoundEvent> CROCODILE_DEATH = register("entity.crocodile.death");
+    public static final RegistryObject<SoundEvent> CROCODILE_HURT = register("entity.crocodile.hurt");
+    public static final RegistryObject<SoundEvent> CROCODILE_BITE = register("entity.crocodile.bite");
 
     // Vulture sounds
     public static final RegistryObject<SoundEvent> VULTURE_AMBIENT = register("entity.vulture.ambient");
@@ -41,6 +41,13 @@ public class ModSoundEvents {
 
     // Rafiki Bird sounds
     public static final RegistryObject<SoundEvent> RAFIKI_BIRD_AMBIENT = register("entity.rafiki_bird.ambient");
+
+    // Elephant sounds
+    public static final RegistryObject<SoundEvent> ELEPHANT_AMBIENT = register("entity.elephant.ambient");
+    public static final RegistryObject<SoundEvent> ELEPHANT_HURT = register("entity.elephant.hurt");
+    public static final RegistryObject<SoundEvent> ELEPHANT_DEATH = register("entity.elephant.death");
+    public static final RegistryObject<SoundEvent> ELEPHANT_TRUMPET = register("entity.elephant.trumpet");
+    public static final RegistryObject<SoundEvent> ELEPHANT_STEP = register("entity.elephant.step");
 
     // Flamingo sounds
     public static final RegistryObject<SoundEvent> FLAMINGO_AMBIENT = register("entity.flamingo.ambient");

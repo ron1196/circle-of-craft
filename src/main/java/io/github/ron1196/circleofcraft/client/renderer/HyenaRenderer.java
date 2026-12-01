@@ -11,9 +11,9 @@ import org.jetbrains.annotations.NotNull;
 public class HyenaRenderer extends MobRenderer<HyenaEntity, EntityModel<HyenaEntity>> {
 
     private static final ResourceLocation[] TEXTURES = {
-        CircleOfCraftMod.id("textures/entity/hyena_0.png"),
-        CircleOfCraftMod.id("textures/entity/hyena_1.png"),
-        CircleOfCraftMod.id("textures/entity/hyena_2.png")
+        CircleOfCraftMod.id("textures/entity/hyena/hyena_0.png"),
+        CircleOfCraftMod.id("textures/entity/hyena/hyena_1.png"),
+        CircleOfCraftMod.id("textures/entity/hyena/hyena_2.png")
     };
 
     public HyenaRenderer(EntityRendererProvider.Context context, EntityModel<HyenaEntity> model, float shadowRadius) {

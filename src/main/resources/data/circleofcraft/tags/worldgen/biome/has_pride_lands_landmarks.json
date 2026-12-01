@@ -1,8 +1,14 @@
 {
   "values": [
     "circleofcraft:savannah",
-    "circleofcraft:grassland_savannah",
+    "circleofcraft:rainforest",
+    "circleofcraft:pride_mountains",
     "circleofcraft:wooded_savannah",
-    "circleofcraft:arid_savannah"
+    "circleofcraft:rainforest_hills",
+    "circleofcraft:pride_river",
+    "circleofcraft:arid_savannah",
+    "circleofcraft:pride_desert",
+    "circleofcraft:grassland_savannah",
+    "circleofcraft:banana_forest"
   ]
 }

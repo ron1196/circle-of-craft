@@ -1,5 +1,6 @@
 package io.github.ron1196.circleofcraft.entity.animal;
 
+import io.github.ron1196.circleofcraft.entity.HerdAnimations;
 import io.github.ron1196.circleofcraft.entity.ai.AmbientPanicGoal;
 import io.github.ron1196.circleofcraft.quest.CharacterSpeech;
 import io.github.ron1196.circleofcraft.registry.EntityTypes;
@@ -22,8 +23,22 @@ public class GemsbokEntity extends ModAnimal {
     public static final float BABY_SCALE = 0.5F; // antelope calves are proportional
     public static final float SHADOW_RADIUS = 0.6F;
 
+    private final HerdAnimations animations = new HerdAnimations();
+
     public GemsbokEntity(EntityType<? extends net.minecraft.world.entity.animal.Animal> type, Level level) {
         super(type, level);
+    }
+
+    public HerdAnimations animations() {
+        return this.animations;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (this.level().isClientSide()) {
+            this.animations.clientTickBlended(this);
+        }
     }
 
     @Override

@@ -17,7 +17,8 @@ import org.jetbrains.annotations.NotNull;
 
 public class MountedShooterRenderer implements BlockEntityRenderer<MountedShooterBlockEntity> {
 
-    private static final ResourceLocation TEXTURE = CircleOfCraftMod.id("textures/entity/mounted_shooter.png");
+    private static final ResourceLocation TEXTURE =
+            CircleOfCraftMod.id("textures/entity/mounted_shooter/mounted_shooter.png");
 
     private final MountedShooterModel model;
 

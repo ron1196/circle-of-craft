@@ -40,6 +40,12 @@ public class CommonEvents {
         event.put(EntityTypes.GIRAFFE.get(), GiraffeEntity.createAttributes().build());
         event.put(EntityTypes.RHINO.get(), RhinoEntity.createAttributes().build());
         event.put(EntityTypes.GEMSBOK.get(), GemsbokEntity.createAttributes().build());
+        event.put(
+                EntityTypes.WILDEBEEST.get(),
+                WildebeestEntity.createAttributes().build());
+        event.put(EntityTypes.HIPPO.get(), HippoEntity.createAttributes().build());
+        event.put(EntityTypes.OSTRICH.get(), OstrichEntity.createAttributes().build());
+        event.put(EntityTypes.ELEPHANT.get(), ElephantEntity.createAttributes().build());
         event.put(EntityTypes.DIKDIK.get(), DikDikEntity.createAttributes().build());
         event.put(EntityTypes.FLAMINGO.get(), FlamingoEntity.createAttributes().build());
         event.put(EntityTypes.ZAZU.get(), ZazuEntity.createAttributes().build());
@@ -91,6 +97,10 @@ public class CommonEvents {
                 EntityTypes.GIRAFFE,
                 EntityTypes.RHINO,
                 EntityTypes.GEMSBOK,
+                EntityTypes.WILDEBEEST,
+                EntityTypes.HIPPO,
+                EntityTypes.OSTRICH,
+                EntityTypes.ELEPHANT,
                 EntityTypes.ZAZU);
 
         for (var type : groundAnimals) {

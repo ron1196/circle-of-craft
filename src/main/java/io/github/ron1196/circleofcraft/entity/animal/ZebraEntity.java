@@ -1,5 +1,6 @@
 package io.github.ron1196.circleofcraft.entity.animal;
 
+import io.github.ron1196.circleofcraft.entity.HerdAnimations;
 import io.github.ron1196.circleofcraft.entity.ai.AmbientAvoidGoal;
 import io.github.ron1196.circleofcraft.entity.ai.AmbientPanicGoal;
 import io.github.ron1196.circleofcraft.quest.CharacterSpeech;
@@ -28,8 +29,22 @@ public class ZebraEntity extends ModAnimal {
     public static final float BABY_SCALE = 0.5F; // foals are relatively large at birth
     public static final float SHADOW_RADIUS = 0.7F;
 
+    private final HerdAnimations animations = new HerdAnimations();
+
     public ZebraEntity(EntityType<? extends net.minecraft.world.entity.animal.Animal> type, Level level) {
         super(type, level);
+    }
+
+    public HerdAnimations animations() {
+        return animations;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (level().isClientSide()) {
+            animations.clientTick(this);
+        }
     }
 
     @Override

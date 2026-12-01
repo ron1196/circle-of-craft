@@ -94,6 +94,9 @@ public class WorldDataNbtGameTests {
         expect(helper, 0, loaded.getPumbaaTalkCount(), "PumbaaTalkCount on legacy save");
         expect(helper, 0, loaded.getTimonRafikiTalkCount(), "TimonRafikiTalkCount on legacy save");
         expect(helper, 0, loaded.getRafikiCeremonyTick(), "RafikiCeremonyTick on legacy save");
+        if (loaded.hasQuestBookPillar()) {
+            helper.fail("QuestBookPillar should default to false on a legacy save");
+        }
         helper.succeed();
     }
 
@@ -104,12 +107,16 @@ public class WorldDataNbtGameTests {
         for (int i = 0; i < 7; i++) data.incrementPumbaaTalkCount();
         for (int i = 0; i < 2; i++) data.incrementTimonRafikiTalkCount();
         data.setRafikiCeremonyTick(99);
+        data.markQuestBookPillar();
 
         WorldData reloaded = roundTrip(data);
         expect(helper, 5, reloaded.getZiraTreeTalkCount(), "ZiraTreeTalkCount");
         expect(helper, 7, reloaded.getPumbaaTalkCount(), "PumbaaTalkCount");
         expect(helper, 2, reloaded.getTimonRafikiTalkCount(), "TimonRafikiTalkCount");
         expect(helper, 99, reloaded.getRafikiCeremonyTick(), "RafikiCeremonyTick");
+        if (!reloaded.hasQuestBookPillar()) {
+            helper.fail("QuestBookPillar should survive a save");
+        }
         helper.succeed();
     }
 

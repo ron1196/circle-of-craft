@@ -26,21 +26,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.*;
-import software.bernie.geckolib.core.object.PlayState;
-import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class TermiteQueenEntity extends Monster implements GeoEntity {
-
-    private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("animation.termite_queen.idle");
-    private static final RawAnimation WALK_ANIM = RawAnimation.begin().thenLoop("animation.termite_queen.walk");
-    private static final RawAnimation ATTACK_ANIM = RawAnimation.begin().thenPlay("animation.termite_queen.attack");
-    private static final RawAnimation DEATH_ANIM =
-            RawAnimation.begin().thenPlayAndHold("animation.termite_queen.death");
-
-    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+public class TermiteQueenEntity extends Monster {
 
     public static final int SPAWN_INTERVAL = 100;
     public static final int MAX_NEARBY_TERMITES = 8;
@@ -230,32 +217,5 @@ public class TermiteQueenEntity extends Monster implements GeoEntity {
                 .add(Attributes.ARMOR, ARMOR)
                 .add(Attributes.FOLLOW_RANGE, FOLLOW_RANGE)
                 .add(Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK_RESISTANCE);
-    }
-
-    @Override
-    public void registerControllers(@NotNull AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "main", 5, this::mainController)
-                .triggerableAnim("animation.termite_queen.attack", ATTACK_ANIM));
-    }
-
-    private PlayState mainController(@NotNull AnimationState<TermiteQueenEntity> state) {
-        if (this.dead) {
-            return state.setAndContinue(DEATH_ANIM);
-        }
-        if (state.isMoving()) {
-            return state.setAndContinue(WALK_ANIM);
-        }
-        return state.setAndContinue(IDLE_ANIM);
-    }
-
-    @Override
-    public boolean doHurtTarget(@NotNull Entity target) {
-        triggerAnim("main", "animation.termite_queen.attack");
-        return super.doHurtTarget(target);
-    }
-
-    @Override
-    public @NotNull AnimatableInstanceCache getAnimatableInstanceCache() {
-        return this.geoCache;
     }
 }

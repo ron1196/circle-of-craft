@@ -51,6 +51,7 @@ public class ModStructurePiece extends StructurePiece {
     private static final Map<String, StructureConfig> CONFIGS = Map.of(
             RAFIKI_TREE_ID, new StructureConfig(40, 0, 95, Features.RAFIKI_TREE),
             ZIRA_MOUND_ID, new StructureConfig(40, -50, 55, Features.ZIRA_MOUND),
+            // Origin is already the solid floor chosen in ModStructure.
             TICKET_BOOTH_ID, new StructureConfig(16, 0, 32, Features.TICKET_BOOTH),
             TIMON_PUMBAA_LODGE_ID, new StructureConfig(16, 0, 32, Features.TIMON_PUMBAA_LODGE),
             TREASURE_MOUND_ID, new StructureConfig(16, 0, 32, Features.TREASURE_MOUND));
@@ -113,12 +114,18 @@ public class ModStructurePiece extends StructurePiece {
         Feature<NoneFeatureConfiguration> feature = config.feature().get();
         if (feature == null) return;
 
-        int originX = (this.boundingBox.minX() + this.boundingBox.maxX()) / 2;
-        int originZ = (this.boundingBox.minZ() + this.boundingBox.maxZ()) / 2;
-        // Origin = surface Y + yOffset. For most structures yOffset=0 (surface level),
-        // for zira_mound yOffset=-50 (mostly underground, matching the original mod).
-        // beard_thin fills the gap between actual terrain and the bounding box bottom.
-        int originY = this.boundingBox.minY();
+        int originX;
+        int originZ;
+        int originY;
+        if (TICKET_BOOTH_ID.equals(featureId.getPath())) {
+            originX = this.boundingBox.minX() + 4;
+            originZ = this.boundingBox.minZ() + 4;
+            originY = this.boundingBox.minY() - 1;
+        } else {
+            originX = (this.boundingBox.minX() + this.boundingBox.maxX()) / 2;
+            originZ = (this.boundingBox.minZ() + this.boundingBox.maxZ()) / 2;
+            originY = this.boundingBox.minY();
+        }
         BlockPos origin = new BlockPos(originX, originY, originZ);
 
         CURRENT_BOX.set(box);
@@ -134,6 +141,11 @@ public class ModStructurePiece extends StructurePiece {
     private static BoundingBox computeBoundingBox(BlockPos pos, ResourceLocation featureId) {
         StructureConfig config = configFor(featureId.getPath());
         int originY = pos.getY() + config.yOffset();
+        if (TICKET_BOOTH_ID.equals(featureId.getPath())) {
+            // Tight to the building. A wide box makes the terrain beard flatten the whole area around it.
+            return new BoundingBox(
+                    pos.getX() - 4, originY + 1, pos.getZ() - 4, pos.getX() + 16, originY + 8, pos.getZ() + 10);
+        }
         return new BoundingBox(
                 pos.getX() - config.halfXZ(),
                 originY,

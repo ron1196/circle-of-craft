@@ -22,6 +22,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -46,8 +47,28 @@ public class PumbaaEntity extends PathfinderMob {
     private static final int FART_PARTICLE_COUNT = 14;
 
     private final NpcBehavior questBehavior = new NpcBehavior(this, 30, null);
+    private final AnimationState idleAnimation = new AnimationState();
+    private final AnimationState walkAnimation = new AnimationState();
+    private final AnimationState runAnimation = new AnimationState();
+    private final AnimationState attackAnimation = new AnimationState();
     private boolean cookingBox = false;
     private int cookingTimer = 0;
+
+    public AnimationState idleAnimation() {
+        return idleAnimation;
+    }
+
+    public AnimationState walkAnimation() {
+        return walkAnimation;
+    }
+
+    public AnimationState runAnimation() {
+        return runAnimation;
+    }
+
+    public AnimationState attackAnimation() {
+        return attackAnimation;
+    }
 
     public PumbaaEntity(EntityType<? extends PumbaaEntity> type, Level level) {
         super(type, level);
@@ -83,6 +104,14 @@ public class PumbaaEntity extends PathfinderMob {
     @Override
     public void tick() {
         super.tick();
+        if (level().isClientSide()) {
+            double speedSq = getDeltaMovement().horizontalDistanceSqr();
+            boolean moving = speedSq > 1.0E-6D;
+            this.walkAnimation.animateWhen(moving && !isSprinting(), this.tickCount);
+            this.runAnimation.animateWhen(moving && isSprinting(), this.tickCount);
+            this.idleAnimation.animateWhen(!moving, this.tickCount);
+            this.attackAnimation.animateWhen(this.swinging, this.tickCount);
+        }
         questBehavior.tick();
 
         if (!level().isClientSide() && random.nextInt(1200) == 0) {

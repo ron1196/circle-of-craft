@@ -21,6 +21,7 @@ import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.StairsShape;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
@@ -115,8 +116,7 @@ public class TicketBoothFeature extends Feature<NoneFeatureConfiguration> {
                 }
                 // Seats: odd x columns (3,5,7,9), not on center aisle (z=3,4)
                 if (i1 < 10 && i1 % 2 == 1 && k1 != 3 && k1 != 4) {
-                    FeatureHelper.placeBlock(
-                            level, i + i1, j + 1, k + k1, seatBlock.setValue(StairBlock.FACING, Direction.WEST));
+                    FeatureHelper.placeBlock(level, i + i1, j + 1, k + k1, stair(seatBlock, Direction.WEST));
                 }
                 // Center aisle stays cobblestone
                 if (k1 == 3 || k1 == 4) {
@@ -181,14 +181,14 @@ public class TicketBoothFeature extends Feature<NoneFeatureConfiguration> {
                     i + i1,
                     j + 4,
                     k - 1,
-                    stairBlock.setValue(StairBlock.FACING, Direction.NORTH).setValue(StairBlock.HALF, Half.TOP));
+                    stair(stairBlock, Direction.NORTH).setValue(StairBlock.HALF, Half.TOP));
             // Back (z+8): upside-down stairs facing south (old meta 6)
             FeatureHelper.placeBlock(
                     level,
                     i + i1,
                     j + 4,
                     k + 8,
-                    stairBlock.setValue(StairBlock.FACING, Direction.SOUTH).setValue(StairBlock.HALF, Half.TOP));
+                    stair(stairBlock, Direction.SOUTH).setValue(StairBlock.HALF, Half.TOP));
         }
 
         // Left wall overhang (x+3): upside-down facing west (old meta 5)
@@ -198,7 +198,7 @@ public class TicketBoothFeature extends Feature<NoneFeatureConfiguration> {
                     i + 3,
                     j + 4,
                     k + k1,
-                    stairBlock.setValue(StairBlock.FACING, Direction.WEST).setValue(StairBlock.HALF, Half.TOP));
+                    stair(stairBlock, Direction.WEST).setValue(StairBlock.HALF, Half.TOP));
             // Right wall overhang (x+14): upside-down facing east (old meta 4)
             if (k1 < 2 || k1 > 5) {
                 FeatureHelper.placeBlock(
@@ -206,7 +206,7 @@ public class TicketBoothFeature extends Feature<NoneFeatureConfiguration> {
                         i + 14,
                         j + 4,
                         k + k1,
-                        stairBlock.setValue(StairBlock.FACING, Direction.EAST).setValue(StairBlock.HALF, Half.TOP));
+                        stair(stairBlock, Direction.EAST).setValue(StairBlock.HALF, Half.TOP));
             }
         }
 
@@ -229,46 +229,38 @@ public class TicketBoothFeature extends Feature<NoneFeatureConfiguration> {
             if (k1 == 3) {
                 FeatureHelper.placeBlock(level, i - 3, j + 3, k + k1, planks); // solid above door
             } else {
-                FeatureHelper.placeBlock(
-                        level, i - 3, j + 3, k + k1, stairBlock.setValue(StairBlock.FACING, Direction.EAST));
+                FeatureHelper.placeBlock(level, i - 3, j + 3, k + k1, stair(stairBlock, Direction.EAST));
             }
         }
         // Front
         for (int i1 = -2; i1 < 4; i1++) {
-            FeatureHelper.placeBlock(
-                    level, i + i1, j + 3, k - 3, stairBlock.setValue(StairBlock.FACING, Direction.SOUTH));
+            FeatureHelper.placeBlock(level, i + i1, j + 3, k - 3, stair(stairBlock, Direction.SOUTH));
         }
         // Back
         for (int i1 = -2; i1 < 1; i1++) {
-            FeatureHelper.placeBlock(
-                    level, i + i1, j + 3, k + 5, stairBlock.setValue(StairBlock.FACING, Direction.NORTH));
+            FeatureHelper.placeBlock(level, i + i1, j + 3, k + 5, stair(stairBlock, Direction.NORTH));
         }
         // Connection between counter and theater (old meta 0 = EAST)
         generateSupports(level, i + 1, j + 3, k + 5, stairBlock, Direction.EAST);
         FeatureHelper.placeBlock(level, i + 1, j + 3, k + 5, planks);
         for (int k1 = 6; k1 < 10; k1++) {
-            FeatureHelper.placeBlock(
-                    level, i + 1, j + 3, k + k1, stairBlock.setValue(StairBlock.FACING, Direction.EAST));
+            FeatureHelper.placeBlock(level, i + 1, j + 3, k + k1, stair(stairBlock, Direction.EAST));
         }
 
         // ============================================================
         // OUTER ROOF OVERHANGS at y+5
         // ============================================================
         for (int k1 = -2; k1 < 10; k1++) {
-            FeatureHelper.placeBlock(
-                    level, i + 2, j + 5, k + k1, stairBlock.setValue(StairBlock.FACING, Direction.EAST));
-            FeatureHelper.placeBlock(
-                    level, i + 16, j + 5, k + k1, stairBlock.setValue(StairBlock.FACING, Direction.WEST));
+            FeatureHelper.placeBlock(level, i + 2, j + 5, k + k1, stair(stairBlock, Direction.EAST));
+            FeatureHelper.placeBlock(level, i + 16, j + 5, k + k1, stair(stairBlock, Direction.WEST));
         }
         for (int i1 = 3; i1 < 16; i1++) {
-            FeatureHelper.placeBlock(
-                    level, i + i1, j + 5, k - 3, stairBlock.setValue(StairBlock.FACING, Direction.SOUTH));
-            FeatureHelper.placeBlock(
-                    level, i + i1, j + 5, k + 10, stairBlock.setValue(StairBlock.FACING, Direction.NORTH));
+            FeatureHelper.placeBlock(level, i + i1, j + 5, k - 3, stair(stairBlock, Direction.SOUTH));
+            FeatureHelper.placeBlock(level, i + i1, j + 5, k + 10, stair(stairBlock, Direction.NORTH));
         }
         // Extra stair connections
-        FeatureHelper.placeBlock(level, i + 2, j + 3, k + 10, stairBlock.setValue(StairBlock.FACING, Direction.NORTH));
-        FeatureHelper.placeBlock(level, i + 3, j + 3, k + 10, stairBlock.setValue(StairBlock.FACING, Direction.NORTH));
+        FeatureHelper.placeBlock(level, i + 2, j + 3, k + 10, stair(stairBlock, Direction.NORTH));
+        FeatureHelper.placeBlock(level, i + 3, j + 3, k + 10, stair(stairBlock, Direction.NORTH));
 
         // ============================================================
         // SUPPORTS: fence posts under overhangs
@@ -278,8 +270,8 @@ public class TicketBoothFeature extends Feature<NoneFeatureConfiguration> {
         generateSupports(level, i + 1, j + 3, k + 10, stairBlock, Direction.EAST);
         generateSupports(level, i + 4, j + 3, k + 10, stairBlock, Direction.NORTH);
         generateSupports(level, i + 4, j + 3, k - 3, stairBlock, Direction.WEST);
-        FeatureHelper.placeBlock(level, i + 2, j + 5, k - 3, stairBlock.setValue(StairBlock.FACING, Direction.EAST));
-        FeatureHelper.placeBlock(level, i + 2, j + 5, k + 10, stairBlock.setValue(StairBlock.FACING, Direction.EAST));
+        FeatureHelper.placeBlock(level, i + 2, j + 5, k - 3, stair(stairBlock, Direction.EAST));
+        FeatureHelper.placeBlock(level, i + 2, j + 5, k + 10, stair(stairBlock, Direction.EAST));
         generateSupports(level, i + 16, j + 5, k - 3, stairBlock, Direction.SOUTH);
         generateSupports(level, i + 16, j + 5, k + 10, stairBlock, Direction.NORTH);
 
@@ -420,12 +412,16 @@ public class TicketBoothFeature extends Feature<NoneFeatureConfiguration> {
         };
     }
 
+    private static BlockState stair(BlockState block, Direction facing) {
+        return block.setValue(StairBlock.FACING, facing).setValue(StairBlock.SHAPE, StairsShape.STRAIGHT);
+    }
+
     /**
      * Creates a stair block with fence post supports extending downward to solid ground. Port of old
      * mod's generateSupports method.
      */
     private void generateSupports(WorldGenLevel level, int x, int y, int z, BlockState stairBlock, Direction facing) {
-        FeatureHelper.placeBlock(level, x, y, z, stairBlock.setValue(StairBlock.FACING, facing));
+        FeatureHelper.placeBlock(level, x, y, z, stair(stairBlock, facing));
         for (int j1 = 1; j1 < 20; j1++) {
             BlockPos below = new BlockPos(x, y - j1, z);
             BlockState existing = level.getBlockState(below);

@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "circleofcraft:pridestone",
+    "circleofcraft:corrupt_pridestone",
+    "minecraft:dirt",
+    "minecraft:grass_block",
+    "minecraft:sand",
+    "minecraft:sandstone"
+  ]
+}

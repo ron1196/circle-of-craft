@@ -34,6 +34,10 @@ import net.minecraft.world.level.Level;
 public class ModCommands {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        registerDimensionTeleport(dispatcher, "pride", Dimensions.PRIDE_LANDS_LEVEL, "Pride Lands");
+        registerDimensionTeleport(dispatcher, "outland", Dimensions.OUTLANDS_LEVEL, "Outlands");
+        registerDimensionTeleport(dispatcher, "upendi", Dimensions.UPENDI_LEVEL, "Upendi");
+
         dispatcher.register(Commands.literal("coc")
                 .requires(source -> source.hasPermission(2))
                 .then(Commands.literal("pridelands")
@@ -272,6 +276,16 @@ public class ModCommands {
 
         source.sendSuccess(() -> Component.literal("§aReset '" + questId + "' to first stage."), true);
         return 1;
+    }
+
+    private static void registerDimensionTeleport(
+            CommandDispatcher<CommandSourceStack> dispatcher,
+            String command,
+            ResourceKey<Level> dimension,
+            String name) {
+        dispatcher.register(Commands.literal(command)
+                .requires(source -> source.hasPermission(2))
+                .executes(ctx -> teleportToDimension(ctx.getSource(), dimension, name)));
     }
 
     private static int teleportToDimension(CommandSourceStack source, ResourceKey<Level> dimensionKey, String name) {
