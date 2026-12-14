@@ -1,6 +1,5 @@
 {
   "parent": "minecraft:block/block",
-  "render_type": "minecraft:cutout",
   "textures": {
     "particle": "circleofcraft:block/outlands_pool",
     "end": "circleofcraft:block/outlands_pool",
