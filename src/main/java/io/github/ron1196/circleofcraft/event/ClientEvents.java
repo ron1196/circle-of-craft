@@ -481,7 +481,8 @@ public class ClientEvents {
                     public @NotNull HumanoidModel<?> getHumanoidArmorModel(
                             LivingEntity wearer, ItemStack stack, EquipmentSlot slot, HumanoidModel<?> original) {
                         if (model == null) {
-                            model = new AmuletModel(Minecraft.getInstance().getEntityModels().bakeLayer(AMULET_LAYER));
+                            model = new AmuletModel(
+                                    Minecraft.getInstance().getEntityModels().bakeLayer(AMULET_LAYER));
                         }
                         return model;
                     }
