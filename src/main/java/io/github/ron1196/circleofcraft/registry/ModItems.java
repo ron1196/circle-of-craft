@@ -505,6 +505,8 @@ public class ModItems {
     public static final RegistryObject<Item> GIRAFFE_SPAWN_EGG = spawnEgg(EntityTypes.GIRAFFE, 0xE8B84B, 0x8B5E3C);
     public static final RegistryObject<Item> RHINO_SPAWN_EGG = spawnEgg(EntityTypes.RHINO, 0x808080, 0x505050);
     public static final RegistryObject<Item> GEMSBOK_SPAWN_EGG = spawnEgg(EntityTypes.GEMSBOK, 0xC8A878, 0x4A3B2A);
+    public static final RegistryObject<Item> WILDEBEEST_SPAWN_EGG =
+            spawnEgg(EntityTypes.WILDEBEEST, 0x6E5844, 0x2C241C);
     public static final RegistryObject<Item> DIKDIK_SPAWN_EGG = spawnEgg(EntityTypes.DIKDIK, 0xB8956A, 0x8B7355);
     public static final RegistryObject<Item> FLAMINGO_SPAWN_EGG = spawnEgg(EntityTypes.FLAMINGO, 0xFF69B4, 0xFF1493);
     public static final RegistryObject<Item> ZAZU_SPAWN_EGG = spawnEgg(EntityTypes.ZAZU, 0x4169E1, 0xFFD700);
