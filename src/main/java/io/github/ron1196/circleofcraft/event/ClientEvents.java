@@ -65,6 +65,7 @@ public class ClientEvents {
     public static final ModelLayerLocation GIRAFFE_LAYER = layer("giraffe");
     public static final ModelLayerLocation RHINO_LAYER = layer("rhino");
     public static final ModelLayerLocation GEMSBOK_LAYER = layer("gemsbok");
+    public static final ModelLayerLocation WILDEBEEST_LAYER = layer("wildebeest");
     public static final ModelLayerLocation DIKDIK_LAYER = layer("dikdik");
     public static final ModelLayerLocation FLAMINGO_LAYER = layer("flamingo");
     public static final ModelLayerLocation ZAZU_LAYER = layer("zazu");
@@ -121,6 +122,7 @@ public class ClientEvents {
         event.registerLayerDefinition(GIRAFFE_LAYER, GiraffeModel::createBodyLayer);
         event.registerLayerDefinition(RHINO_LAYER, RhinoModel::createBodyLayer);
         event.registerLayerDefinition(GEMSBOK_LAYER, GemsbokModel::createBodyLayer);
+        event.registerLayerDefinition(WILDEBEEST_LAYER, WildebeestModel::createBodyLayer);
         event.registerLayerDefinition(DIKDIK_LAYER, DikDikModel::createBodyLayer);
         event.registerLayerDefinition(FLAMINGO_LAYER, FlamingoModel::createBodyLayer);
         event.registerLayerDefinition(ZAZU_LAYER, ZazuModel::createBodyLayer);
@@ -194,6 +196,14 @@ public class ClientEvents {
                         "gemsbok",
                         GemsbokEntity.SHADOW_RADIUS,
                         GemsbokEntity.BABY_SCALE));
+        event.registerEntityRenderer(
+                EntityTypes.WILDEBEEST.get(),
+                ctx -> new AnimalRenderer<>(
+                        ctx,
+                        new WildebeestModel(ctx.bakeLayer(WILDEBEEST_LAYER)),
+                        "wildebeest",
+                        WildebeestEntity.SHADOW_RADIUS,
+                        WildebeestEntity.BABY_SCALE));
         event.registerEntityRenderer(
                 EntityTypes.DIKDIK.get(),
                 ctx -> new DikDikRenderer(
