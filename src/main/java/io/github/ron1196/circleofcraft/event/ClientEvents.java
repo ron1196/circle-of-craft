@@ -103,6 +103,7 @@ public class ClientEvents {
 
     // Block entity models
     public static final ModelLayerLocation MOUNTED_SHOOTER_LAYER = layer("mounted_shooter");
+    public static final ModelLayerLocation AMULET_LAYER = layer("amulet");
 
     // Keybinds
     public static final KeyMapping SIMBA_SIT_KEY = new KeyMapping(
@@ -160,6 +161,7 @@ public class ClientEvents {
         // Block entity layers
         event.registerLayerDefinition(HYENA_HEAD_LAYER, HyenaHeadBlockEntityRenderer::createHeadLayer);
         event.registerLayerDefinition(MOUNTED_SHOOTER_LAYER, MountedShooterModel::createBodyLayer);
+        event.registerLayerDefinition(AMULET_LAYER, AmuletModel::createBodyLayer);
     }
 
     @SubscribeEvent

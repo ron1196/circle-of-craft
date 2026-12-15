@@ -569,9 +569,8 @@ public class ModItems {
     // ========== Quest & Special Items ==========
     public static final RegistryObject<Item> AMULET = ITEMS.register(
             "amulet",
-            () -> new ArmorItem(
+            () -> new AmuletItem(
                     ModArmorMaterials.AMULET,
-                    ArmorItem.Type.CHESTPLATE,
                     new Item.Properties().stacksTo(1).durability(0)));
     public static final RegistryObject<Item> ASTRAL_CHARM = registerItem("astral_charm", AstralCharmItem::new);
     public static final RegistryObject<Item> GIRAFFE_SADDLE = simpleItem("giraffe_saddle", 1);
