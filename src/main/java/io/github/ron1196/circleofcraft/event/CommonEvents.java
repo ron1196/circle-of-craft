@@ -43,7 +43,8 @@ public class CommonEvents {
         event.put(
                 EntityTypes.WILDEBEEST.get(),
                 WildebeestEntity.createAttributes().build());
-        event.put(EntityTypes.HIPPO.get(), HippoEntity.createAttributes().build());
+        // event.put(EntityTypes.HIPPO.get(), HippoEntity.createAttributes().build());
+        event.put(EntityTypes.ELEPHANT.get(), ElephantEntity.createAttributes().build());
         event.put(EntityTypes.DIKDIK.get(), DikDikEntity.createAttributes().build());
         event.put(EntityTypes.FLAMINGO.get(), FlamingoEntity.createAttributes().build());
         event.put(EntityTypes.ZAZU.get(), ZazuEntity.createAttributes().build());
@@ -96,6 +97,7 @@ public class CommonEvents {
                 EntityTypes.RHINO,
                 EntityTypes.GEMSBOK,
                 EntityTypes.WILDEBEEST,
+                EntityTypes.ELEPHANT,
                 EntityTypes.ZAZU);
 
         for (var type : groundAnimals) {
@@ -108,12 +110,12 @@ public class CommonEvents {
         }
 
         // Hippos can spawn in sunlit water and on grass along the banks.
-        event.register(
-                EntityTypes.HIPPO.get(),
-                SpawnPlacementTypes.NO_RESTRICTIONS,
-                Heightmap.Types.OCEAN_FLOOR,
-                HippoEntity::checkHippoSpawnRules,
-                RegisterSpawnPlacementsEvent.Operation.AND);
+        // event.register(
+        // EntityTypes.HIPPO.get(),
+        // SpawnPlacementTypes.NO_RESTRICTIONS,
+        // Heightmap.Types.OCEAN_FLOOR,
+        // HippoEntity::checkHippoSpawnRules,
+        // RegisterSpawnPlacementsEvent.Operation.AND);
 
         // DikDik — grass/sand only, light > 8 (old mod: cave creature list)
         event.register(

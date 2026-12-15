@@ -41,6 +41,47 @@
       "circleofcraft:entity/zebra/zebra_death"
     ]
   },
+  "entity.elephant.ambient": {
+    "subtitle": "subtitles.circleofcraft.entity.elephant.ambient",
+    "sounds": [
+      "circleofcraft:entity/elephant/elephant_idle_0",
+      "circleofcraft:entity/elephant/elephant_idle_1",
+      "circleofcraft:entity/elephant/elephant_idle_2",
+      "circleofcraft:entity/elephant/elephant_idle_4"
+    ]
+  },
+  "entity.elephant.hurt": {
+    "subtitle": "subtitles.circleofcraft.entity.elephant.hurt",
+    "sounds": [
+      "circleofcraft:entity/elephant/elephant_hurt_0",
+      "circleofcraft:entity/elephant/elephant_hurt_1",
+      "circleofcraft:entity/elephant/elephant_hurt_2"
+    ]
+  },
+  "entity.elephant.death": {
+    "subtitle": "subtitles.circleofcraft.entity.elephant.death",
+    "sounds": [
+      "circleofcraft:entity/elephant/elephant_die_0",
+      "circleofcraft:entity/elephant/elephant_die_1"
+    ]
+  },
+  "entity.elephant.trumpet": {
+    "subtitle": "subtitles.circleofcraft.entity.elephant.trumpet",
+    "sounds": [
+      "circleofcraft:entity/elephant/elephant_trumpet_0",
+      "circleofcraft:entity/elephant/elephant_trumpet_1",
+      "circleofcraft:entity/elephant/elephant_trumpet_2"
+    ]
+  },
+  "entity.elephant.step": {
+    "subtitle": "subtitles.circleofcraft.entity.elephant.step",
+    "sounds": [
+      "circleofcraft:entity/elephant/elephant_walk_0",
+      "circleofcraft:entity/elephant/elephant_walk_1",
+      "circleofcraft:entity/elephant/elephant_walk_2",
+      "circleofcraft:entity/elephant/elephant_walk_3"
+    ]
+  },
   "entity.rhino.ambient": {
     "subtitle": "subtitles.circleofcraft.entity.rhino.ambient",
     "sounds": [

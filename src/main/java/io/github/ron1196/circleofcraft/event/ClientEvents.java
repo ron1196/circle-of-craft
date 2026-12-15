@@ -70,7 +70,8 @@ public class ClientEvents {
     public static final ModelLayerLocation RHINO_LAYER = layer("rhino");
     public static final ModelLayerLocation GEMSBOK_LAYER = layer("gemsbok");
     public static final ModelLayerLocation WILDEBEEST_LAYER = layer("wildebeest");
-    public static final ModelLayerLocation HIPPO_LAYER = layer("hippo");
+    // public static final ModelLayerLocation HIPPO_LAYER = layer("hippo");
+    public static final ModelLayerLocation ELEPHANT_LAYER = layer("elephant");
     public static final ModelLayerLocation DIKDIK_LAYER = layer("dikdik");
     public static final ModelLayerLocation FLAMINGO_LAYER = layer("flamingo");
     public static final ModelLayerLocation ZAZU_LAYER = layer("zazu");
@@ -128,7 +129,8 @@ public class ClientEvents {
         event.registerLayerDefinition(RHINO_LAYER, RhinoModel::createBodyLayer);
         event.registerLayerDefinition(GEMSBOK_LAYER, GemsbokModel::createBodyLayer);
         event.registerLayerDefinition(WILDEBEEST_LAYER, WildebeestModel::createBodyLayer);
-        event.registerLayerDefinition(HIPPO_LAYER, HippoModel::createBodyLayer);
+        // event.registerLayerDefinition(HIPPO_LAYER, HippoModel::createBodyLayer);
+        event.registerLayerDefinition(ELEPHANT_LAYER, ElephantModel::createBodyLayer);
         event.registerLayerDefinition(DIKDIK_LAYER, DikDikModel::createBodyLayer);
         event.registerLayerDefinition(FLAMINGO_LAYER, FlamingoModel::createBodyLayer);
         event.registerLayerDefinition(ZAZU_LAYER, ZazuModel::createBodyLayer);
@@ -210,14 +212,22 @@ public class ClientEvents {
                         "wildebeest",
                         WildebeestEntity.SHADOW_RADIUS,
                         WildebeestEntity.BABY_SCALE));
+        // event.registerEntityRenderer(
+        // EntityTypes.HIPPO.get(),
+        // ctx -> new AnimalRenderer<>(
+        // ctx,
+        // new HippoModel(ctx.bakeLayer(HIPPO_LAYER)),
+        // "hippo",
+        // HippoEntity.SHADOW_RADIUS,
+        // HippoEntity.BABY_SCALE));
         event.registerEntityRenderer(
-                EntityTypes.HIPPO.get(),
+                EntityTypes.ELEPHANT.get(),
                 ctx -> new AnimalRenderer<>(
                         ctx,
-                        new HippoModel(ctx.bakeLayer(HIPPO_LAYER)),
-                        "hippo",
-                        HippoEntity.SHADOW_RADIUS,
-                        HippoEntity.BABY_SCALE));
+                        new ElephantModel(ctx.bakeLayer(ELEPHANT_LAYER)),
+                        "elephant",
+                        ElephantEntity.SHADOW_RADIUS,
+                        ElephantEntity.BABY_SCALE));
         event.registerEntityRenderer(
                 EntityTypes.DIKDIK.get(),
                 ctx -> new DikDikRenderer(
