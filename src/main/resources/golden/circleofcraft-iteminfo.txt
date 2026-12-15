@@ -63,6 +63,7 @@ circleofcraft:dried_maize	Can be crafted into Dried Maizebuilding materials.
 circleofcraft:dried_maize_block	A building block made from driedstalks of maize.Can be crafted into stairs andslabs.
 circleofcraft:dried_maize_slab	Half blocks made from DriedMaize blocks.
 circleofcraft:dried_maize_stairs	Stairs made from Dried Maizeblocks.
+circleofcraft:elephant_spawn_egg	Used to spawn a creature fromthe Lion King worlds.
 circleofcraft:experience_grub	Obtained from Timon and Pumbaa.Can be eaten to gain a moderateamount of experience.
 circleofcraft:feather_black	Dropped by Vultures.Can be crafted into OutlandishDarts, or ground into Rug Dye.
 circleofcraft:feather_blue	Dropped by Zazus.Can be crafted into darts, orground into Rug Dye.
@@ -91,7 +92,6 @@ circleofcraft:giraffe_tie_yellow	A dyed Giraffe Tie.
 circleofcraft:grinding_bowl	The Grinding Bowl is used toprocess items into their grounddown forms.Examples include turning HyenaBones into shards, Rhino Hornsand mangoes into powders, andvarious items into Rug Dyes.
 circleofcraft:ground_rhino_horn	Made by placing Rhino Hornin the Grinding Bowl.Can be fed to breeding animalsto make them produce moreoffspring, and can also dye rugs.
 circleofcraft:hanging_banana	Bunches of bananas hangingfrom a Banana Tree.Attaches to the side of a BananaLog. Pick it by hand to harvestthe bananas; the bunch regrows.
-circleofcraft:hippo_spawn_egg	Used to spawn a creature fromthe Lion King worlds.
 circleofcraft:hyena_bone	Dropped by Hyenas.Used in crafting recipes,grinding, and breeding lions.
 circleofcraft:hyena_bone_shard	Made by placing Hyena Bones inthe Grinding Bowl.Used in crafting blue, yellowand red darts.
 circleofcraft:hyena_head	A rare decorative block sometimesdropped by Hyenas.
