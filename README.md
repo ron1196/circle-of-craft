@@ -156,6 +156,11 @@ Issues and pull requests are welcome. Before opening a PR:
 
 See [GitHub Issues](https://github.com/ron1196/circle-of-craft/issues) for the active workaround / feature backlog.
 
+## Asset credits
+
+- Elephant model, texture, movement animations, and sounds are from the Alex's Mobs team.
+  See the [third-party asset credits](src/main/resources/META-INF/THIRD_PARTY_NOTICES.txt) for sources and adaptation details.
+
 ## License
 
 See [LICENSE](LICENSE) for details.
