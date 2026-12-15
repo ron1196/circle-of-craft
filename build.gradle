@@ -143,6 +143,9 @@ test {
 }
 
 jar {
+    from('LICENSE') {
+        into 'META-INF'
+    }
     manifest {
         attributes([
             'Specification-Title'     : 'circleofcraft',
