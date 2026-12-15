@@ -577,6 +577,7 @@ public class ModItems {
     public static final DeferredItem<Item> RHINO_SPAWN_EGG = spawnEgg(EntityTypes.RHINO, 0x808080, 0x505050);
     public static final DeferredItem<Item> GEMSBOK_SPAWN_EGG = spawnEgg(EntityTypes.GEMSBOK, 0xC8A878, 0x4A3B2A);
     public static final DeferredItem<Item> WILDEBEEST_SPAWN_EGG = spawnEgg(EntityTypes.WILDEBEEST, 0x6E5844, 0x2C241C);
+    public static final DeferredItem<Item> HIPPO_SPAWN_EGG = spawnEgg(EntityTypes.HIPPO, 0x6E6A78, 0x3E3A48);
     public static final DeferredItem<Item> DIKDIK_SPAWN_EGG = spawnEgg(EntityTypes.DIKDIK, 0xB8956A, 0x8B7355);
     public static final DeferredItem<Item> FLAMINGO_SPAWN_EGG = spawnEgg(EntityTypes.FLAMINGO, 0xFF69B4, 0xFF1493);
     public static final DeferredItem<Item> ZAZU_SPAWN_EGG = spawnEgg(EntityTypes.ZAZU, 0x4169E1, 0xFFD700);
