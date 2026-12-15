@@ -61,6 +61,12 @@
         "weight": 8,
         "minCount": 2,
         "maxCount": 4
+      },
+      {
+        "type": "circleofcraft:wildebeest",
+        "weight": 8,
+        "minCount": 2,
+        "maxCount": 4
       }
     ],
     "ambient": [],

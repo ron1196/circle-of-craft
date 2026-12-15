@@ -299,6 +299,7 @@ circleofcraft:vulture_spawn_egg	Used to spawn a creature fromthe Lion King worl
 circleofcraft:warped_bug_trap	
 circleofcraft:wayward_feather	Can be used to travel quicklybetween the Pride Lands andthe Outlands without the needfor a portal.However, this method oftravel is not as stable as aportal, and the results areunpredictable.
 circleofcraft:white_flower	A common flower foundin the Pride Lands.Can be ground into Rug Whitener.
+circleofcraft:wildebeest_spawn_egg	Used to spawn a creature fromthe Lion King worlds.
 circleofcraft:yam	A vegetable found growing insavannah biomes.Can be farmed, and roasted torestore more hunger. If eatenraw, it may cause food poisoning.
 circleofcraft:zazu_egg	Dropped by Zazus whenthey breed.May spawn a baby Zazuwhen thrown.
 circleofcraft:zazu_spawn_egg	Used to spawn a creature fromthe Lion King worlds.

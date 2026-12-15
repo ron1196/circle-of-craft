@@ -1055,18 +1055,31 @@ public final class ItemInfo {
 
         // Spawn eggs (one description, applies to all)
         for (DeferredHolder<Item, ? extends Item> egg : new DeferredHolder[] {
-            ModItems.LION_SPAWN_EGG, ModItems.ZEBRA_SPAWN_EGG,
-            ModItems.GIRAFFE_SPAWN_EGG, ModItems.RHINO_SPAWN_EGG,
-            ModItems.GEMSBOK_SPAWN_EGG, ModItems.DIKDIK_SPAWN_EGG,
-            ModItems.FLAMINGO_SPAWN_EGG, ModItems.ZAZU_SPAWN_EGG,
-            ModItems.BUG_SPAWN_EGG, ModItems.HYENA_SPAWN_EGG,
-            ModItems.SKELETAL_HYENA_SPAWN_EGG, ModItems.OUTLANDER_SPAWN_EGG,
-            ModItems.VULTURE_SPAWN_EGG, ModItems.CROCODILE_SPAWN_EGG,
-            ModItems.TERMITE_SPAWN_EGG, ModItems.TERMITE_QUEEN_SPAWN_EGG,
-            ModItems.TICKET_LION_SPAWN_EGG, ModItems.RAFIKI_SPAWN_EGG,
-            ModItems.SIMBA_SPAWN_EGG, ModItems.TIMON_SPAWN_EGG,
-            ModItems.PUMBAA_SPAWN_EGG, ModItems.SCAR_SPAWN_EGG,
-            ModItems.ZIRA_SPAWN_EGG, ModItems.SKELETAL_HYENA_HEAD_SPAWN_EGG
+            ModItems.LION_SPAWN_EGG,
+            ModItems.ZEBRA_SPAWN_EGG,
+            ModItems.GIRAFFE_SPAWN_EGG,
+            ModItems.RHINO_SPAWN_EGG,
+            ModItems.GEMSBOK_SPAWN_EGG,
+            ModItems.WILDEBEEST_SPAWN_EGG,
+            ModItems.DIKDIK_SPAWN_EGG,
+            ModItems.FLAMINGO_SPAWN_EGG,
+            ModItems.ZAZU_SPAWN_EGG,
+            ModItems.BUG_SPAWN_EGG,
+            ModItems.HYENA_SPAWN_EGG,
+            ModItems.SKELETAL_HYENA_SPAWN_EGG,
+            ModItems.OUTLANDER_SPAWN_EGG,
+            ModItems.VULTURE_SPAWN_EGG,
+            ModItems.CROCODILE_SPAWN_EGG,
+            ModItems.TERMITE_SPAWN_EGG,
+            ModItems.TERMITE_QUEEN_SPAWN_EGG,
+            ModItems.TICKET_LION_SPAWN_EGG,
+            ModItems.RAFIKI_SPAWN_EGG,
+            ModItems.SIMBA_SPAWN_EGG,
+            ModItems.TIMON_SPAWN_EGG,
+            ModItems.PUMBAA_SPAWN_EGG,
+            ModItems.SCAR_SPAWN_EGG,
+            ModItems.ZIRA_SPAWN_EGG,
+            ModItems.SKELETAL_HYENA_HEAD_SPAWN_EGG
         }) {
             put(egg, "Used to spawn a creature from", "the Lion King worlds.");
         }
