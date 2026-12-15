@@ -109,11 +109,11 @@ public class CommonEvents {
 
         // Hippos can spawn in sunlit water and on grass along the banks.
         // event.register(
-                // EntityTypes.HIPPO.get(),
-                // SpawnPlacementTypes.NO_RESTRICTIONS,
-                // Heightmap.Types.OCEAN_FLOOR,
-                // HippoEntity::checkHippoSpawnRules,
-                // RegisterSpawnPlacementsEvent.Operation.AND);
+        // EntityTypes.HIPPO.get(),
+        // SpawnPlacementTypes.NO_RESTRICTIONS,
+        // Heightmap.Types.OCEAN_FLOOR,
+        // HippoEntity::checkHippoSpawnRules,
+        // RegisterSpawnPlacementsEvent.Operation.AND);
 
         // DikDik — grass/sand only, light > 8 (old mod: cave creature list)
         event.register(
