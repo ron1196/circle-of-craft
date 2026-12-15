@@ -23,14 +23,7 @@
         "maxCount": 4
       }
     ],
-    "creature": [
-      {
-        "type": "circleofcraft:hippo",
-        "weight": 6,
-        "minCount": 1,
-        "maxCount": 3
-      }
-    ],
+    "creature": [],
     "ambient": [],
     "axolotls": [],
     "underground_water_creature": [],
