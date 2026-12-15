@@ -32,6 +32,8 @@ import io.github.ron1196.circleofcraft.registry.ModItems;
 import io.github.ron1196.circleofcraft.registry.ParticleTypes;
 import io.github.ron1196.circleofcraft.world.dimension.Dimensions;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.entity.ArrowRenderer;
@@ -42,7 +44,10 @@ import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -107,6 +112,7 @@ public class ClientEvents {
 
     // Block entity models
     public static final ModelLayerLocation MOUNTED_SHOOTER_LAYER = layer("mounted_shooter");
+    public static final ModelLayerLocation AMULET_LAYER = layer("amulet");
 
     // Keybinds
     public static final KeyMapping SIMBA_SIT_KEY = new KeyMapping(
@@ -164,6 +170,7 @@ public class ClientEvents {
         // Block entity layers
         event.registerLayerDefinition(HYENA_HEAD_LAYER, HyenaHeadBlockEntityRenderer::createHeadLayer);
         event.registerLayerDefinition(MOUNTED_SHOOTER_LAYER, MountedShooterModel::createBodyLayer);
+        event.registerLayerDefinition(AMULET_LAYER, AmuletModel::createBodyLayer);
     }
 
     @SubscribeEvent
@@ -465,5 +472,21 @@ public class ClientEvents {
                     }
                 },
                 ModItems.HYENA_HEAD_ITEM.get());
+
+        event.registerItem(
+                new IClientItemExtensions() {
+                    private AmuletModel model;
+
+                    @Override
+                    public @NotNull HumanoidModel<?> getHumanoidArmorModel(
+                            LivingEntity wearer, ItemStack stack, EquipmentSlot slot, HumanoidModel<?> original) {
+                        if (model == null) {
+                            model = new AmuletModel(
+                                    Minecraft.getInstance().getEntityModels().bakeLayer(AMULET_LAYER));
+                        }
+                        return model;
+                    }
+                },
+                ModItems.AMULET.get());
     }
 }
