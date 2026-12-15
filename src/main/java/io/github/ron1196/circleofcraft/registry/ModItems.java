@@ -570,8 +570,7 @@ public class ModItems {
     public static final RegistryObject<Item> AMULET = ITEMS.register(
             "amulet",
             () -> new AmuletItem(
-                    ModArmorMaterials.AMULET,
-                    new Item.Properties().stacksTo(1).durability(0)));
+                    ModArmorMaterials.AMULET, new Item.Properties().stacksTo(1).durability(0)));
     public static final RegistryObject<Item> ASTRAL_CHARM = registerItem("astral_charm", AstralCharmItem::new);
     public static final RegistryObject<Item> GIRAFFE_SADDLE = simpleItem("giraffe_saddle", 1);
     // Disabled pending rework — see https://github.com/ron1196/circle-of-craft/issues/78
