@@ -130,6 +130,7 @@ public class HyenaEntity extends Monster {
                         e -> e instanceof ZebraEntity
                                 || e instanceof DikDikEntity
                                 || e instanceof GemsbokEntity
+                                || e instanceof WildebeestEntity
                                 || e instanceof FlamingoEntity
                                 || e instanceof ZazuEntity
                                 || e instanceof BugEntity));
