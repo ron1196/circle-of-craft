@@ -20,7 +20,18 @@ Circle of Craft renders the model through its existing animal renderer, hides
 tusks on calves, and synchronizes the trunk lift with the trumpet sound.
 https://github.com/ron1196/circle-of-craft/pull/110
 
-Upstream license references
-https://github.com/AlexModGuy/AlexsMobs/blob/1.20/src/main/resources/META-INF/mods.toml
-https://www.curseforge.com/minecraft/mc-mods/alexs-mobs/license
+License for the elephant assets: GNU General Public License v3.0 (GPL-3.0).
+The full license text is included as META-INF/LICENSE.
 https://modrinth.com/mod/alexs-mobs
+
+Hippo
+
+The hippo model, animation clips, and underlying texture are from Naturalist
+5.0pre5 by the Starfish Studios team. a95390321-svg adapted the model and
+animations and recolored the texture for Circle of Craft in pull request 110.
+
+Upstream release
+https://www.curseforge.com/minecraft/mc-mods/naturalist/files/6863943
+
+Naturalist's published source license reserves rights to its resource assets.
+https://github.com/starfish-studios/Naturalist-Archive/blob/1.19/LICENSE

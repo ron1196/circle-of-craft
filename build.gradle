@@ -130,6 +130,9 @@ test {
 }
 
 jar {
+    from('LICENSE') {
+        into 'META-INF'
+    }
     archiveClassifier = "mc${minecraft_version}"
     manifest {
         attributes([

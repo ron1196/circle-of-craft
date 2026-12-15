@@ -1,3 +1,10 @@
+/*
+ * SPDX-License-Identifier: GPL-3.0-only
+ *
+ * Adapted from Alex's Mobs by a95390321-svg for Circle of Craft in December 2026.
+ * Circle of Craft adapted rendering, calf tusk visibility, and trumpet timing.
+ * See META-INF/THIRD_PARTY_NOTICES.txt for upstream credits and source links.
+ */
 package io.github.ron1196.circleofcraft.client.model;
 
 import io.github.ron1196.circleofcraft.entity.animal.ElephantEntity;
