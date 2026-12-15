@@ -42,7 +42,8 @@ public enum CharacterSpeech {
     RHINO_CALF("Rhino Calf", Speech.RHINO_CALF),
     GEMSBOK("Gemsbok", Speech.GEMSBOK),
     GEMSBOK_CALF("Gemsbok Calf", Speech.GEMSBOK_CALF),
-    WILDEBEEST("Wildebeest", Speech.WILDEBEEST);
+    WILDEBEEST("Wildebeest", Speech.WILDEBEEST),
+    HIPPO("Hippo", Speech.HIPPO);
 
     private static final Random random = new Random();
     private final String characterName;
@@ -433,6 +434,12 @@ public enum CharacterSpeech {
         };
 
         static final String[] GEMSBOK_CALF = {"Hmmph!", "Hssh!", "Hmm!"};
+
+        static final String[] HIPPO = {
+            "The river does most of the walking for me.",
+            "A slice of melon goes down nicely after a swim.",
+            "Give a hippo a little room when you cross the river."
+        };
 
         static final String[] WILDEBEEST = {
             "Stick with the herd around here. Lions and hyenas are always watching.",

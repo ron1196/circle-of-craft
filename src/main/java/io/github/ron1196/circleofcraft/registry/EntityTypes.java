@@ -83,6 +83,8 @@ public class EntityTypes {
             registerCreature("gemsbok", GemsbokEntity::new, 0.9F, 1.4F);
     public static final RegistryObject<EntityType<WildebeestEntity>> WILDEBEEST =
             registerCreature("wildebeest", WildebeestEntity::new, 1.4F, 1.6F);
+    public static final RegistryObject<EntityType<HippoEntity>> HIPPO =
+            registerCreature("hippo", HippoEntity::new, 1.8F, 1.6F);
     public static final RegistryObject<EntityType<DikDikEntity>> DIKDIK =
             registerCreature("dikdik", DikDikEntity::new, 0.6F, 1.0F);
     public static final RegistryObject<EntityType<FlamingoEntity>> FLAMINGO =
