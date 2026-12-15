@@ -117,11 +117,6 @@ public class HippoEntity extends ModAnimal {
     }
 
     @Override
-    public boolean canBreatheUnderwater() {
-        return true;
-    }
-
-    @Override
     public boolean isFood(@NotNull ItemStack stack) {
         return stack.is(Items.MELON_SLICE);
     }
