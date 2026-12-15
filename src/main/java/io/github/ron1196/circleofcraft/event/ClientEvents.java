@@ -207,13 +207,13 @@ public class ClientEvents {
                         WildebeestEntity.SHADOW_RADIUS,
                         WildebeestEntity.BABY_SCALE));
         // event.registerEntityRenderer(
-                // EntityTypes.HIPPO.get(),
-                // ctx -> new AnimalRenderer<>(
-                        // ctx,
-                        // new HippoModel(ctx.bakeLayer(HIPPO_LAYER)),
-                        // "hippo",
-                        // HippoEntity.SHADOW_RADIUS,
-                        // HippoEntity.BABY_SCALE));
+        // EntityTypes.HIPPO.get(),
+        // ctx -> new AnimalRenderer<>(
+        // ctx,
+        // new HippoModel(ctx.bakeLayer(HIPPO_LAYER)),
+        // "hippo",
+        // HippoEntity.SHADOW_RADIUS,
+        // HippoEntity.BABY_SCALE));
         event.registerEntityRenderer(
                 EntityTypes.DIKDIK.get(),
                 ctx -> new DikDikRenderer(
