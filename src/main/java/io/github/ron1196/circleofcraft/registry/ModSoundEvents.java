@@ -26,6 +26,13 @@ public class ModSoundEvents {
     public static final RegistryObject<SoundEvent> RHINO_HURT = register("entity.rhino.hurt");
     public static final RegistryObject<SoundEvent> RHINO_DEATH = register("entity.rhino.death");
 
+    // Elephant sounds
+    public static final RegistryObject<SoundEvent> ELEPHANT_AMBIENT = register("entity.elephant.ambient");
+    public static final RegistryObject<SoundEvent> ELEPHANT_HURT = register("entity.elephant.hurt");
+    public static final RegistryObject<SoundEvent> ELEPHANT_DEATH = register("entity.elephant.death");
+    public static final RegistryObject<SoundEvent> ELEPHANT_TRUMPET = register("entity.elephant.trumpet");
+    public static final RegistryObject<SoundEvent> ELEPHANT_STEP = register("entity.elephant.step");
+
     // Zazu sounds
     public static final RegistryObject<SoundEvent> ZAZU_AMBIENT = register("entity.zazu.ambient");
     public static final RegistryObject<SoundEvent> ZAZU_HURT = register("entity.zazu.hurt");

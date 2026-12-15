@@ -1062,6 +1062,7 @@ public final class ItemInfo {
             ModItems.GEMSBOK_SPAWN_EGG,
             ModItems.WILDEBEEST_SPAWN_EGG,
             ModItems.HIPPO_SPAWN_EGG,
+            ModItems.ELEPHANT_SPAWN_EGG,
             ModItems.DIKDIK_SPAWN_EGG,
             ModItems.FLAMINGO_SPAWN_EGG,
             ModItems.ZAZU_SPAWN_EGG,
