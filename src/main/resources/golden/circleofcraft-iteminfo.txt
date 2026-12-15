@@ -63,6 +63,7 @@ circleofcraft:dried_maize	Can be crafted into Dried Maizebuilding materials.
 circleofcraft:dried_maize_block	A building block made from driedstalks of maize.Can be crafted into stairs andslabs.
 circleofcraft:dried_maize_slab	Half blocks made from DriedMaize blocks.
 circleofcraft:dried_maize_stairs	Stairs made from Dried Maizeblocks.
+circleofcraft:elephant_spawn_egg	Used to spawn a creature fromthe Lion King worlds.
 circleofcraft:experience_grub	Obtained from Timon and Pumbaa.Can be eaten to gain a moderateamount of experience.
 circleofcraft:feather_black	Dropped by Vultures.Can be crafted into OutlandishDarts, or ground into Rug Dye.
 circleofcraft:feather_blue	Dropped by Zazus.Can be crafted into darts, orground into Rug Dye.
