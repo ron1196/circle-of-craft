@@ -2,9 +2,14 @@ package io.github.ron1196.circleofcraft.block;
 
 import com.mojang.serialization.MapCodec;
 import io.github.ron1196.circleofcraft.block.entity.HyenaHeadBlockEntity;
+import io.github.ron1196.circleofcraft.registry.BlockEntityTypes;
+import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.BaseEntityBlock;
@@ -15,8 +20,11 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.NotNull;
 
 public class HyenaHeadBlock extends BaseEntityBlock {
 
@@ -61,5 +69,20 @@ public class HyenaHeadBlock extends BaseEntityBlock {
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new HyenaHeadBlockEntity(pos, state);
+    }
+
+    @Override
+    protected @NotNull List<ItemStack> getDrops(@NotNull BlockState state, @NotNull LootParams.Builder params) {
+        List<ItemStack> drops = super.getDrops(state, params);
+        if (params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof HyenaHeadBlockEntity blockEntity) {
+            CompoundTag blockEntityTag = new CompoundTag();
+            blockEntityTag.putInt("HyenaType", blockEntity.getHyenaType());
+            for (ItemStack drop : drops) {
+                if (drop.is(this.asItem())) {
+                    BlockItem.setBlockEntityData(drop, BlockEntityTypes.HYENA_HEAD.get(), blockEntityTag);
+                }
+            }
+        }
+        return drops;
     }
 }

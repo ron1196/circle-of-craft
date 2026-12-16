@@ -2,7 +2,9 @@ package io.github.ron1196.circleofcraft.registry;
 
 import io.github.ron1196.circleofcraft.CircleOfCraftMod;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -160,7 +162,13 @@ public class CreativeTabs {
                         output.accept(ModItems.YAM.get());
                         output.accept(ModItems.MAIZE_STALKS.get());
                         // Decorative block entities
-                        output.accept(ModItems.HYENA_HEAD_ITEM.get());
+                        for (int hyenaType = 0; hyenaType < 4; hyenaType++) {
+                            ItemStack head = new ItemStack(ModItems.HYENA_HEAD_ITEM.get());
+                            CompoundTag blockEntityTag = new CompoundTag();
+                            blockEntityTag.putInt("HyenaType", hyenaType);
+                            BlockItem.setBlockEntityData(head, BlockEntityTypes.HYENA_HEAD.get(), blockEntityTag);
+                            output.accept(head);
+                        }
                         // Dyeable rugs
                         output.accept(ModItems.RUG_WHITE_ITEM.get());
                         output.accept(ModItems.RUG_LIGHT_GRAY_ITEM.get());
