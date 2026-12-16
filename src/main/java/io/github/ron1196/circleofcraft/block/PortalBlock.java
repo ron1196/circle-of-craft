@@ -4,6 +4,8 @@ import io.github.ron1196.circleofcraft.data.PlayerData;
 import io.github.ron1196.circleofcraft.entity.npc.SimbaEntity;
 import io.github.ron1196.circleofcraft.network.PlayerDataSyncPacket;
 import io.github.ron1196.circleofcraft.network.PortalOverlayPacket;
+import io.github.ron1196.circleofcraft.world.dimension.Dimensions;
+import io.github.ron1196.circleofcraft.world.dimension.QuestBookPillar;
 import io.github.ron1196.circleofcraft.world.dimension.Teleporter;
 import java.util.Map;
 import java.util.UUID;
@@ -212,7 +214,12 @@ public class PortalBlock extends Block {
 
         teleportNearbySimba(player, destLevel);
 
-        player.changeDimension(new Teleporter(this).createDimensionTransition(player, destLevel));
+        Entity arrived = player.changeDimension(new Teleporter(this).createDimensionTransition(player, destLevel));
+        if (arrived instanceof ServerPlayer arrivedPlayer
+                && targetDimension == Dimensions.PRIDE_LANDS_LEVEL
+                && destLevel.dimension() == Dimensions.PRIDE_LANDS_LEVEL) {
+            QuestBookPillar.tryPlace(destLevel, arrivedPlayer.blockPosition());
+        }
     }
 
     private void saveHomePortalLocation(ServerPlayer player) {
