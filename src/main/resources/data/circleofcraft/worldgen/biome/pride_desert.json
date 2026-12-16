@@ -46,7 +46,8 @@
     [],
     [],
     [
-      "minecraft:patch_dead_bush"
+      "minecraft:patch_dead_bush",
+      "circleofcraft:arid_grass_patch_placed"
     ],
     [],
     [],
