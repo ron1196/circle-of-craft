@@ -1,7 +1,6 @@
 package io.github.ron1196.circleofcraft.world.structure;
 
 import java.util.Map;
-import java.util.function.IntBinaryOperator;
 import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.Structure.GenerationContext;
@@ -19,16 +18,11 @@ public abstract class ModPlacementStrategy {
         static final ModPlacementStrategy DEFAULT = new NoFluidStrategy();
 
         static final Map<String, ModPlacementStrategy> STRATEGIES = Map.of(
-                "rafiki_tree",
-                new FourCornersStrategy(30),
-                "zira_mound",
-                new AboveSeaLevelStrategy(),
-                "treasure_mound",
-                new AboveSeaLevelStrategy(),
-                ModStructurePiece.TICKET_BOOTH_ID,
-                new TicketBoothStrategy(),
-                "timon_pumbaa_lodge",
-                new AboveSeaLevelStrategy());
+                "rafiki_tree", new FourCornersStrategy(30),
+                "zira_mound", new AboveSeaLevelStrategy(),
+                "treasure_mound", new AboveSeaLevelStrategy(),
+                "ticket_booth", new FourCornersStrategy(7),
+                "timon_pumbaa_lodge", new AboveSeaLevelStrategy());
     }
 
     static ModPlacementStrategy forStructure(String path) {
@@ -39,42 +33,6 @@ public abstract class ModPlacementStrategy {
         return context.chunkGenerator()
                 .getFirstOccupiedHeight(
                         x, z, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-    }
-
-    /** The booth needs stable footings and a fairly level lot for its single floor. */
-    static class TicketBoothStrategy extends ModPlacementStrategy {
-        private static final int[][] FOOTINGS = {{-3, 0}, {-3, 3}, {7, 3}, {11, 4}, {3, 5}, {3, 2}};
-
-        @Override
-        boolean isValid(GenerationContext context, int x, int y, int z) {
-            return hasSuitableTerrain(y, context.chunkGenerator().getSeaLevel(), (dx, dz) -> context.chunkGenerator()
-                    .getFirstOccupiedHeight(
-                            x + dx,
-                            z + dz,
-                            Heightmap.Types.OCEAN_FLOOR_WG,
-                            context.heightAccessor(),
-                            context.randomState()));
-        }
-
-        static boolean hasSuitableTerrain(int surfaceY, int seaLevel, IntBinaryOperator heightAtOffset) {
-            if (surfaceY - 1 <= seaLevel) {
-                return false;
-            }
-            for (int[] footing : FOOTINGS) {
-                if (heightAtOffset.applyAsInt(footing[0], footing[1]) != surfaceY) {
-                    return false;
-                }
-            }
-            for (int dx = -4; dx <= 16; dx += 2) {
-                for (int dz = -3; dz <= 10; dz += 2) {
-                    int height = heightAtOffset.applyAsInt(dx, dz);
-                    if (height > surfaceY || height < surfaceY - 2) {
-                        return false;
-                    }
-                }
-            }
-            return true;
-        }
     }
 
     /** Large footprint — all 4 corners must be above sea level. */

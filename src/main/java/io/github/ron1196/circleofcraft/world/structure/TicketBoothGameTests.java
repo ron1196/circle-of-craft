@@ -36,18 +36,4 @@ public class TicketBoothGameTests {
         }
         helper.succeed();
     }
-
-    @GameTest(template = "empty", timeoutTicks = 40)
-    public void acceptsFlatGroundAndRejectsCliffs(GameTestHelper helper) {
-        if (!ModPlacementStrategy.TicketBoothStrategy.hasSuitableTerrain(70, 63, (x, z) -> 70)) {
-            helper.fail("A flat lot above sea level should fit the booth");
-        }
-        if (ModPlacementStrategy.TicketBoothStrategy.hasSuitableTerrain(70, 63, (x, z) -> x == 16 ? 65 : 70)) {
-            helper.fail("The far side of the theater should not hang over a cliff");
-        }
-        if (ModPlacementStrategy.TicketBoothStrategy.hasSuitableTerrain(70, 63, (x, z) -> z == -3 ? 74 : 70)) {
-            helper.fail("The booth should not be buried in a hillside");
-        }
-        helper.succeed();
-    }
 }

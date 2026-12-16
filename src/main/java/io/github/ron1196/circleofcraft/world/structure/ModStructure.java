@@ -53,8 +53,7 @@ public class ModStructure extends Structure {
             return Optional.empty();
         }
 
-        int floorY = ModStructurePiece.TICKET_BOOTH_ID.equals(path) ? y - 1 : y;
-        BlockPos pos = new BlockPos(x, floorY, z);
+        BlockPos pos = new BlockPos(x, y, z);
 
         return Optional.of(new GenerationStub(pos, builder -> builder.addPiece(new ModStructurePiece(pos, featureId))));
     }
