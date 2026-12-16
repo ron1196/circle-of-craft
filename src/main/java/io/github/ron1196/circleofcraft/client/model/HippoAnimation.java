@@ -770,6 +770,72 @@ final class HippoAnimation {
                             position(0.2917F, 0.0F, 0.0F, 0.0F, LINEAR)))
             .build();
 
+    // These poses use the existing Java rig's neck joint.
+    static final AnimationDefinition HIPPO_BABY_TRANSFORM = AnimationDefinition.Builder.withLength(0.0F)
+            .addAnimation(
+                    "neck",
+                    new AnimationChannel(AnimationChannel.Targets.SCALE, scale(0.0F, 1.2F, 1.18F, 1.2F, LINEAR)))
+            .build();
+
+    static final AnimationDefinition HIPPO_LOOK_AT_TARGET = AnimationDefinition.Builder.withLength(0.0F)
+            .addAnimation(
+                    "neck",
+                    new AnimationChannel(AnimationChannel.Targets.ROTATION, rotation(0.0F, 7.0F, 0.0F, 0.0F, LINEAR)))
+            .build();
+
+    static final AnimationDefinition HIPPO_SLEEP = AnimationDefinition.Builder.withLength(8.0F)
+            .looping()
+            .addAnimation(
+                    "root",
+                    new AnimationChannel(
+                            AnimationChannel.Targets.POSITION,
+                            position(0.0F, 0.0F, -8.7F, 0.0F, LINEAR),
+                            position(1.2083F, 0.0F, -8.78F, 0.0F, LINEAR),
+                            position(3.2083F, 0.0F, -8.62F, 0.0F, LINEAR),
+                            position(8.0F, 0.0F, -8.7F, 0.0F, LINEAR)))
+            .addAnimation(
+                    "root",
+                    new AnimationChannel(
+                            AnimationChannel.Targets.SCALE,
+                            scale(0.0F, 1.0F, 1.0F, 1.0F, LINEAR),
+                            scale(1.625F, 1.0096F, 0.9713F, 1.0191F, LINEAR),
+                            scale(3.25F, 1.0056F, 0.9833F, 1.0111F, LINEAR),
+                            scale(5.4167F, 0.991F, 1.0269F, 0.9821F, LINEAR),
+                            scale(6.5F, 0.9908F, 1.0277F, 0.9815F, LINEAR),
+                            scale(8.0F, 1.0F, 1.0F, 1.0F, LINEAR)))
+            .addAnimation(
+                    "bone",
+                    new AnimationChannel(AnimationChannel.Targets.ROTATION, rotation(0.0F, 0.0F, -13.0F, 0.0F, LINEAR)))
+            .addAnimation(
+                    "bone",
+                    new AnimationChannel(AnimationChannel.Targets.POSITION, position(0.0F, 0.0F, -4.3F, 1.5F, LINEAR)))
+            .addAnimation(
+                    "left_arm",
+                    new AnimationChannel(AnimationChannel.Targets.ROTATION, rotation(0.0F, 90.0F, 0.0F, 0.0F, LINEAR)))
+            .addAnimation(
+                    "left_arm",
+                    new AnimationChannel(AnimationChannel.Targets.POSITION, position(0.0F, 5.3F, 3.0F, -2.4F, LINEAR)))
+            .addAnimation(
+                    "right_arm",
+                    new AnimationChannel(
+                            AnimationChannel.Targets.ROTATION, rotation(0.0F, 87.8972F, -17.9887F, 0.6497F, LINEAR)))
+            .addAnimation(
+                    "right_arm",
+                    new AnimationChannel(AnimationChannel.Targets.POSITION, position(0.0F, -4.6F, 3.8F, -2.7F, LINEAR)))
+            .addAnimation(
+                    "left_leg",
+                    new AnimationChannel(AnimationChannel.Targets.ROTATION, rotation(0.0F, 0.0F, 0.0F, -80.0F, LINEAR)))
+            .addAnimation(
+                    "left_leg",
+                    new AnimationChannel(AnimationChannel.Targets.POSITION, position(0.0F, 0.0F, 3.6F, 0.0F, LINEAR)))
+            .addAnimation(
+                    "right_leg",
+                    new AnimationChannel(AnimationChannel.Targets.ROTATION, rotation(0.0F, 0.0F, 0.0F, -86.0F, LINEAR)))
+            .addAnimation(
+                    "right_leg",
+                    new AnimationChannel(AnimationChannel.Targets.POSITION, position(0.0F, -4.1F, 2.9F, 0.0F, LINEAR)))
+            .build();
+
     private static Keyframe rotation(
             float time, float x, float y, float z, AnimationChannel.Interpolation interpolation) {
         return new Keyframe(time, KeyframeAnimations.degreeVec(x, y, z), interpolation);
@@ -778,5 +844,9 @@ final class HippoAnimation {
     private static Keyframe position(
             float time, float x, float y, float z, AnimationChannel.Interpolation interpolation) {
         return new Keyframe(time, KeyframeAnimations.posVec(x, y, z), interpolation);
+    }
+
+    private static Keyframe scale(float time, float x, float y, float z, AnimationChannel.Interpolation interpolation) {
+        return new Keyframe(time, KeyframeAnimations.scaleVec(x, y, z), interpolation);
     }
 }
