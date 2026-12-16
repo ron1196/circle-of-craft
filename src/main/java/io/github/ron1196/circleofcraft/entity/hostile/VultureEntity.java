@@ -14,13 +14,18 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.FlyingMoveControl;
 import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.goal.*;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
@@ -35,6 +40,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.ForgeEventFactory;
@@ -45,6 +51,7 @@ public class VultureEntity extends Monster {
     private static final Ingredient SCAVENGE_FOOD = Ingredient.of(
             Items.ROTTEN_FLESH, Items.BEEF, Items.CHICKEN, Items.PORKCHOP, Items.MUTTON, Items.RABBIT, Items.COD);
     private static final int EAT_TICKS = 160;
+    private static final int PERCH_COOLDOWN = 200;
     private static final String SCAVENGING_INITIALIZED = "ScavengingInitialized";
 
     private final PathNavigation groundNavigation;
@@ -54,6 +61,9 @@ public class VultureEntity extends Monster {
     private int heldFoodTicks;
     private boolean flying;
     private BlockPos perch;
+    private int perchCooldownUntil;
+    private int startleUntil;
+    private Vec3 dangerPosition;
 
     public VultureEntity(EntityType<? extends Monster> type, Level level) {
         super(type, level);
@@ -61,13 +71,39 @@ public class VultureEntity extends Monster {
         this.groundNavigation = this.getNavigation();
         this.groundControl = this.getMoveControl();
         this.flightNavigation = new FlyingPathNavigation(this, level);
+        this.flightNavigation.setCanFloat(true);
+        this.setMaxUpStep(1.0F);
+        this.setPathfindingMalus(BlockPathTypes.WATER, -1.0F);
+        this.setPathfindingMalus(BlockPathTypes.WATER_BORDER, 8.0F);
+        this.setPathfindingMalus(BlockPathTypes.LAVA, -1.0F);
+        this.setPathfindingMalus(BlockPathTypes.DANGER_FIRE, -1.0F);
+        this.setPathfindingMalus(BlockPathTypes.DAMAGE_FIRE, -1.0F);
+        this.setPathfindingMalus(BlockPathTypes.DANGER_OTHER, 0.0F);
+        this.setPathfindingMalus(BlockPathTypes.DAMAGE_OTHER, 0.0F);
         this.flightControl = new FlyingMoveControl(this, 40, true);
     }
 
     @Override
     protected void registerGoals() {
+        this.goalSelector.addGoal(0, new EscapeFlightGoal());
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.2, false) {
+        this.goalSelector.addGoal(1, new CircleGoal(true));
+        this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.15D, true) {
+            @Override
+            public boolean canUse() {
+                return !isFlying() && getMainHandItem().isEmpty() && super.canUse();
+            }
+
+            @Override
+            public boolean canContinueToUse() {
+                return !isFlying() && getMainHandItem().isEmpty() && super.canContinueToUse();
+            }
+        });
+        this.goalSelector.addGoal(3, new ScavengeGoal());
+        this.goalSelector.addGoal(4, new PerchGoal());
+        this.goalSelector.addGoal(5, new CircleGoal(false));
+        this.goalSelector.addGoal(6, new LandGoal());
+        this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 1.0) {
             @Override
             public boolean canUse() {
                 return !isFlying() && super.canUse();
@@ -78,26 +114,19 @@ public class VultureEntity extends Monster {
                 return !isFlying() && super.canContinueToUse();
             }
         });
-        this.goalSelector.addGoal(2, new ScavengeGoal());
-        this.goalSelector.addGoal(3, new PerchGoal());
-        this.goalSelector.addGoal(4, new CircleGoal());
-        this.goalSelector.addGoal(5, new LandGoal());
-        this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 1.0) {
-            @Override
-            public boolean canUse() {
-                return !isFlying() && super.canUse();
-            }
-
-            @Override
-            public boolean canContinueToUse() {
-                return !isFlying() && super.canContinueToUse();
-            }
-        });
-        this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F));
-        this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+        this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(9, new RandomLookAroundGoal(this));
 
         this.targetSelector.addGoal(
                 1,
+                new HurtByTargetGoal(this) {
+                    @Override
+                    public boolean canUse() {
+                        return !SCAVENGE_FOOD.test(getMainHandItem()) && super.canUse();
+                    }
+                }.setAlertOthers());
+        this.targetSelector.addGoal(
+                2,
                 new NearestAttackableTargetGoal<>(
                         this, Player.class, true, player -> !SCAVENGE_FOOD.test(this.getMainHandItem())));
     }
@@ -124,6 +153,7 @@ public class VultureEntity extends Monster {
     private void startFlight(Path path, double speed) {
         this.perch = null;
         this.setFlying(true);
+        this.fallDistance = 0.0F;
         this.flightNavigation.moveTo(path, speed);
     }
 
@@ -238,12 +268,14 @@ public class VultureEntity extends Monster {
         tag.putBoolean(SCAVENGING_INITIALIZED, true);
         tag.putBoolean("Flying", this.isFlying());
         tag.putBoolean("Perched", this.isPerched());
+        tag.putInt("PerchCooldown", Math.max(0, this.perchCooldownUntil - this.tickCount));
     }
 
     @Override
     public void readAdditionalSaveData(@NotNull CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         this.perch = null;
+        this.perchCooldownUntil = this.tickCount + Math.min(PERCH_COOLDOWN, Math.max(0, tag.getInt("PerchCooldown")));
         // Recheck a saved perch with the current world blocks before settling again.
         this.setFlying(tag.getBoolean("Flying") || tag.getBoolean("Perched"));
         if (!tag.getBoolean(SCAVENGING_INITIALIZED)) {
@@ -252,8 +284,39 @@ public class VultureEntity extends Monster {
     }
 
     @Override
+    public boolean hurt(@NotNull DamageSource source, float amount) {
+        boolean damaged = super.hurt(source, amount);
+        if (damaged && !this.level().isClientSide && this.isAlive()) {
+            this.perchCooldownUntil = this.tickCount + PERCH_COOLDOWN;
+            this.startleUntil = this.tickCount + 40;
+            this.dangerPosition = source.getSourcePosition();
+        }
+        return damaged;
+    }
+
+    @Override
     public boolean causeFallDamage(float fallDistance, float multiplier, @NotNull DamageSource source) {
-        return super.causeFallDamage(fallDistance, multiplier * 0.5F, source);
+        return false;
+    }
+
+    @Override
+    protected boolean isSunBurnTick() {
+        return false;
+    }
+
+    @Override
+    public boolean isInvulnerableTo(@NotNull DamageSource source) {
+        return source.is(DamageTypes.CACTUS) || super.isInvulnerableTo(source);
+    }
+
+    @Override
+    public boolean canBeAffected(@NotNull MobEffectInstance effect) {
+        return !(effect.getEffect() == MobEffects.HUNGER) && super.canBeAffected(effect);
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 90;
     }
 
     @Override
@@ -275,8 +338,74 @@ public class VultureEntity extends Monster {
         return Monster.createMonsterAttributes()
                 .add(Attributes.MAX_HEALTH, 16.0)
                 .add(Attributes.ATTACK_DAMAGE, 3.0)
-                .add(Attributes.MOVEMENT_SPEED, 0.25)
-                .add(Attributes.FLYING_SPEED, 0.25);
+                .add(Attributes.MOVEMENT_SPEED, 0.23D)
+                .add(Attributes.FOLLOW_RANGE, 24.0D)
+                .add(Attributes.FLYING_SPEED, 0.25D);
+    }
+
+    private final class EscapeFlightGoal extends Goal {
+        private Path escapePath;
+        private int nextSearchTick;
+        private int until;
+
+        private EscapeFlightGoal() {
+            this.setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            boolean startled = tickCount < startleUntil;
+            if (tickCount < this.nextSearchTick || (!startled && !isInWater() && fallDistance <= 3.0F)) {
+                return false;
+            }
+            this.nextSearchTick = tickCount + 10;
+            BlockPos origin = blockPosition();
+            if (startled && dangerPosition != null) {
+                Vec3 away = position()
+                        .subtract(dangerPosition)
+                        .multiply(1.0D, 0.0D, 1.0D)
+                        .normalize();
+                if (away.lengthSqr() > 0.0D) {
+                    BlockPos destination =
+                            BlockPos.containing(position().add(away.scale(8.0D)).add(0.0D, 5.0D, 0.0D));
+                    this.escapePath = flightNavigation.createPath(destination, 0);
+                    if (reaches(this.escapePath)) {
+                        return true;
+                    }
+                }
+            }
+
+            this.escapePath = flightNavigation.createPath(origin.above(4), 0);
+            if (reaches(this.escapePath)) {
+                return true;
+            }
+            for (Direction direction : Direction.Plane.HORIZONTAL) {
+                this.escapePath = flightNavigation.createPath(
+                        origin.relative(direction, 3).above(3), 0);
+                if (reaches(this.escapePath)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        @Override
+        public void start() {
+            this.until = tickCount + 120;
+            startleUntil = 0;
+            dangerPosition = null;
+            startFlight(this.escapePath, 1.25D);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return isFlying() && tickCount < this.until && !flightNavigation.isDone();
+        }
+
+        @Override
+        public void stop() {
+            flightNavigation.stop();
+        }
     }
 
     private final class ScavengeGoal extends Goal {
@@ -403,7 +532,10 @@ public class VultureEntity extends Monster {
 
         @Override
         public boolean canUse() {
-            if (getTarget() != null || !getMainHandItem().isEmpty() || !super.canUse()) {
+            if (tickCount < perchCooldownUntil
+                    || getTarget() != null
+                    || !getMainHandItem().isEmpty()
+                    || !super.canUse()) {
                 return false;
             }
             this.path = flightNavigation.createPath(this.blockPos.above(), 0);
@@ -422,7 +554,8 @@ public class VultureEntity extends Monster {
 
         @Override
         public boolean canContinueToUse() {
-            return getTarget() == null
+            return tickCount >= perchCooldownUntil
+                    && getTarget() == null
                     && getMainHandItem().isEmpty()
                     && isPerch(this.blockPos)
                     && (isPerched()
@@ -455,6 +588,8 @@ public class VultureEntity extends Monster {
     }
 
     private final class CircleGoal extends Goal {
+        private final boolean combat;
+        private LivingEntity circlingTarget;
         private BlockPos center;
         private int altitude;
         private int radius;
@@ -464,20 +599,27 @@ public class VultureEntity extends Monster {
         private int nextTakeoff = 80 + random.nextInt(80);
         private Path path;
 
-        private CircleGoal() {
+        private CircleGoal(boolean combat) {
+            this.combat = combat;
             this.setFlags(EnumSet.of(Flag.MOVE));
         }
 
         @Override
         public boolean canUse() {
+            LivingEntity target = getTarget();
             if (tickCount < this.nextTakeoff
-                    || !onGround()
-                    || isFlying()
-                    || isPerched()
-                    || getTarget() != null
-                    || !getMainHandItem().isEmpty()) {
+                    || !getMainHandItem().isEmpty()
+                    || this.combat != (target != null)
+                    || (!onGround() && !(this.combat && isFlying()) && !isPerched())) {
                 return false;
             }
+            if (target != null && (distanceToSqr(target) <= 36.0D || (!isFlying() && random.nextInt(20) != 0))) {
+                return false;
+            }
+            if (!this.combat && (isFlying() || isPerched())) {
+                return false;
+            }
+            this.circlingTarget = target;
             this.center = blockPosition();
             this.altitude = getBlockY() + 8 + random.nextInt(4);
             this.radius = 10 + random.nextInt(5);
@@ -491,7 +633,7 @@ public class VultureEntity extends Monster {
 
         @Override
         public void start() {
-            this.until = tickCount + 420 + random.nextInt(280);
+            this.until = tickCount + (this.combat ? 360 + random.nextInt(200) : 420 + random.nextInt(280));
             startFlight(this.path, 0.9D);
         }
 
@@ -499,7 +641,7 @@ public class VultureEntity extends Monster {
         public boolean canContinueToUse() {
             return isFlying()
                     && tickCount < this.until
-                    && getTarget() == null
+                    && getTarget() == this.circlingTarget
                     && getMainHandItem().isEmpty();
         }
 
@@ -521,6 +663,10 @@ public class VultureEntity extends Monster {
 
         private Path nextWaypoint() {
             this.angle += this.turn;
+            if (this.circlingTarget != null) {
+                this.center = this.circlingTarget.blockPosition();
+                this.altitude = this.center.getY() + 9;
+            }
             return flightNavigation.createPath(
                     BlockPos.containing(
                             this.center.getX() + this.radius * Math.cos(this.angle),
@@ -546,9 +692,17 @@ public class VultureEntity extends Monster {
                 return false;
             }
             this.nextSearchTick = tickCount + 20;
-            for (BlockPos column : BlockPos.spiralAround(blockPosition(), 4, Direction.EAST, Direction.SOUTH)) {
-                int bottom = Math.max(level().getMinBuildHeight() + 1, getBlockY() - 24);
-                for (int y = getBlockY() + 1; y >= bottom; y--) {
+            LivingEntity target = getTarget();
+            if (target != null && this.findLandingSite(target.blockPosition(), 2, 3)) {
+                return true;
+            }
+            return this.findLandingSite(blockPosition(), 4, 24);
+        }
+
+        private boolean findLandingSite(BlockPos center, int radius, int depth) {
+            int bottom = Math.max(level().getMinBuildHeight() + 1, center.getY() - depth);
+            for (BlockPos column : BlockPos.spiralAround(center, radius, Direction.EAST, Direction.SOUTH)) {
+                for (int y = center.getY() + 1; y >= bottom; y--) {
                     BlockPos candidate = new BlockPos(column.getX(), y, column.getZ());
                     if (!isLandingSite(candidate)) {
                         continue;
