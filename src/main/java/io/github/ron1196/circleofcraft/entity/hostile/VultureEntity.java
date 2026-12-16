@@ -290,6 +290,16 @@ public class VultureEntity extends Monster {
             this.perchCooldownUntil = this.tickCount + PERCH_COOLDOWN;
             this.startleUntil = this.tickCount + 40;
             this.dangerPosition = source.getSourcePosition();
+            if (this.getTarget() == null
+                    && !SCAVENGE_FOOD.test(this.getMainHandItem())
+                    && source.getEntity() instanceof LivingEntity attacker
+                    && this.canAttack(attacker)
+                    && this.canAttackType(attacker.getType())
+                    && !this.isAlliedTo(attacker)
+                    && this.isWithinRestriction(attacker.blockPosition())) {
+                this.setTarget(attacker);
+            }
+            this.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
         }
         return damaged;
     }
@@ -347,6 +357,8 @@ public class VultureEntity extends Monster {
         private Path escapePath;
         private int nextSearchTick;
         private int until;
+        private boolean risingFromWater;
+        private double waterExitY;
 
         private EscapeFlightGoal() {
             this.setFlags(EnumSet.of(Flag.MOVE));
@@ -355,10 +367,17 @@ public class VultureEntity extends Monster {
         @Override
         public boolean canUse() {
             boolean startled = tickCount < startleUntil;
-            if (tickCount < this.nextSearchTick || (!startled && !isInWater() && fallDistance <= 3.0F)) {
+            boolean falling = !isFlying() && !onGround() && fallDistance > 3.0F;
+            if (tickCount < this.nextSearchTick || (!startled && !isInWater() && !falling)) {
                 return false;
             }
             this.nextSearchTick = tickCount + 10;
+            this.risingFromWater = isInWater()
+                    && level().noCollision(VultureEntity.this, getBoundingBox().expandTowards(0.0D, 2.25D, 0.0D));
+            if (this.risingFromWater) {
+                this.waterExitY = getY() + 2.25D;
+                return true;
+            }
             BlockPos origin = blockPosition();
             if (startled && dangerPosition != null) {
                 Vec3 away = position()
@@ -394,12 +413,29 @@ public class VultureEntity extends Monster {
             this.until = tickCount + 120;
             startleUntil = 0;
             dangerPosition = null;
-            startFlight(this.escapePath, 1.25D);
+            if (this.risingFromWater) {
+                perch = null;
+                setFlying(true);
+                flightNavigation.stop();
+            } else {
+                startFlight(this.escapePath, 1.25D);
+            }
         }
 
         @Override
         public boolean canContinueToUse() {
-            return isFlying() && tickCount < this.until && !flightNavigation.isDone();
+            return isFlying()
+                    && tickCount < this.until
+                    && (this.risingFromWater ? getY() < this.waterExitY : !flightNavigation.isDone());
+        }
+
+        @Override
+        public void tick() {
+            if (this.risingFromWater) {
+                getMoveControl().setWantedPosition(getX(), this.waterExitY, getZ(), 1.25D);
+                Vec3 velocity = getDeltaMovement();
+                setDeltaMovement(velocity.x, Math.max(velocity.y, 0.14D), velocity.z);
+            }
         }
 
         @Override
