@@ -119,11 +119,14 @@ public class VultureGameTests {
         Zombie attacker = helper.spawn(net.minecraft.world.entity.EntityType.ZOMBIE, new BlockPos(3, 2, 2));
         attacker.setNoAi(true);
         helper.startSequence()
-                .thenExecuteAfter(
-                        3, () -> vulture.hurt(helper.getLevel().damageSources().mobAttack(attacker), 1.0F))
-                .thenWaitUntil(() -> helper.assertTrue(
-                        vulture.isFlying() && vulture.getTarget() == attacker,
-                        "The vulture should take off and remember who hit it"))
+                .thenWaitUntil(
+                        () -> helper.assertTrue(vulture.tickCount >= 2, "Wait for the vulture to enter the world"))
+                .thenExecute(() -> helper.assertTrue(
+                        vulture.hurt(helper.getLevel().damageSources().mobAttack(attacker), 1.0F),
+                        "The zombie should damage the vulture"))
+                .thenWaitUntil(() -> helper.assertTrue(vulture.isFlying(), "The vulture should take off after the hit"))
+                .thenWaitUntil(() ->
+                        helper.assertTrue(vulture.getTarget() == attacker, "The vulture should target the attacker"))
                 .thenExecute(() -> {
                     vulture.discard();
                     attacker.discard();
@@ -148,7 +151,9 @@ public class VultureGameTests {
                                 && vulture.getY()
                                         > helper.absolutePos(new BlockPos(2, 3, 2))
                                                 .getY(),
-                        "The vulture should fly clear of the water"))
+                        "The vulture should fly clear of the water. Relative position: "
+                                + helper.relativePos(vulture.blockPosition()) + ", flying=" + vulture.isFlying()
+                                + ", inWater=" + vulture.isInWater()))
                 .thenSucceed();
     }
 
