@@ -87,6 +87,10 @@ public class EntityTypes {
     // public static final RegistryObject<EntityType<HippoEntity>> HIPPO =
     // registerCreature("hippo", HippoEntity::new, 1.8F, 1.6F);
     // TODO #140: Enable ostriches once their art is ready.
+    // #110 creature spawn profiles use weight 7 and groups of 2–4 in each biome:
+    // circleofcraft:arid_savannah, circleofcraft:banana_forest, circleofcraft:grassland_savannah,
+    // circleofcraft:pride_mountains.
+    // circleofcraft:rainforest, circleofcraft:rainforest_hills, circleofcraft:savannah, circleofcraft:wooded_savannah.
     // public static final RegistryObject<EntityType<OstrichEntity>> OSTRICH =
     // registerCreature("ostrich", OstrichEntity::new, 1.0F, 2.3F);
     public static final RegistryObject<EntityType<ElephantEntity>> ELEPHANT =
