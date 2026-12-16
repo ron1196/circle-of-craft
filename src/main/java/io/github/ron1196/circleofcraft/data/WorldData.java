@@ -21,6 +21,8 @@ public class WorldData extends SavedData {
     /** Ticks since Lion Dust ceremony started. 0 = not active, >0 = active. */
     private int rafikiCeremonyTick = 0;
 
+    private boolean questBookPillar;
+
     public WorldData() {}
 
     public QuestlineManager getQuestManager() {
@@ -86,6 +88,15 @@ public class WorldData extends SavedData {
         return rafikiCeremonyTick > 0;
     }
 
+    public boolean hasQuestBookPillar() {
+        return questBookPillar;
+    }
+
+    public void markQuestBookPillar() {
+        questBookPillar = true;
+        setDirty();
+    }
+
     @SuppressWarnings("resource") // ServerLevel is managed by the server, never closed manually
     public static WorldData get(ServerLevel level) {
         // Always use overworld data storage so quest state is shared across all dimensions
@@ -100,6 +111,7 @@ public class WorldData extends SavedData {
         data.pumbaaTalkCount = tag.getInt("PumbaaTalkCount");
         data.timonRafikiTalkCount = tag.getInt("TimonRafikiTalkCount");
         data.rafikiCeremonyTick = tag.getInt("RafikiCeremonyTick");
+        data.questBookPillar = tag.getBoolean("QuestBookPillar");
         return data;
     }
 
@@ -110,6 +122,7 @@ public class WorldData extends SavedData {
         tag.putInt("PumbaaTalkCount", pumbaaTalkCount);
         tag.putInt("TimonRafikiTalkCount", timonRafikiTalkCount);
         tag.putInt("RafikiCeremonyTick", rafikiCeremonyTick);
+        tag.putBoolean("QuestBookPillar", questBookPillar);
         return tag;
     }
 }

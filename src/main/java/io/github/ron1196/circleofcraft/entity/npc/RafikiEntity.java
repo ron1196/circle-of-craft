@@ -3,6 +3,7 @@ package io.github.ron1196.circleofcraft.entity.npc;
 import io.github.ron1196.circleofcraft.block.FilledVaseBlock;
 import io.github.ron1196.circleofcraft.data.ModCriteriaTriggers;
 import io.github.ron1196.circleofcraft.data.WorldData;
+import io.github.ron1196.circleofcraft.item.QuestBookItem;
 import io.github.ron1196.circleofcraft.quest.CharacterSpeech;
 import io.github.ron1196.circleofcraft.quest.NpcInteraction;
 import io.github.ron1196.circleofcraft.quest.actions.OutlandsQuestActions;
@@ -199,12 +200,7 @@ public class RafikiEntity extends PathfinderMob {
 
         questBehavior.startCooldown(40);
 
-        // Give quest book on first meeting
-        if (!ctx.playerData().hasReceivedQuestBook()) {
-            ctx.playerData().setReceivedQuestBook(true);
-            player.addItem(new ItemStack(ModItems.QUEST_BOOK.get()));
-            ctx.syncPlayerData();
-        }
+        QuestBookItem.giveFirstCopy(ctx.serverPlayer());
 
         // Handle Outlands quest — RAFIKI_RETURNS stage
         OutlandsQuestline.Stage outlandsStage = ctx.stage(OutlandsQuestline.QUEST_ID, OutlandsQuestline.Stage.class);
