@@ -24,8 +24,9 @@ public class QuestBookPillarGameTests {
     public void preservesExistingBlocksAndRetriesWhenSpaceOpens(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         WorldData data = new WorldData();
-        // Isolate the candidate sites from the arena's floor and neighboring tests.
-        BlockPos arrival = helper.absolutePos(new BlockPos(4, 20, 4));
+        // Keep the two sites in one chunk, above the ground and the neighboring test arenas.
+        BlockPos anchor = helper.absolutePos(BlockPos.ZERO);
+        BlockPos arrival = new BlockPos((anchor.getX() & ~15) + 8, 200, (anchor.getZ() & ~15) + 8);
         BlockPos blocked = arrival.east(3);
         BlockPos playerChest = blocked.above().east();
         BlockPos clear = arrival.west(3);
@@ -47,12 +48,16 @@ public class QuestBookPillarGameTests {
                 || !originalChest.getItem(0).is(Items.GOLD_INGOT)) {
             helper.fail("Searching and placing the pillar must preserve the existing chest and its contents");
         }
-        if (!data.hasQuestBookPillar()
-                || !level.getBlockState(clear).is(ModBlocks.PRIDE_PILLAR.get())
-                || !level.getBlockState(clear.above()).is(ModBlocks.PRIDE_BRICK.get())
-                || !(level.getBlockEntity(clear.above(2)) instanceof ChestBlockEntity chest)
+        if (!data.hasQuestBookPillar()) {
+            helper.fail("An open site must record the pillar");
+        }
+        if (!level.getBlockState(clear).is(ModBlocks.PRIDE_PILLAR.get())
+                || !level.getBlockState(clear.above()).is(ModBlocks.PRIDE_BRICK.get())) {
+            helper.fail("The pillar and brick must be placed on the clear support");
+        }
+        if (!(level.getBlockEntity(clear.above(2)) instanceof ChestBlockEntity chest)
                 || !chest.getItem(13).is(ModItems.QUEST_BOOK.get())) {
-            helper.fail("An open site must get the pillar and its quest book");
+            helper.fail("The pillar chest must contain a quest book");
         }
         for (Direction side : Direction.Plane.HORIZONTAL) {
             if (!level.getBlockState(clear.above().relative(side)).is(Blocks.WALL_TORCH)) {

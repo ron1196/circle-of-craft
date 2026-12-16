@@ -37,16 +37,18 @@ public final class QuestBookPillar {
                     || !level.getWorldBorder().isWithinBounds(column)) {
                 continue;
             }
-            int surfaceY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column.getX(), column.getZ());
-            if (Math.abs(surfaceY - arrival.getY()) > MAX_HEIGHT_DIFFERENCE) {
-                continue;
-            }
-            BlockPos pillar = column.atY(surfaceY);
-            if (canPlace(level, pillar) && place(level, pillar)) {
+            // The arrival level can have a clear floor even when the heightmap points above a cave or canopy.
+            if (place(level, column) || placeOnSurface(level, column)) {
                 data.markQuestBookPillar();
                 return;
             }
         }
+    }
+
+    private static boolean placeOnSurface(ServerLevel level, BlockPos column) {
+        int surfaceY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column.getX(), column.getZ());
+        int heightDifference = Math.abs(surfaceY - column.getY());
+        return heightDifference > 0 && heightDifference <= MAX_HEIGHT_DIFFERENCE && place(level, column.atY(surfaceY));
     }
 
     private static boolean canPlace(ServerLevel level, BlockPos pillar) {
@@ -72,6 +74,9 @@ public final class QuestBookPillar {
     }
 
     private static boolean place(ServerLevel level, BlockPos pillar) {
+        if (!canPlace(level, pillar)) {
+            return false;
+        }
         BlockPos brick = pillar.above();
         BlockPos chest = brick.above();
         Direction facing = Direction.Plane.HORIZONTAL.getRandomDirection(level.random);
