@@ -7,7 +7,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -19,7 +22,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class VultureGameTests {
 
-    @GameTest(template = "empty", timeoutTicks = 260)
+    @GameTest(batch = "vultures", template = "empty", timeoutTicks = 260)
     public void vultureWalksToMeatAndEatsOnePiece(GameTestHelper helper) {
         buildFloor(helper);
         VultureEntity vulture = helper.spawn(EntityTypes.VULTURE.get(), new BlockPos(0, 2, 2));
@@ -43,7 +46,7 @@ public class VultureGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(batch = "vultures", template = "empty")
     public void oldVulturesGainScavengingWithoutResettingNewSaves(GameTestHelper helper) {
         VultureEntity vulture = helper.spawn(EntityTypes.VULTURE.get(), new BlockPos(2, 2, 2));
         CompoundTag oldData = new CompoundTag();
@@ -61,7 +64,7 @@ public class VultureGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", timeoutTicks = 360)
+    @GameTest(batch = "vultures", template = "empty", timeoutTicks = 360)
     public void vultureFliesToRaisedFoodAndLandsBeforeEating(GameTestHelper helper) {
         buildFloor(helper);
         helper.setBlock(4, 2, 2, Blocks.STONE);
@@ -90,7 +93,7 @@ public class VultureGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(template = "empty", timeoutTicks = 320)
+    @GameTest(batch = "vultures", template = "empty", timeoutTicks = 320)
     public void vulturePerchesAndLandsWhenThePerchIsRemoved(GameTestHelper helper) {
         buildFloor(helper);
         BlockPos support = new BlockPos(4, 3, 2);
@@ -107,6 +110,66 @@ public class VultureGameTests {
                         !vulture.isPerched() && !vulture.isFlying() && vulture.onGround(),
                         "Removing the perch should let the vulture return to the ground"))
                 .thenSucceed();
+    }
+
+    @GameTest(batch = "vulture_retaliation", template = "empty", timeoutTicks = 90)
+    public void vultureTakesFlightAndRetaliatesWhenHit(GameTestHelper helper) {
+        buildFloor(helper);
+        VultureEntity vulture = helper.spawn(EntityTypes.VULTURE.get(), new BlockPos(1, 2, 2));
+        Zombie attacker = helper.spawn(net.minecraft.world.entity.EntityType.ZOMBIE, new BlockPos(3, 2, 2));
+        attacker.setNoAi(true);
+        helper.startSequence()
+                .thenWaitUntil(
+                        () -> helper.assertTrue(vulture.tickCount >= 2, "Wait for the vulture to enter the world"))
+                .thenExecute(() -> helper.assertTrue(
+                        vulture.hurt(helper.getLevel().damageSources().mobAttack(attacker), 1.0F),
+                        "The zombie should damage the vulture"))
+                .thenWaitUntil(() -> helper.assertTrue(vulture.isFlying(), "The vulture should take off after the hit"))
+                .thenWaitUntil(() ->
+                        helper.assertTrue(vulture.getTarget() == attacker, "The vulture should target the attacker"))
+                .thenExecute(() -> {
+                    vulture.discard();
+                    attacker.discard();
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(batch = "vultures", template = "empty", timeoutTicks = 120)
+    public void vultureCanFlyOutOfWater(GameTestHelper helper) {
+        buildFloor(helper);
+        for (int x = 1; x <= 3; x++) {
+            for (int z = 1; z <= 3; z++) {
+                helper.setBlock(x, 2, z, Blocks.STONE);
+            }
+        }
+        helper.setBlock(2, 2, 2, Blocks.WATER);
+        VultureEntity vulture = helper.spawn(EntityTypes.VULTURE.get(), new BlockPos(2, 2, 2));
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(
+                        vulture.isFlying()
+                                && !vulture.isInWater()
+                                && vulture.getY()
+                                        > helper.absolutePos(new BlockPos(2, 3, 2))
+                                                .getY(),
+                        "The vulture should fly clear of the water. Relative position: "
+                                + helper.relativePos(vulture.blockPosition()) + ", flying=" + vulture.isFlying()
+                                + ", inWater=" + vulture.isInWater()))
+                .thenSucceed();
+    }
+
+    @GameTest(batch = "vultures", template = "empty")
+    public void vultureResistsCactusFallsAndHunger(GameTestHelper helper) {
+        VultureEntity vulture = helper.spawn(EntityTypes.VULTURE.get(), new BlockPos(2, 2, 2));
+        helper.assertTrue(
+                !vulture.hurt(helper.getLevel().damageSources().cactus(), 2.0F), "Cactus should do no damage");
+        helper.assertTrue(
+                !vulture.causeFallDamage(
+                        20.0F, 1.0F, helper.getLevel().damageSources().fall()),
+                "Falling should do no damage");
+        helper.assertTrue(
+                !vulture.addEffect(new MobEffectInstance(MobEffects.HUNGER, 40)),
+                "Hunger should not apply to vultures");
+        helper.succeed();
     }
 
     private static void buildFloor(GameTestHelper helper) {
