@@ -11,6 +11,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -20,11 +21,7 @@ public class VultureGameTests {
 
     @GameTest(template = "empty", timeoutTicks = 260)
     public void vultureWalksToMeatAndEatsOnePiece(GameTestHelper helper) {
-        for (int x = 0; x < 5; x++) {
-            for (int z = 0; z < 5; z++) {
-                helper.setBlock(x, 1, z, Blocks.STONE);
-            }
-        }
+        buildFloor(helper);
         VultureEntity vulture = helper.spawn(EntityTypes.VULTURE.get(), new BlockPos(0, 2, 2));
         vulture.setHealth(10.0F);
         ItemEntity meat = helper.spawnItem(Items.BEEF, new BlockPos(4, 2, 2));
@@ -62,5 +59,61 @@ public class VultureGameTests {
         vulture.readAdditionalSaveData(newData);
         helper.assertTrue(!vulture.canPickUpLoot(), "A current save should keep its pickup setting");
         helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 360)
+    public void vultureFliesToRaisedFoodAndLandsBeforeEating(GameTestHelper helper) {
+        buildFloor(helper);
+        helper.setBlock(4, 2, 2, Blocks.STONE);
+        helper.setBlock(4, 3, 2, Blocks.STONE);
+        VultureEntity vulture = helper.spawn(EntityTypes.VULTURE.get(), new BlockPos(0, 2, 2));
+        vulture.setHealth(10.0F);
+        Vec3 drop = helper.absoluteVec(new Vec3(4.5, 4.1, 2.5));
+        ItemEntity meat =
+                new ItemEntity(helper.getLevel(), drop.x, drop.y, drop.z, new ItemStack(Items.CHICKEN, 2), 0, 0, 0);
+        meat.setNoPickUpDelay();
+        helper.getLevel().addFreshEntity(meat);
+
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(vulture.isFlying(), "The ledge should require takeoff"))
+                .thenWaitUntil(() -> helper.assertTrue(
+                        vulture.getMainHandItem().is(Items.CHICKEN), "The vulture should reach the original food"))
+                .thenExecute(() -> {
+                    helper.assertTrue(
+                            meat.isAlive() && meat.getItem().getCount() == 1, "One piece should stay on the ledge");
+                    meat.discard();
+                })
+                .thenWaitUntil(() -> helper.assertTrue(
+                        !vulture.isFlying() && vulture.onGround(), "The vulture should land with its food"))
+                .thenWaitUntil(
+                        () -> helper.assertTrue(vulture.getHealth() == 12.0F, "The vulture should eat after landing"))
+                .thenSucceed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 320)
+    public void vulturePerchesAndLandsWhenThePerchIsRemoved(GameTestHelper helper) {
+        buildFloor(helper);
+        BlockPos support = new BlockPos(4, 3, 2);
+        helper.setBlock(support.below(), Blocks.STONE);
+        helper.setBlock(support, Blocks.OAK_LOG);
+        VultureEntity vulture = helper.spawn(EntityTypes.VULTURE.get(), new BlockPos(0, 2, 2));
+
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(
+                        vulture.isPerched() && vulture.blockPosition().equals(helper.absolutePos(support.above())),
+                        "The vulture should settle on the log"))
+                .thenExecute(() -> helper.setBlock(support, Blocks.AIR))
+                .thenWaitUntil(() -> helper.assertTrue(
+                        !vulture.isPerched() && !vulture.isFlying() && vulture.onGround(),
+                        "Removing the perch should let the vulture return to the ground"))
+                .thenSucceed();
+    }
+
+    private static void buildFloor(GameTestHelper helper) {
+        for (int x = 0; x < 5; x++) {
+            for (int z = 0; z < 5; z++) {
+                helper.setBlock(x, 1, z, Blocks.STONE);
+            }
+        }
     }
 }
