@@ -41,6 +41,8 @@ public class GiraffeEntity extends ModAnimal {
 
     private static final int NO_TIE = -1;
     private static final float RIDDEN_SPEED_MULTIPLIER = 1.0F;
+    // Align the player's hips with the saddle at 2.6875 blocks, accounting for the 0.35-block rider offset.
+    private static final double SADDLED_RIDER_HEIGHT_RATIO = 2.2875D / 2.8D;
 
     public enum TieColor {
         BASE(0, ModItems.GIRAFFE_TIE),
@@ -168,7 +170,8 @@ public class GiraffeEntity extends ModAnimal {
 
     @Override
     public double getPassengersRidingOffset() {
-        return getBbHeight() * 0.93;
+        double heightRatio = isSaddled() && !isBaby() ? SADDLED_RIDER_HEIGHT_RATIO : 0.93D;
+        return getBbHeight() * heightRatio;
     }
 
     @Override
