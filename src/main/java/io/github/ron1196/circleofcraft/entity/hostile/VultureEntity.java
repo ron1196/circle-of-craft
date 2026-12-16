@@ -394,13 +394,29 @@ public class VultureEntity extends Monster {
                 }
             }
 
-            this.escapePath = flightNavigation.createPath(origin.above(4), 0);
+            for (int rise = 4; rise >= 2; rise--) {
+                this.escapePath = flightNavigation.createPath(origin.above(rise), 0);
+                if (reaches(this.escapePath)) {
+                    return true;
+                }
+            }
+            for (int rise = 3; rise >= 1; rise--) {
+                for (int distance = 3; distance >= 2; distance--) {
+                    for (Direction direction : Direction.Plane.HORIZONTAL) {
+                        BlockPos target = origin.relative(direction, distance).above(rise);
+                        this.escapePath = flightNavigation.createPath(target, 0);
+                        if (reaches(this.escapePath)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+            this.escapePath = flightNavigation.createPath(origin.above(1), 0);
             if (reaches(this.escapePath)) {
                 return true;
             }
             for (Direction direction : Direction.Plane.HORIZONTAL) {
-                this.escapePath = flightNavigation.createPath(
-                        origin.relative(direction, 3).above(3), 0);
+                this.escapePath = flightNavigation.createPath(origin.relative(direction, 2), 0);
                 if (reaches(this.escapePath)) {
                     return true;
                 }
