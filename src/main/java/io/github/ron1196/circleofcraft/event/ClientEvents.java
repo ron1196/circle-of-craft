@@ -76,6 +76,7 @@ public class ClientEvents {
     public static final ModelLayerLocation GEMSBOK_LAYER = layer("gemsbok");
     public static final ModelLayerLocation WILDEBEEST_LAYER = layer("wildebeest");
     // public static final ModelLayerLocation HIPPO_LAYER = layer("hippo");
+    // public static final ModelLayerLocation OSTRICH_LAYER = layer("ostrich");
     public static final ModelLayerLocation ELEPHANT_LAYER = layer("elephant");
     public static final ModelLayerLocation DIKDIK_LAYER = layer("dikdik");
     public static final ModelLayerLocation FLAMINGO_LAYER = layer("flamingo");
@@ -136,6 +137,7 @@ public class ClientEvents {
         event.registerLayerDefinition(GEMSBOK_LAYER, GemsbokModel::createBodyLayer);
         event.registerLayerDefinition(WILDEBEEST_LAYER, WildebeestModel::createBodyLayer);
         // event.registerLayerDefinition(HIPPO_LAYER, HippoModel::createBodyLayer);
+        // event.registerLayerDefinition(OSTRICH_LAYER, OstrichModel::createBodyLayer);
         event.registerLayerDefinition(ELEPHANT_LAYER, ElephantModel::createBodyLayer);
         event.registerLayerDefinition(DIKDIK_LAYER, DikDikModel::createBodyLayer);
         event.registerLayerDefinition(FLAMINGO_LAYER, FlamingoModel::createBodyLayer);
@@ -227,6 +229,14 @@ public class ClientEvents {
         // "hippo",
         // HippoEntity.SHADOW_RADIUS,
         // HippoEntity.BABY_SCALE));
+        // event.registerEntityRenderer(
+        // EntityTypes.OSTRICH.get(),
+        // ctx -> new AnimalRenderer<>(
+        // ctx,
+        // new OstrichModel(ctx.bakeLayer(OSTRICH_LAYER)),
+        // "ostrich",
+        // OstrichEntity.SHADOW_RADIUS,
+        // OstrichEntity.BABY_SCALE));
         event.registerEntityRenderer(
                 EntityTypes.ELEPHANT.get(),
                 ctx -> new AnimalRenderer<>(

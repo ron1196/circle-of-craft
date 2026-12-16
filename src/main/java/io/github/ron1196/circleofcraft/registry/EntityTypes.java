@@ -86,6 +86,9 @@ public class EntityTypes {
     // Restore the hippo after replacing its Naturalist art.
     // public static final DeferredHolder<EntityType<?>, EntityType<HippoEntity>> HIPPO =
     // registerCreature("hippo", HippoEntity::new, 1.8F, 1.6F);
+    // TODO #140: Enable ostriches once their art is ready.
+    // public static final DeferredHolder<EntityType<?>, EntityType<OstrichEntity>> OSTRICH =
+    // registerCreature("ostrich", OstrichEntity::new, 1.0F, 2.3F);
     public static final DeferredHolder<EntityType<?>, EntityType<ElephantEntity>> ELEPHANT =
             registerCreature("elephant", ElephantEntity::new, 2.9F, 3.2F);
     public static final DeferredHolder<EntityType<?>, EntityType<DikDikEntity>> DIKDIK =
