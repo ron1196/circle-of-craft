@@ -133,6 +133,7 @@ circleofcraft:mango_sapling	Can be planted on dirt or grassto grow Mango Trees.
 circleofcraft:mango_slab	Half blocks made from MangoWood Planks.
 circleofcraft:mango_stairs	Stairs made from Mango WoodPlanks.
 circleofcraft:mangrove_bug_trap	
+circleofcraft:meerkat_spawn_egg	Used to spawn a creature fromthe Lion King worlds.
 circleofcraft:mossy_corrupt_pride_brick	Formed from Pridestone Brick asa result of the destructiveeffects of Pumbaa Flatulence.
 circleofcraft:mossy_pride_brick	A decorative block found indungeons in the Pride Lands.
 circleofcraft:mounted_shooter	A Dart Shooter that can beplaced in the world.It holds up to one stack of dartsand will fire when powered.
@@ -283,6 +284,7 @@ circleofcraft:ticket_lion_spawn_egg	Used to spawn a creature fromthe Lion King 
 circleofcraft:ticket_lion_suit	A novelty item found inLion King Ticket Booths.Collect the full set!
 circleofcraft:tilled_sand	Made by using a hoe on ablock of sand.
 circleofcraft:timon_spawn_egg	Used to spawn a creature fromthe Lion King worlds.
+circleofcraft:toucan_spawn_egg	Used to spawn a creature fromthe Lion King worlds.
 circleofcraft:tunnah_diggah	Obtained from Timon and Pumbaa.Used to dig large tunnels veryquickly through dirt and stone.
 circleofcraft:vase	A decorative vase block.
 circleofcraft:vase_acacia	

@@ -404,6 +404,8 @@ public class CreativeTabs {
                 output.accept(ModItems.DIKDIK_SPAWN_EGG.get());
                 output.accept(ModItems.FLAMINGO_SPAWN_EGG.get());
                 output.accept(ModItems.ZAZU_SPAWN_EGG.get());
+                output.accept(ModItems.MEERKAT_SPAWN_EGG.get());
+                output.accept(ModItems.TOUCAN_SPAWN_EGG.get());
                 output.accept(ModItems.BUG_SPAWN_EGG.get());
                 // Hostile
                 output.accept(ModItems.HYENA_SPAWN_EGG.get());
