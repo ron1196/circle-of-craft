@@ -28,6 +28,6 @@ public class RhinoRenderer extends MobRenderer<RhinoEntity, RhinoModel> {
 
     @Override
     public @NotNull ResourceLocation getTextureLocation(@NotNull RhinoEntity entity) {
-        return entity.getTarget() != null ? ANGRY : CALM;
+        return entity.isAggressive() ? ANGRY : CALM;
     }
 }
