@@ -35,3 +35,66 @@ https://www.curseforge.com/minecraft/mc-mods/naturalist/files/6863943
 
 Naturalist's published source license reserves rights to its resource assets.
 https://github.com/starfish-studios/Naturalist-Archive/blob/1.19/LICENSE
+
+Bug and Termite (Leafcutter Ant)
+
+The insect mesh, gait, and textures for bugs and termites come from Alex's Mobs
+(ModelLeafcutterAnt). The upstream project credits Alexthe668 (AlexModGuy),
+Carro1001, and Paint_Ninja.
+
+Model and animation source
+https://github.com/AlexModGuy/AlexsMobs/blob/1.20/src/main/java/com/github/alexthe666/alexsmobs/client/model/ModelLeafcutterAnt.java
+
+a95390321-svg adapted the mesh and animations for Circle of Craft in pull
+request 110. License: GNU General Public License v3.0 (GPL-3.0).
+
+Dik-Dik (Gazelle)
+
+The dik-dik mesh, gait, and recolored coat textures come from Alex's Mobs
+(ModelGazelle). The upstream project credits Alexthe668 (AlexModGuy),
+Carro1001, and Paint_Ninja.
+
+Model and animation source
+https://github.com/AlexModGuy/AlexsMobs/blob/1.20/src/main/java/com/github/alexthe666/alexsmobs/client/model/ModelGazelle.java
+
+a95390321-svg adapted the mesh, male-only horns, and animations for Circle of
+Craft in pull request 110. License: GNU General Public License v3.0 (GPL-3.0).
+
+Crocodile
+
+The crocodile mesh, animations, and texture come from Alex's Mobs
+(ModelCrocodile). The upstream project credits Alexthe668 (AlexModGuy),
+Carro1001, and Paint_Ninja. Circle of Craft retains its original crocodile
+sound effects.
+
+Model and animation source
+https://github.com/AlexModGuy/AlexsMobs/blob/1.20/src/main/java/com/github/alexthe666/alexsmobs/client/model/ModelCrocodile.java
+
+a95390321-svg adapted the mesh and animations for Circle of Craft in pull
+request 110. License: GNU General Public License v3.0 (GPL-3.0).
+
+Rhino
+
+The rhino mesh, animations, and calm/angry textures come from Alex's Mobs
+(ModelRhinoceros). The upstream project credits Alexthe668 (AlexModGuy),
+Carro1001, and Paint_Ninja. Circle of Craft retains its original rhino sound
+effects.
+
+Model and animation source
+https://github.com/AlexModGuy/AlexsMobs/blob/1.20/src/main/java/com/github/alexthe666/alexsmobs/client/model/ModelRhinoceros.java
+
+a95390321-svg adapted the mesh and animations for Circle of Craft in pull
+request 110. License: GNU General Public License v3.0 (GPL-3.0).
+
+Toucan
+
+The toucan mesh, animations, and texture come from Alex's Mobs (ModelToucan).
+The upstream project credits Alexthe668 (AlexModGuy), Carro1001, and
+Paint_Ninja.
+
+Model and animation source
+https://github.com/AlexModGuy/AlexsMobs/blob/1.20/src/main/java/com/github/alexthe666/alexsmobs/client/model/ModelToucan.java
+
+a95390321-svg adapted the mesh and animations in pull request 110; Circle of
+Craft ships it as a standalone Toucan animal alongside Zazu. License: GNU
+General Public License v3.0 (GPL-3.0).

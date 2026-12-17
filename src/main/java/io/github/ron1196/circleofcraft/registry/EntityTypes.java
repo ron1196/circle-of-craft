@@ -101,6 +101,10 @@ public class EntityTypes {
             registerCreature("flamingo", FlamingoEntity::new, 0.6F, 1.8F);
     public static final RegistryObject<EntityType<ZazuEntity>> ZAZU =
             registerCreature("zazu", ZazuEntity::new, 0.6F, 0.7F);
+    public static final RegistryObject<EntityType<MeerkatEntity>> MEERKAT =
+            registerCreature("meerkat", MeerkatEntity::new, 0.5F, 0.7F);
+    public static final RegistryObject<EntityType<ToucanEntity>> TOUCAN =
+            registerCreature("toucan", ToucanEntity::new, 0.5F, 0.6F);
     public static final RegistryObject<EntityType<BugEntity>> BUG =
             registerCreature("bug", BugEntity::new, 0.4F, 0.4F, 8);
 

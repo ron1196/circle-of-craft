@@ -513,6 +513,8 @@ public class ModItems {
     public static final RegistryObject<Item> DIKDIK_SPAWN_EGG = spawnEgg(EntityTypes.DIKDIK, 0xB8956A, 0x8B7355);
     public static final RegistryObject<Item> FLAMINGO_SPAWN_EGG = spawnEgg(EntityTypes.FLAMINGO, 0xFF69B4, 0xFF1493);
     public static final RegistryObject<Item> ZAZU_SPAWN_EGG = spawnEgg(EntityTypes.ZAZU, 0x4169E1, 0xFFD700);
+    public static final RegistryObject<Item> MEERKAT_SPAWN_EGG = spawnEgg(EntityTypes.MEERKAT, 0xC69C6D, 0x4A3525);
+    public static final RegistryObject<Item> TOUCAN_SPAWN_EGG = spawnEgg(EntityTypes.TOUCAN, 0x1F1F24, 0xFF8C00);
     public static final RegistryObject<Item> BUG_SPAWN_EGG = spawnEgg(EntityTypes.BUG, 0x4B3621, 0x2E1F0F);
 
     // ========== Spawn Eggs - Hostile ==========

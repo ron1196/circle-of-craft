@@ -1065,6 +1065,8 @@ public final class ItemInfo {
             ModItems.DIKDIK_SPAWN_EGG,
             ModItems.FLAMINGO_SPAWN_EGG,
             ModItems.ZAZU_SPAWN_EGG,
+            ModItems.MEERKAT_SPAWN_EGG,
+            ModItems.TOUCAN_SPAWN_EGG,
             ModItems.BUG_SPAWN_EGG,
             ModItems.HYENA_SPAWN_EGG,
             ModItems.SKELETAL_HYENA_SPAWN_EGG,

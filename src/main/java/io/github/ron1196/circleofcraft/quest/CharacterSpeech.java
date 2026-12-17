@@ -44,7 +44,9 @@ public enum CharacterSpeech {
     GEMSBOK_CALF("Gemsbok Calf", Speech.GEMSBOK_CALF),
     WILDEBEEST("Wildebeest", Speech.WILDEBEEST),
     HIPPO("Hippo", Speech.HIPPO),
-    ELEPHANT("Elephant", Speech.ELEPHANT);
+    ELEPHANT("Elephant", Speech.ELEPHANT),
+    MEERKAT("Meerkat", Speech.MEERKAT),
+    TOUCAN("Toucan", Speech.TOUCAN);
 
     private static final Random random = new Random();
     private final String characterName;
@@ -452,6 +454,18 @@ public enum CharacterSpeech {
             "Stick with the herd around here. Lions and hyenas are always watching.",
             "Fresh grass after the rain is hard to beat.",
             "Have you got any corn? I'll take wheat, too."
+        };
+
+        static final String[] MEERKAT = {
+            "Keep an eye on the sky — I'm on sentry duty!",
+            "Got any crunchy bugs? Slimy ones work too.",
+            "Nothing beats a good lookout mound in the savannah."
+        };
+
+        static final String[] TOUCAN = {
+            "The best mangoes always grow right at the top of the canopy!",
+            "A bright beak is a small price to pay for good taste.",
+            "Don't confuse me with that royal hornbill — I don't do morning reports!"
         };
     }
 }
