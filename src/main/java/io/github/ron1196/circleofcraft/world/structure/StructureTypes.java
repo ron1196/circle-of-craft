@@ -25,6 +25,6 @@ public class StructureTypes {
     public static final DeferredRegister<StructurePlacementType<?>> STRUCTURE_PLACEMENT_TYPES =
             DeferredRegister.create(Registries.STRUCTURE_PLACEMENT, CircleOfCraftMod.MOD_ID);
 
-    public static final RegistryObject<StructurePlacementType<FixedChunkPlacement>> FIXED_CHUNK =
-            STRUCTURE_PLACEMENT_TYPES.register("fixed_chunk", () -> () -> FixedChunkPlacement.CODEC);
+    public static final RegistryObject<StructurePlacementType<RafikiTreePlacement>> RAFIKI_TREE_PLACEMENT =
+            STRUCTURE_PLACEMENT_TYPES.register("rafiki_tree", () -> () -> RafikiTreePlacement.CODEC);
 }

@@ -40,7 +40,9 @@
     "misc": []
   },
   "spawn_costs": {},
-  "carvers": { "air": [] },
+  "carvers": {
+    "air": []
+  },
   "features": [
     [],
     [

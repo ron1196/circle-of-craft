@@ -1,6 +1,7 @@
 package io.github.ron1196.circleofcraft;
 
 import com.mojang.logging.LogUtils;
+import io.github.ron1196.circleofcraft.config.CircleOfCraftConfig;
 import io.github.ron1196.circleofcraft.data.ModCriteriaTriggers;
 import io.github.ron1196.circleofcraft.network.Networking;
 import io.github.ron1196.circleofcraft.registry.*;
@@ -10,10 +11,13 @@ import io.github.ron1196.circleofcraft.world.terrain.TerrainTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.slf4j.Logger;
+import software.bernie.geckolib.GeckoLib;
 
 @Mod(CircleOfCraftMod.MOD_ID)
 public class CircleOfCraftMod {
@@ -26,6 +30,10 @@ public class CircleOfCraftMod {
     }
 
     public CircleOfCraftMod() {
+        GeckoLib.initialize();
+
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, CircleOfCraftConfig.SPEC);
+
         IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
 
         ModBlocks.BLOCKS.register(modEventBus);

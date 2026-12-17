@@ -26,12 +26,12 @@ import org.apache.commons.lang3.mutable.MutableBoolean;
 
 /**
  * Tunnels stop before a water or lava body, so a pool keeps its bank instead of ending in a sheer wall.
- * Cave lava below y=10 is the floor of a deep tunnel and is not treated as a sea.
+ * Cave lava below y=-54 is the floor of a deep tunnel and is not treated as a sea.
  */
 public class LandCaveCarver extends WorldCarver<CaveCarverConfiguration> {
 
-    private static final int LAVA_LINE = 10;
-    private static final int MIN_CAVE_Y = 1;
+    private static final int LAVA_LINE = -54;
+    private static final int MIN_CAVE_Y = -58;
     private static final int MAX_CAVE_Y = 120;
 
     public LandCaveCarver(Codec<CaveCarverConfiguration> codec) {

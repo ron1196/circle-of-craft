@@ -524,5 +524,11 @@
   "config.jade.plugin_circleofcraft.termite_queen": "Termite Queen",
   "config.jade.plugin_circleofcraft.animal_favor": "Animal Favor",
   "config.jade.plugin_circleofcraft.bug_trap": "Bug Trap",
-  "config.jade.plugin_circleofcraft.mounted_shooter": "Mounted Shooter"
+  "config.jade.plugin_circleofcraft.mounted_shooter": "Mounted Shooter",
+  "circleofcraft.config.title": "Circle of Craft",
+  "circleofcraft.config.rafiki_tree_spawn": "Rafiki's Tree",
+  "circleofcraft.config.rafiki_tree_spawn.random": "Random",
+  "circleofcraft.config.rafiki_tree_spawn.origin": "At 0, 0",
+  "circleofcraft.config.rafiki_tree_spawn.random.tooltip": "Scattered across the Pride Lands. One attempt every 48 chunks, at least 16 chunks apart.\n\nApplies to chunks generated after the change. A tree already placed stays where it is.",
+  "circleofcraft.config.rafiki_tree_spawn.origin.tooltip": "Always generates at block 0, 64, 0.\n\nApplies to chunks generated after the change. A tree already placed stays where it is."
 }

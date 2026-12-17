@@ -13,9 +13,6 @@ credits = "${mod_credits}"
 authors = "${mod_authors}"
 description = '''${mod_description}'''
 
-[[mixins]]
-config = "circleofcraft.mixins.json"
-
 [[dependencies.circleofcraft]]
 modId = "forge"
 mandatory = true
@@ -27,6 +24,13 @@ side = "BOTH"
 modId = "minecraft"
 mandatory = true
 versionRange = "${minecraft_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.circleofcraft]]
+modId = "geckolib"
+mandatory = true
+versionRange = "[4.8,)"
 ordering = "NONE"
 side = "BOTH"
 

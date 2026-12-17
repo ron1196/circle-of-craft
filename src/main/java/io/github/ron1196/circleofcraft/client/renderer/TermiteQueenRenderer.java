@@ -1,32 +1,24 @@
 package io.github.ron1196.circleofcraft.client.renderer;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import io.github.ron1196.circleofcraft.CircleOfCraftMod;
-import io.github.ron1196.circleofcraft.client.model.InsectModel;
+import io.github.ron1196.circleofcraft.client.model.TermiteQueenModel;
 import io.github.ron1196.circleofcraft.entity.hostile.TermiteQueenEntity;
-import io.github.ron1196.circleofcraft.event.ClientEvents;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
+import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-/** Same ant mesh and termite texture as the workers, scaled up to fill the queen's hitbox. */
-public class TermiteQueenRenderer extends MobRenderer<TermiteQueenEntity, InsectModel<TermiteQueenEntity>> {
-
-    private static final ResourceLocation TEXTURE = CircleOfCraftMod.id("textures/entity/termite/termite.png");
-    private static final float SCALE = 4.5F;
+public class TermiteQueenRenderer extends GeoEntityRenderer<TermiteQueenEntity> {
 
     public TermiteQueenRenderer(EntityRendererProvider.Context context) {
-        super(context, new InsectModel<>(context.bakeLayer(ClientEvents.TERMITE_QUEEN_LAYER)), 1.0F);
+        super(context, new TermiteQueenModel());
     }
 
     @Override
-    protected void scale(@NotNull TermiteQueenEntity entity, @NotNull PoseStack poseStack, float partialTick) {
-        poseStack.scale(SCALE, SCALE, SCALE);
+    public float getMotionAnimThreshold(TermiteQueenEntity animatable) {
+        return 0.001f;
     }
 
     @Override
-    public @NotNull ResourceLocation getTextureLocation(@NotNull TermiteQueenEntity entity) {
-        return TEXTURE;
+    protected float getDeathMaxRotation(@NotNull TermiteQueenEntity entity) {
+        return 0.0F;
     }
 }

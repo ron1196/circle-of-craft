@@ -2,22 +2,23 @@ package io.github.ron1196.circleofcraft.entity.animal;
 
 import io.github.ron1196.circleofcraft.entity.ai.AmbientAvoidGoal;
 import io.github.ron1196.circleofcraft.entity.ai.AmbientPanicGoal;
-import io.github.ron1196.circleofcraft.registry.EntityTypes;
 import io.github.ron1196.circleofcraft.registry.ModItems;
-import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 public class OstrichEntity extends ModAnimal {
 
@@ -26,7 +27,7 @@ public class OstrichEntity extends ModAnimal {
 
     public final AnimationState idle = new AnimationState();
 
-    public OstrichEntity(EntityType<? extends net.minecraft.world.entity.animal.Animal> type, Level level) {
+    public OstrichEntity(EntityType<? extends Animal> type, Level level) {
         super(type, level);
     }
 
@@ -65,8 +66,8 @@ public class OstrichEntity extends ModAnimal {
 
     @Nullable
     @Override
-    public AgeableMob getBreedOffspring(@NotNull ServerLevel level, @NotNull AgeableMob mate) {
-        return EntityTypes.OSTRICH.get().create(level);
+    public OstrichEntity getBreedOffspring(@NotNull ServerLevel level, @NotNull AgeableMob mate) {
+        return getType().create(level) instanceof OstrichEntity chick ? chick : null;
     }
 
     @Override
@@ -75,7 +76,7 @@ public class OstrichEntity extends ModAnimal {
     }
 
     @Override
-    protected SoundEvent getHurtSound(@NotNull net.minecraft.world.damagesource.DamageSource source) {
+    protected SoundEvent getHurtSound(@NotNull DamageSource source) {
         return SoundEvents.CHICKEN_HURT;
     }
 

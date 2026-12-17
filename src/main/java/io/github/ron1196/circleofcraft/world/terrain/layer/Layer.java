@@ -1,6 +1,6 @@
 package io.github.ron1196.circleofcraft.world.terrain.layer;
 
-/** Integer biome layer with the classic world-seed / chunk-seed generator. */
+/** Integer biome layer with world-seed and chunk-seed sampling. */
 public abstract class Layer {
 
     private static final long MULTIPLIER = 6364136223846793005L;

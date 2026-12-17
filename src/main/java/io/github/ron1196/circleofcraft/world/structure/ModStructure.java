@@ -2,6 +2,7 @@ package io.github.ron1196.circleofcraft.world.structure;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.github.ron1196.circleofcraft.config.CircleOfCraftConfig;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -38,12 +39,12 @@ public class ModStructure extends Structure {
     }
 
     @Override
-    protected @NotNull Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
+    protected @NotNull Optional<GenerationStub> findGenerationPoint(@NotNull GenerationContext context) {
         ChunkPos chunkPos = context.chunkPos();
         String path = featureId.getPath();
 
-        // Pride Lands landmark. Always built from block 0, 64, 0, the chunk that holds the origin.
-        if (ModStructurePiece.RAFIKI_TREE_ID.equals(path)) {
+        // Original Lion King placement: the tree is built from block 0, 64, 0.
+        if (ModStructurePiece.RAFIKI_TREE_ID.equals(path) && CircleOfCraftConfig.rafikiTreeAtOrigin()) {
             if (chunkPos.x != 0 || chunkPos.z != 0) {
                 return Optional.empty();
             }
@@ -61,10 +62,6 @@ public class ModStructure extends Structure {
         boolean valid = isValidPlacement(context, path, x, y, z);
         if (!valid) {
             return Optional.empty();
-        }
-
-        if (ModStructurePiece.TICKET_BOOTH_ID.equals(path)) {
-            y = y - 1;
         }
 
         BlockPos pos = new BlockPos(x, y, z);

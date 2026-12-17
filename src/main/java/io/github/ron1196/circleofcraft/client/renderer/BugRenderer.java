@@ -8,8 +8,7 @@ import org.jetbrains.annotations.NotNull;
 
 public class BugRenderer<T extends ModAnimal, M extends EntityModel<T>> extends AnimalRenderer<T, M> {
 
-    /** The ant mesh is about half a block tall. This keeps a bug a little smaller than a termite. */
-    private static final float BASE_SCALE = 0.7F;
+    private static final float BASE_SCALE = 0.3F;
 
     public BugRenderer(
             @NotNull EntityRendererProvider.Context context,

@@ -3,13 +3,13 @@ package io.github.ron1196.circleofcraft.world.terrain;
 import java.util.Random;
 
 /**
- * Classic height-field terrain. Land biomes sit above sea level. Only river biomes, and the
+ * Height-field surface terrain. Land biomes sit above sea level. Only river biomes, and the
  * occasional low noise pocket, drop below it. There is no continental ocean mask.
  */
 public final class TerrainNoise {
 
     public static final int SEA_LEVEL = 63;
-    public static final int CLASSIC_HEIGHT = 128;
+    public static final int SURFACE_HEIGHT = 128;
     public static final byte AIR = 0;
     public static final byte STONE = 1;
     public static final byte FLUID = 2;
@@ -28,21 +28,21 @@ public final class TerrainNoise {
         }
     }
 
-    private final LegacyOctaves lowNoise;
-    private final LegacyOctaves highNoise;
-    private final LegacyOctaves selector;
-    private final LegacyOctaves surfaceNoise;
-    private final LegacyOctaves depthNoise;
-    private final LegacyOctaves scaleNoise;
+    private final OctaveNoise lowNoise;
+    private final OctaveNoise highNoise;
+    private final OctaveNoise selector;
+    private final OctaveNoise surfaceNoise;
+    private final OctaveNoise depthNoise;
+    private final OctaveNoise scaleNoise;
 
     public TerrainNoise(long seed) {
         Random random = new Random(seed);
-        this.lowNoise = new LegacyOctaves(random, 16);
-        this.highNoise = new LegacyOctaves(random, 16);
-        this.selector = new LegacyOctaves(random, 8);
-        this.surfaceNoise = new LegacyOctaves(random, 4);
-        this.depthNoise = new LegacyOctaves(random, 10);
-        this.scaleNoise = new LegacyOctaves(random, 16);
+        this.lowNoise = new OctaveNoise(random, 16);
+        this.highNoise = new OctaveNoise(random, 16);
+        this.selector = new OctaveNoise(random, 8);
+        this.surfaceNoise = new OctaveNoise(random, 4);
+        this.depthNoise = new OctaveNoise(random, 10);
+        this.scaleNoise = new OctaveNoise(random, 16);
     }
 
     public double[] surfaceNoise(int chunkX, int chunkZ) {
@@ -55,7 +55,7 @@ public final class TerrainNoise {
      */
     public byte[] fillChunk(int chunkX, int chunkZ, BiomeSampler biomes, boolean biasedBlend) {
         double[] field = densityField(chunkX, chunkZ, biomes, biasedBlend);
-        byte[] blocks = new byte[16 * 16 * CLASSIC_HEIGHT];
+        byte[] blocks = new byte[16 * 16 * SURFACE_HEIGHT];
         for (int cellX = 0; cellX < CELL; cellX++) {
             for (int cellZ = 0; cellZ < CELL; cellZ++) {
                 for (int cellY = 0; cellY < 16; cellY++) {
@@ -86,7 +86,7 @@ public final class TerrainNoise {
                                 } else if (y < SEA_LEVEL) {
                                     material = FLUID;
                                 }
-                                blocks[(x * 16 + z) * CLASSIC_HEIGHT + y] = material;
+                                blocks[(x * 16 + z) * SURFACE_HEIGHT + y] = material;
                             }
                             alongX0 += stepX0;
                             alongX1 += stepX1;
@@ -108,8 +108,8 @@ public final class TerrainNoise {
         byte[] blocks = fillChunk(chunkX, chunkZ, biomes, biasedBlend);
         int localX = Math.floorMod(blockX, 16);
         int localZ = Math.floorMod(blockZ, 16);
-        int base = (localX * 16 + localZ) * CLASSIC_HEIGHT;
-        for (int y = CLASSIC_HEIGHT - 1; y >= 0; y--) {
+        int base = (localX * 16 + localZ) * SURFACE_HEIGHT;
+        for (int y = SURFACE_HEIGHT - 1; y >= 0; y--) {
             if (blocks[base + y] != AIR) {
                 return y;
             }
@@ -123,7 +123,7 @@ public final class TerrainNoise {
         int[] biomeIds = biomes.sample(originX - 2, originZ - 2, FIELD_X + 5, FIELD_Z + 5);
         double horizontal = 684.412D;
         double vertical = 684.412D;
-        // Sampled so the octave stack matches the classic initializer. The values are not used.
+        // Sampled to advance the noise stream consistently; values are unused.
         this.depthNoise.sample2d(null, originX, originZ, FIELD_X, FIELD_Z, 1.121D, 1.121D);
         double[] scale = this.scaleNoise.sample2d(null, originX, originZ, FIELD_X, FIELD_Z, 200.0D, 200.0D);
         double[] selector = this.selector.sample3d(

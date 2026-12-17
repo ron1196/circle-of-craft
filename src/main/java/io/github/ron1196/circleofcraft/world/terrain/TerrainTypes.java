@@ -19,11 +19,11 @@ public final class TerrainTypes {
     public static final DeferredRegister<Codec<? extends ChunkGenerator>> CHUNK_GENERATORS =
             DeferredRegister.create(Registries.CHUNK_GENERATOR, CircleOfCraftMod.MOD_ID);
 
-    public static final RegistryObject<Codec<? extends BiomeSource>> CLASSIC_BIOMES =
-            BIOME_SOURCES.register("classic", () -> ClassicBiomeSource.CODEC);
+    public static final RegistryObject<Codec<? extends BiomeSource>> TERRAIN_BIOMES =
+            BIOME_SOURCES.register("terrain", () -> TerrainBiomeSource.CODEC);
 
-    public static final RegistryObject<Codec<? extends ChunkGenerator>> CLASSIC_CHUNK =
-            CHUNK_GENERATORS.register("classic", () -> ClassicChunkGenerator.CODEC);
+    public static final RegistryObject<Codec<? extends ChunkGenerator>> TERRAIN_CHUNK =
+            CHUNK_GENERATORS.register("terrain", () -> TerrainChunkGenerator.CODEC);
 
     public static final DeferredRegister<WorldCarver<?>> CARVERS =
             DeferredRegister.create(ForgeRegistries.WORLD_CARVERS, CircleOfCraftMod.MOD_ID);

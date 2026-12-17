@@ -31,12 +31,6 @@
         "weight": 8,
         "minCount": 2,
         "maxCount": 4
-      },
-      {
-        "type": "circleofcraft:ostrich",
-        "weight": 7,
-        "minCount": 2,
-        "maxCount": 4
       }
     ],
     "ambient": [],
@@ -74,9 +68,9 @@
     [
       "circleofcraft:pride_acacia_tree_placed",
       "minecraft:patch_dead_bush",
-      "circleofcraft:arid_grass_patch_placed",
       "circleofcraft:kiwano_patch_placed",
-      "circleofcraft:fallen_pride_acacia_log_placed"
+      "circleofcraft:fallen_pride_acacia_log_placed",
+      "circleofcraft:arid_grass_patch_placed"
     ],
     [],
     [],
