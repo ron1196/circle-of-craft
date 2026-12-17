@@ -256,7 +256,7 @@ public class ClientEvents {
                 EntityTypes.FLAMINGO.get(),
                 ctx -> new AnimalRenderer<>(
                         ctx,
-                        new FlamingoModel<>(ctx.bakeLayer(FLAMINGO_LAYER)),
+                        new FlamingoModel(ctx.bakeLayer(FLAMINGO_LAYER)),
                         "flamingo",
                         FlamingoEntity.SHADOW_RADIUS,
                         FlamingoEntity.BABY_SCALE));

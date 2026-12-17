@@ -5,6 +5,8 @@ import io.github.ron1196.circleofcraft.registry.ModBlocks;
 import io.github.ron1196.circleofcraft.util.LootingHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -39,6 +41,21 @@ public class SkeletalHyenaEntity extends Monster {
                 .add(Attributes.MAX_HEALTH, 20.0)
                 .add(Attributes.ATTACK_DAMAGE, 3.0)
                 .add(Attributes.MOVEMENT_SPEED, 0.38);
+    }
+
+    @Override
+    protected @NotNull SoundEvent getAmbientSound() {
+        return SoundEvents.WOLF_GROWL;
+    }
+
+    @Override
+    protected @NotNull SoundEvent getHurtSound(@NotNull DamageSource source) {
+        return SoundEvents.SKELETON_HURT;
+    }
+
+    @Override
+    protected @NotNull SoundEvent getDeathSound() {
+        return SoundEvents.SKELETON_DEATH;
     }
 
     @Override
