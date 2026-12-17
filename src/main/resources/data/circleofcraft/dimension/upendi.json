@@ -1,11 +1,11 @@
 {
   "type": "circleofcraft:upendi",
   "generator": {
-    "type": "circleofcraft:terrain",
+    "type": "circleofcraft:classic",
     "layout": "upendi",
     "settings": "circleofcraft:upendi",
     "biome_source": {
-      "type": "circleofcraft:terrain",
+      "type": "circleofcraft:classic",
       "layout": "upendi",
       "biomes": [
         "circleofcraft:upendi"

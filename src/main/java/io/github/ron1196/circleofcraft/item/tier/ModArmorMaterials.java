@@ -78,8 +78,7 @@ public enum ModArmorMaterials implements ArmorMaterial {
             0.0F,
             0.0F,
             () -> Ingredient.EMPTY),
-    // Animal-speak amulet — chest slot but invisible on the body (its own transparent layer,
-    // so it doesn't render the peacock-wings texture it would otherwise share the slot with).
+    // Animalspeak amulet. Chest slot, drawn by AmuletModel from amulet_layer_1.png.
     AMULET("amulet", 0, new int[] {0, 0, 0, 0}, 0, SoundEvents.ARMOR_EQUIP_LEATHER, 0.0F, 0.0F, () -> Ingredient.EMPTY);
 
     private static final int[] HEALTH_PER_SLOT = new int[] {13, 15, 16, 11};

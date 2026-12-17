@@ -1,6 +1,9 @@
 package io.github.ron1196.circleofcraft.entity.animal;
 
+import io.github.ron1196.circleofcraft.entity.AnimatedLion;
+import io.github.ron1196.circleofcraft.entity.LionAnimations;
 import io.github.ron1196.circleofcraft.entity.ai.LionAttackGoal;
+import io.github.ron1196.circleofcraft.entity.ai.LionRestGoal;
 import io.github.ron1196.circleofcraft.quest.CharacterSpeech;
 import io.github.ron1196.circleofcraft.registry.EntityTypes;
 import io.github.ron1196.circleofcraft.registry.ModSoundEvents;
@@ -30,7 +33,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import org.jetbrains.annotations.NotNull;
 
-public class LionEntity extends ModAnimal implements GenderedAnimal {
+public class LionEntity extends ModAnimal implements GenderedAnimal, AnimatedLion {
 
     public static final float BABY_SCALE = 0.4F;
     public static final float SHADOW_RADIUS = 0.7F;
@@ -48,6 +51,10 @@ public class LionEntity extends ModAnimal implements GenderedAnimal {
 
     private static final EntityDataAccessor<Boolean> DATA_IS_FEMALE =
             SynchedEntityData.defineId(LionEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_RESTING =
+            SynchedEntityData.defineId(LionEntity.class, EntityDataSerializers.BOOLEAN);
+
+    private final LionAnimations lionAnimations = new LionAnimations();
 
     public LionEntity(EntityType<? extends net.minecraft.world.entity.animal.Animal> type, Level level) {
         super(type, level);
@@ -57,13 +64,37 @@ public class LionEntity extends ModAnimal implements GenderedAnimal {
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(DATA_IS_FEMALE, false);
+        this.entityData.define(DATA_RESTING, false);
+    }
+
+    @Override
+    public LionAnimations lionAnimations() {
+        return this.lionAnimations;
+    }
+
+    public boolean canLionRest() {
+        if (this.getTarget() != null || this.isInWater() || this.isInLove()) {
+            return false;
+        }
+        long day = this.level().getDayTime() % 24000L;
+        return day > 6000L && day < 13000L;
+    }
+
+    @Override
+    public boolean lionResting() {
+        return this.entityData.get(DATA_RESTING);
+    }
+
+    public void setLionResting(boolean resting) {
+        this.entityData.set(DATA_RESTING, resting);
     }
 
     @Override
     protected void registerGoals() {
         super.registerGoals();
         addTemptGoal(3, 1.0, Items.BEEF, Items.PORKCHOP, Items.MUTTON, Items.RABBIT, Items.CHICKEN);
-        this.goalSelector.addGoal(4, new MeleeAttackGoal(this, 1.2, false));
+        this.goalSelector.addGoal(4, new MeleeAttackGoal(this, 1.65, false));
+        this.goalSelector.addGoal(4, new LionRestGoal(this));
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
         this.targetSelector.addGoal(2, new LionAttackGoal(this));
     }
@@ -154,6 +185,7 @@ public class LionEntity extends ModAnimal implements GenderedAnimal {
     public void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putByte(NBT_GENDER, getGender().isFemale() ? GENDER_FEMALE : GENDER_MALE);
+        tag.putBoolean("Resting", lionResting());
     }
 
     @Override
@@ -162,6 +194,23 @@ public class LionEntity extends ModAnimal implements GenderedAnimal {
         if (tag.contains(NBT_GENDER)) {
             setGender(tag.getByte(NBT_GENDER) == GENDER_FEMALE ? Gender.FEMALE : Gender.MALE);
         }
+        setLionResting(tag.getBoolean("Resting"));
+    }
+
+    @Override
+    public void aiStep() {
+        if (lionResting()) {
+            this.jumping = false;
+            this.xxa = 0.0F;
+            this.zza = 0.0F;
+        }
+        super.aiStep();
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        tickLionAnimations();
     }
 
     @Nullable

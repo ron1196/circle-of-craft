@@ -14,7 +14,6 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.slf4j.Logger;
-import software.bernie.geckolib.GeckoLib;
 
 @Mod(CircleOfCraftMod.MOD_ID)
 public class CircleOfCraftMod {
@@ -27,8 +26,6 @@ public class CircleOfCraftMod {
     }
 
     public CircleOfCraftMod() {
-        GeckoLib.initialize();
-
         IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
 
         ModBlocks.BLOCKS.register(modEventBus);
@@ -40,6 +37,7 @@ public class CircleOfCraftMod {
         Features.FEATURES.register(modEventBus);
         StructureTypes.STRUCTURE_TYPES.register(modEventBus);
         StructureTypes.STRUCTURE_PIECE_TYPES.register(modEventBus);
+        StructureTypes.STRUCTURE_PLACEMENT_TYPES.register(modEventBus);
         TerrainTypes.BIOME_SOURCES.register(modEventBus);
         TerrainTypes.CHUNK_GENERATORS.register(modEventBus);
         TerrainTypes.CARVERS.register(modEventBus);

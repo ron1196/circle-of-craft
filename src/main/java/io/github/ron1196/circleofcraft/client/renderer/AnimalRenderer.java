@@ -17,7 +17,7 @@ public class AnimalRenderer<T extends ModAnimal, M extends EntityModel<T>> exten
     public AnimalRenderer(
             EntityRendererProvider.Context context, M model, String textureName, float shadowRadius, float babyScale) {
         super(context, model, shadowRadius);
-        this.texture = CircleOfCraftMod.id("textures/entity/" + textureName + ".png");
+        this.texture = CircleOfCraftMod.id("textures/entity/" + textureName + "/" + textureName + ".png");
         this.babyScale = babyScale;
     }
 

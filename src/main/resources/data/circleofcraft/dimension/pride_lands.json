@@ -1,11 +1,11 @@
 {
   "type": "circleofcraft:pride_lands",
   "generator": {
-    "type": "circleofcraft:terrain",
+    "type": "circleofcraft:classic",
     "layout": "pride_lands",
     "settings": "circleofcraft:pride_lands",
     "biome_source": {
-      "type": "circleofcraft:terrain",
+      "type": "circleofcraft:classic",
       "layout": "pride_lands",
       "biomes": [
         "circleofcraft:savannah",

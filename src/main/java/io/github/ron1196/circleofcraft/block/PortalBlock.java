@@ -218,7 +218,7 @@ public class PortalBlock extends Block {
         if (arrived instanceof ServerPlayer arrivedPlayer
                 && targetDimension == Dimensions.PRIDE_LANDS_LEVEL
                 && destLevel.dimension() == Dimensions.PRIDE_LANDS_LEVEL) {
-            QuestBookPillar.tryPlace(destLevel, arrivedPlayer.blockPosition());
+            QuestBookPillar.tryPlace(destLevel, arrivedPlayer);
         }
     }
 

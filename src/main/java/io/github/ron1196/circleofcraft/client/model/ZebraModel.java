@@ -1,127 +1,248 @@
+/*
+ * Copyright (c) 2022 Starfish Studios, Inc.
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
 package io.github.ron1196.circleofcraft.client.model;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import io.github.ron1196.circleofcraft.entity.animal.ModAnimal;
-import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import org.jetbrains.annotations.NotNull;
 
-public class ZebraModel<T extends ModAnimal> extends EntityModel<T> {
+public class ZebraModel<T extends LivingEntity> extends HierarchicalModel<T> {
 
+    private final ModelPart root;
     private final ModelPart neck;
-    private final ModelPart head;
-    private final ModelPart body;
-    private final ModelPart mane;
-    private final ModelPart leg1;
-    private final ModelPart leg2;
-    private final ModelPart leg3;
-    private final ModelPart leg4;
-    private final ModelPart tail;
+    private final ModelPart bridle;
+    private final ModelPart reinsR;
+    private final ModelPart reinsL;
+    private final ModelPart chest;
+    private final ModelPart saddle;
 
     public ZebraModel(ModelPart root) {
-        this.neck = root.getChild("neck");
-        this.head = root.getChild("head");
-        this.body = root.getChild("body");
-        this.mane = root.getChild("mane");
-        this.leg1 = root.getChild("leg1");
-        this.leg2 = root.getChild("leg2");
-        this.leg3 = root.getChild("leg3");
-        this.leg4 = root.getChild("leg4");
-        this.tail = root.getChild("tail");
+        this.root = root.getChild("root");
+        ModelPart body = this.root.getChild("body");
+        this.neck = body.getChild("neck");
+        this.bridle = this.neck.getChild("bridle");
+        this.reinsR = this.neck.getChild("reinsR");
+        this.reinsL = this.neck.getChild("reinsL");
+        this.chest = body.getChild("chest");
+        this.saddle = body.getChild("saddle");
     }
 
     public static LayerDefinition createBodyLayer() {
-        MeshDefinition mesh = new MeshDefinition();
-        PartDefinition root = mesh.getRoot();
+        MeshDefinition meshdefinition = new MeshDefinition();
+        PartDefinition partdefinition = meshdefinition.getRoot();
 
-        root.addOrReplaceChild(
-                "neck",
-                CubeListBuilder.create().texOffs(98, 26).addBox(-5.0F, -4.0F, -6.0F, 6.0F, 8.0F, 9.0F),
-                PartPose.offsetAndRotation(2.0F, 3.0F, -6.0F, -1.064651F, 0.0F, 0.0F));
-
-        PartDefinition headPart = root.addOrReplaceChild(
-                "head",
-                CubeListBuilder.create()
-                        .texOffs(84, 0)
-                        .addBox(0.0F, 0.0F, 0.0F, 8.0F, 8.0F, 14.0F)
-                        .texOffs(72, 0)
-                        .addBox(1.0F, -3.0F, 10.0F, 1.0F, 3.0F, 2.0F)
-                        .texOffs(78, 0)
-                        .addBox(6.0F, -3.0F, 10.0F, 1.0F, 3.0F, 2.0F),
-                PartPose.offsetAndRotation(-4.0F, -3.0F, -19.0F, 0.4014257F, 0.0F, 0.0F));
-
-        root.addOrReplaceChild(
+        PartDefinition root =
+                partdefinition.addOrReplaceChild("root", CubeListBuilder.create(), PartPose.offset(0.0F, 24.0F, 0.0F));
+        PartDefinition body = root.addOrReplaceChild(
                 "body",
-                CubeListBuilder.create().texOffs(0, 33).addBox(-6.0F, -10.0F, -7.0F, 12.0F, 10.0F, 21.0F),
-                PartPose.offset(0.0F, 12.0F, -1.0F));
+                CubeListBuilder.create()
+                        .texOffs(0, 32)
+                        .addBox(-5.0F, -5.0F, -11.0F, 10.0F, 10.0F, 22.0F, new CubeDeformation(0.0F)),
+                PartPose.offset(0.0F, -16.0F, 0.0F));
+        PartDefinition neck =
+                body.addOrReplaceChild("neck", CubeListBuilder.create(), PartPose.offset(0.0F, -0.75F, -8.0F));
+        PartDefinition neck_r1 = neck.addOrReplaceChild(
+                "neck_r1",
+                CubeListBuilder.create()
+                        .texOffs(0, 35)
+                        .addBox(-2.0F, -27.75F, -11.0F, 4.0F, 12.0F, 7.0F, new CubeDeformation(0.0F))
+                        .texOffs(56, 36)
+                        .addBox(-1.0F, -32.75F, -4.0F, 2.0F, 16.0F, 2.0F, new CubeDeformation(0.0F))
+                        .texOffs(0, 25)
+                        .addBox(-2.0F, -32.75F, -16.0F, 4.0F, 5.0F, 5.0F, new CubeDeformation(0.0F))
+                        .texOffs(0, 13)
+                        .addBox(-3.0F, -32.75F, -11.0F, 6.0F, 5.0F, 7.0F, new CubeDeformation(0.0F)),
+                PartPose.offsetAndRotation(0.0F, 10.5059F, 15.3032F, 0.5236F, 0.0F, 0.0F));
+        PartDefinition leftEar = neck.addOrReplaceChild(
+                "leftEar", CubeListBuilder.create(), PartPose.offset(1.5975F, -15.1003F, -4.6882F));
+        PartDefinition leftEar_r1 = leftEar.addOrReplaceChild(
+                "leftEar_r1",
+                CubeListBuilder.create()
+                        .texOffs(19, 14)
+                        .mirror()
+                        .addBox(1.0458F, -36.862F, -5.01F, 2.0F, 5.0F, 1.0F, new CubeDeformation(0.0F))
+                        .mirror(false),
+                PartPose.offsetAndRotation(-9.8696F, 24.2988F, 19.2366F, 0.5087F, -0.1298F, 0.228F));
+        PartDefinition rightEar = neck.addOrReplaceChild(
+                "rightEar", CubeListBuilder.create(), PartPose.offset(-1.5975F, -15.1003F, -4.6882F));
+        PartDefinition rightEar_r1 = rightEar.addOrReplaceChild(
+                "rightEar_r1",
+                CubeListBuilder.create()
+                        .texOffs(19, 14)
+                        .addBox(-3.0458F, -36.862F, -5.01F, 2.0F, 5.0F, 1.0F, new CubeDeformation(0.0F)),
+                PartPose.offsetAndRotation(9.8696F, 24.2988F, 19.2366F, 0.5087F, 0.1298F, -0.228F));
+        PartDefinition bridle =
+                neck.addOrReplaceChild("bridle", CubeListBuilder.create(), PartPose.offset(0.0F, 10.7224F, 15.4282F));
+        PartDefinition bridle_r1 = bridle.addOrReplaceChild(
+                "bridle_r1",
+                CubeListBuilder.create()
+                        .texOffs(19, 0)
+                        .addBox(-2.0F, -32.75F, -12.0F, 4.0F, 5.0F, 2.0F, new CubeDeformation(0.05F))
+                        .texOffs(29, 5)
+                        .addBox(2.0F, -30.75F, -13.0F, 1.0F, 2.0F, 2.0F, new CubeDeformation(0.0F))
+                        .texOffs(29, 5)
+                        .mirror()
+                        .addBox(-3.0F, -30.75F, -13.0F, 1.0F, 2.0F, 2.0F, new CubeDeformation(0.0F))
+                        .mirror(false)
+                        .texOffs(1, 1)
+                        .addBox(-3.0F, -32.75F, -11.0F, 6.0F, 5.0F, 6.0F, new CubeDeformation(0.05F)),
+                PartPose.offsetAndRotation(0.0F, -0.2165F, -0.125F, 0.5236F, 0.0F, 0.0F));
+        PartDefinition reinsR =
+                neck.addOrReplaceChild("reinsR", CubeListBuilder.create(), PartPose.offset(-3.1F, -9.4413F, -10.6471F));
+        PartDefinition reinsR_r1 = reinsR.addOrReplaceChild(
+                "reinsR_r1",
+                CubeListBuilder.create()
+                        .texOffs(32, 2)
+                        .mirror()
+                        .addBox(-3.1F, -31.75F, -12.0F, 0.0F, 3.0F, 16.0F, new CubeDeformation(0.0F))
+                        .mirror(false),
+                PartPose.offsetAndRotation(3.1F, 31.2243F, 9.816F, -0.0873F, 0.0F, 0.0F));
+        PartDefinition reinsL =
+                neck.addOrReplaceChild("reinsL", CubeListBuilder.create(), PartPose.offset(3.1F, -9.4413F, -10.6471F));
+        PartDefinition reinsL_r1 = reinsL.addOrReplaceChild(
+                "reinsL_r1",
+                CubeListBuilder.create()
+                        .texOffs(32, 2)
+                        .addBox(3.1F, -31.75F, -12.0F, 0.0F, 3.0F, 16.0F, new CubeDeformation(0.0F)),
+                PartPose.offsetAndRotation(-3.1F, 31.2243F, 9.816F, -0.0873F, 0.0F, 0.0F));
+        PartDefinition tail =
+                body.addOrReplaceChild("tail", CubeListBuilder.create(), PartPose.offset(0.0F, -4.0F, 11.0F));
+        PartDefinition tail_r1 = tail.addOrReplaceChild(
+                "tail_r1",
+                CubeListBuilder.create()
+                        .texOffs(47, 39)
+                        .addBox(-0.5F, -20.0F, 10.5F, 1.0F, 7.0F, 1.0F, new CubeDeformation(0.0F))
+                        .texOffs(45, 47)
+                        .addBox(-1.0F, -13.0F, 10.0F, 2.0F, 5.0F, 2.0F, new CubeDeformation(0.0F)),
+                PartPose.offsetAndRotation(0.0F, 22.8205F, 0.4737F, 0.5236F, 0.0F, 0.0F));
+        PartDefinition chest =
+                body.addOrReplaceChild("chest", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, 0.0F));
+        PartDefinition chest_left = chest.addOrReplaceChild(
+                "chest_left",
+                CubeListBuilder.create()
+                        .texOffs(26, 21)
+                        .mirror()
+                        .addBox(-7.0F, 7.0F, 0.0F, 8.0F, 8.0F, 3.0F, new CubeDeformation(0.0F))
+                        .mirror(false),
+                PartPose.offsetAndRotation(5.0F, -12.0F, 3.0F, 0.0F, 1.5708F, 0.0F));
+        PartDefinition chest_right = chest.addOrReplaceChild(
+                "chest_right",
+                CubeListBuilder.create()
+                        .texOffs(26, 21)
+                        .mirror()
+                        .addBox(-8.0F, 7.0F, 0.0F, 8.0F, 8.0F, 3.0F, new CubeDeformation(0.0F))
+                        .mirror(false),
+                PartPose.offsetAndRotation(-5.0F, -12.0F, 10.0F, 0.0F, -1.5708F, 0.0F));
+        PartDefinition saddle = body.addOrReplaceChild(
+                "saddle",
+                CubeListBuilder.create()
+                        .texOffs(26, 0)
+                        .mirror()
+                        .addBox(-5.0F, -4.5F, -4.0F, 10.0F, 9.0F, 9.0F, new CubeDeformation(0.5F))
+                        .mirror(false),
+                PartPose.offset(0.0F, -0.5F, 0.5F));
+        PartDefinition legs =
+                root.addOrReplaceChild("legs", CubeListBuilder.create(), PartPose.offset(0.0F, -12.0F, 0.0F));
+        PartDefinition frontLegs =
+                legs.addOrReplaceChild("frontLegs", CubeListBuilder.create(), PartPose.offset(0.0F, 12.0F, 0.0F));
+        PartDefinition rightArm = frontLegs.addOrReplaceChild(
+                "rightArm",
+                CubeListBuilder.create()
+                        .texOffs(48, 21)
+                        .addBox(-2.0F, 0.0F, -2.0F, 4.0F, 11.0F, 4.0F, new CubeDeformation(0.0F)),
+                PartPose.offset(-2.9F, -11.0F, -9.0F));
+        PartDefinition leftArm = frontLegs.addOrReplaceChild(
+                "leftArm",
+                CubeListBuilder.create()
+                        .texOffs(48, 21)
+                        .mirror()
+                        .addBox(-2.0F, 0.0F, -2.0F, 4.0F, 11.0F, 4.0F, new CubeDeformation(0.0F))
+                        .mirror(false),
+                PartPose.offset(2.9F, -11.0F, -9.0F));
+        PartDefinition backLegs =
+                legs.addOrReplaceChild("backLegs", CubeListBuilder.create(), PartPose.offset(0.0F, 12.0F, 0.0F));
+        PartDefinition leftLeg = backLegs.addOrReplaceChild(
+                "leftLeg",
+                CubeListBuilder.create()
+                        .texOffs(48, 21)
+                        .mirror()
+                        .addBox(-2.0F, 0.0F, -2.0F, 4.0F, 11.0F, 4.0F, new CubeDeformation(0.0F))
+                        .mirror(false),
+                PartPose.offset(2.9F, -11.0F, 9.0F));
+        PartDefinition rightLeg = backLegs.addOrReplaceChild(
+                "rightLeg",
+                CubeListBuilder.create()
+                        .texOffs(48, 21)
+                        .addBox(-2.0F, 0.0F, -2.0F, 4.0F, 11.0F, 4.0F, new CubeDeformation(0.0F)),
+                PartPose.offset(-2.9F, -11.0F, 9.0F));
 
-        root.addOrReplaceChild(
-                "mane",
-                CubeListBuilder.create().texOffs(92, 47).addBox(0.0F, 0.0F, 0.0F, 4.0F, 3.0F, 14.0F),
-                PartPose.offsetAndRotation(-2.0F, 5.0F, -1.0F, 2.111848F, 0.0F, 0.0F));
+        return LayerDefinition.create(meshdefinition, 64, 64);
+    }
 
-        root.addOrReplaceChild(
-                "leg1",
-                CubeListBuilder.create().texOffs(0, 16).addBox(-3.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F),
-                PartPose.offset(-3.0F, 12.0F, 10.0F));
-
-        root.addOrReplaceChild(
-                "leg2",
-                CubeListBuilder.create().texOffs(0, 16).addBox(-1.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F),
-                PartPose.offset(3.0F, 12.0F, 10.0F));
-
-        root.addOrReplaceChild(
-                "leg3",
-                CubeListBuilder.create().texOffs(0, 16).addBox(-3.0F, 0.0F, -3.0F, 4.0F, 12.0F, 4.0F),
-                PartPose.offset(-3.0F, 12.0F, -5.0F));
-
-        root.addOrReplaceChild(
-                "leg4",
-                CubeListBuilder.create().texOffs(0, 16).addBox(-1.0F, 0.0F, -3.0F, 4.0F, 12.0F, 4.0F),
-                PartPose.offset(3.0F, 12.0F, -5.0F));
-
-        root.addOrReplaceChild(
-                "tail",
-                CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, -4.0F, 13.5F, 2.0F, 12.0F, 2.0F),
-                PartPose.offsetAndRotation(0.0F, 12.0F, -1.0F, 0.296706F, 0.0F, 0.0F));
-
-        return LayerDefinition.create(mesh, 128, 64);
+    @Override
+    public @NotNull ModelPart root() {
+        return this.root;
     }
 
     @Override
     public void setupAnim(
-            T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        this.neck.xRot = -1.064651F;
-        this.head.xRot = 0.4014257F;
-        this.mane.xRot = 2.111848F;
-        this.tail.xRot = 0.296706F;
-        this.leg1.xRot = Mth.cos(limbSwing * 0.6662F) * 1.4F * limbSwingAmount;
-        this.leg2.xRot = Mth.cos(limbSwing * 0.6662F + (float) Math.PI) * 1.4F * limbSwingAmount;
-        this.leg3.xRot = Mth.cos(limbSwing * 0.6662F + (float) Math.PI) * 1.4F * limbSwingAmount;
-        this.leg4.xRot = Mth.cos(limbSwing * 0.6662F) * 1.4F * limbSwingAmount;
-    }
+            @NotNull T entity,
+            float limbSwing,
+            float limbSwingAmount,
+            float ageInTicks,
+            float netHeadYaw,
+            float headPitch) {
+        this.root().getAllParts().forEach(ModelPart::resetPose);
+        this.saddle.visible = false;
+        this.bridle.visible = false;
+        this.reinsR.visible = false;
+        this.reinsL.visible = false;
+        this.chest.visible = false;
 
-    @Override
-    public void renderToBuffer(
-            PoseStack poseStack,
-            VertexConsumer buffer,
-            int packedLight,
-            int packedOverlay,
-            float red,
-            float green,
-            float blue,
-            float alpha) {
-        head.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        body.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        mane.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        neck.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        leg1.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        leg2.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        leg3.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        leg4.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        tail.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+        if (entity instanceof io.github.ron1196.circleofcraft.entity.animal.ZebraEntity zebra) {
+            var animation = zebra.animations();
+            this.animate(animation.idle, ZebraAnimation.ZEBRA_IDLE, ageInTicks);
+            this.animate(
+                    animation.walk,
+                    ZebraAnimation.ZEBRA_WALK,
+                    ageInTicks,
+                    LionModel.playbackSpeed(entity, limbSwingAmount, 2.0F));
+            this.animate(
+                    animation.run,
+                    ZebraAnimation.ZEBRA_RUN,
+                    ageInTicks,
+                    LionModel.playbackSpeed(entity, limbSwingAmount, 1.5F));
+        }
+
+        this.neck.xRot += headPitch * Mth.DEG_TO_RAD;
+        this.neck.yRot += netHeadYaw * Mth.DEG_TO_RAD;
     }
 }

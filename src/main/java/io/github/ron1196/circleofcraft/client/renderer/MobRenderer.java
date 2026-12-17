@@ -13,7 +13,7 @@ public class MobRenderer<T extends Mob, M extends EntityModel<T>>
 
     public MobRenderer(EntityRendererProvider.Context context, M model, String textureName, float shadowRadius) {
         super(context, model, shadowRadius);
-        this.texture = CircleOfCraftMod.id("textures/entity/" + textureName + ".png");
+        this.texture = CircleOfCraftMod.id("textures/entity/" + textureName + "/" + textureName + ".png");
     }
 
     @Override

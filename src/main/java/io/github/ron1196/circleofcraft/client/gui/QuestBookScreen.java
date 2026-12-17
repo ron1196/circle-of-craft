@@ -9,6 +9,7 @@ import io.github.ron1196.circleofcraft.network.Networking;
 import io.github.ron1196.circleofcraft.network.QuestCheckPacket;
 import io.github.ron1196.circleofcraft.quest.questline.Questline;
 import io.github.ron1196.circleofcraft.quest.questline.QuestlineRegistry;
+import io.github.ron1196.circleofcraft.quest.questline.QuestlineState;
 import io.github.ron1196.circleofcraft.quest.stage.StageId;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
@@ -277,20 +278,23 @@ public class QuestBookScreen extends AbstractContainerScreen<QuestBookMenu> {
             return;
         }
 
-        String stageId = ClientQuestStateLookup.INSTANCE.getStageId(quest.getId());
-        StageId stage = stageId.isEmpty() ? quest.getFirstStage() : quest.findStageByName(stageId);
-        if (stage == null) {
-            drawCentered(graphics, Component.literal("Quest objective unavailable."), SPINE_X, 51, PAGE_TEXT_PRIMARY);
+        QuestlineState state = ClientWorldState.questStates.get(quest.getId());
+        if (state == null) {
+            drawCentered(graphics, Component.literal("Quest not yet started."), SPINE_X, 51, PAGE_TEXT_PRIMARY);
             return;
         }
 
-        if (quest.isLastStage(stage)) {
+        StageId stage = quest.findStageByName(state.getCurrentStageId());
+        int currentIdx = stage != null ? quest.getStageIndex(stage) : -1;
+        boolean isComplete = stage != null && quest.isLastStage(stage);
+
+        if (isComplete) {
             drawCentered(graphics, Component.literal("Quest complete!"), SPINE_X, 46, PAGE_TEXT_PRIMARY);
             return;
         }
 
         drawCentered(graphics, Component.literal("Current objective:"), SPINE_X, 37, PAGE_TEXT_SECONDARY);
-        String objective = quest.getObjectiveByStage(stage);
+        String objective = stage != null ? quest.getObjectiveByStage(stage) : "";
         List<FormattedCharSequence> objectiveLines = font.split(Component.literal(objective), OBJECTIVE_MAX_WIDTH);
         for (int i = 0; i < objectiveLines.size(); i++) {
             FormattedCharSequence line = objectiveLines.get(i);
@@ -303,7 +307,6 @@ public class QuestBookScreen extends AbstractContainerScreen<QuestBookMenu> {
                     false);
         }
 
-        int currentIdx = quest.getStageIndex(stage);
         int doneBaseY = 51 + objectiveLines.size() * OBJECTIVE_LINE_HEIGHT + 14;
         for (int j = currentIdx - 1; j >= 0; j--) {
             StageId prev = quest.getStageOrder().get(j);

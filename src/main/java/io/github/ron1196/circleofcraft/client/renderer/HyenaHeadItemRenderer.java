@@ -19,10 +19,10 @@ import net.minecraft.world.item.ItemStack;
 public class HyenaHeadItemRenderer extends BlockEntityWithoutLevelRenderer {
 
     private static final ResourceLocation[] TEXTURES = {
-        CircleOfCraftMod.id("textures/entity/hyena_0.png"),
-        CircleOfCraftMod.id("textures/entity/hyena_1.png"),
-        CircleOfCraftMod.id("textures/entity/hyena_2.png"),
-        CircleOfCraftMod.id("textures/entity/skeletal_hyena.png")
+        CircleOfCraftMod.id("textures/entity/hyena/hyena_0.png"),
+        CircleOfCraftMod.id("textures/entity/hyena/hyena_1.png"),
+        CircleOfCraftMod.id("textures/entity/hyena/hyena_2.png"),
+        CircleOfCraftMod.id("textures/entity/skeletal_hyena/skeletal_hyena.png")
     };
 
     private ModelPart head;

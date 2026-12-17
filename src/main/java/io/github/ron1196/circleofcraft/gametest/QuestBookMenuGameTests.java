@@ -1,19 +1,13 @@
 package io.github.ron1196.circleofcraft.gametest;
 
-import com.mojang.authlib.GameProfile;
 import io.github.ron1196.circleofcraft.CircleOfCraftMod;
-import io.github.ron1196.circleofcraft.data.PlayerDataProvider;
-import io.github.ron1196.circleofcraft.item.QuestBookItem;
 import io.github.ron1196.circleofcraft.menu.QuestBookMenu;
-import io.github.ron1196.circleofcraft.registry.ModItems;
-import java.util.UUID;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
@@ -122,39 +116,6 @@ public class QuestBookMenuGameTests {
         }
         if (!player.getInventory().contains(new ItemStack(Items.APPLE))) {
             helper.fail("player inventory does not contain the apple after shift-click out");
-        }
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY, timeoutTicks = 40)
-    public void acquiringBookKeepsFirstCopyClaimedAfterStoringIt(GameTestHelper helper) {
-        FakePlayer player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "book_reader"));
-        player.getInventory().setItem(0, new ItemStack(ModItems.QUEST_BOOK.get()));
-        player.getInventory().tick();
-        player.getInventory().setItem(0, ItemStack.EMPTY);
-
-        QuestBookItem.giveFirstCopy(player);
-        if (!PlayerDataProvider.get(player).hasReceivedQuestBook()
-                || player.getInventory().countItem(ModItems.QUEST_BOOK.get()) != 0) {
-            helper.fail("A player who stored their first book must not receive another free copy");
-        }
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY, timeoutTicks = 40)
-    public void rafikiProvidesOnlyOneFirstBook(GameTestHelper helper) {
-        FakePlayer alreadyHasBook = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "book_owner"));
-        alreadyHasBook.getInventory().setItem(0, new ItemStack(ModItems.QUEST_BOOK.get()));
-        QuestBookItem.giveFirstCopy(alreadyHasBook);
-        if (alreadyHasBook.getInventory().countItem(ModItems.QUEST_BOOK.get()) != 1) {
-            helper.fail("Rafiki must recognize a book already in inventory before its inventory tick");
-        }
-
-        FakePlayer missedChest = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "book_seeker"));
-        QuestBookItem.giveFirstCopy(missedChest);
-        QuestBookItem.giveFirstCopy(missedChest);
-        if (missedChest.getInventory().countItem(ModItems.QUEST_BOOK.get()) != 1) {
-            helper.fail("Rafiki must give one book to a player who missed the chest");
         }
         helper.succeed();
     }

@@ -17,7 +17,7 @@ public class ScaledMobRenderer<T extends Mob, M extends EntityModel<T>> extends 
     public ScaledMobRenderer(
             EntityRendererProvider.Context context, M model, String textureName, float shadowRadius, float scale) {
         super(context, model, shadowRadius);
-        this.texture = CircleOfCraftMod.id("textures/entity/" + textureName + ".png");
+        this.texture = CircleOfCraftMod.id("textures/entity/" + textureName + "/" + textureName + ".png");
         this.scale = scale;
     }
 
