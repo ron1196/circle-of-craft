@@ -109,7 +109,11 @@ public class RhinoEntity extends ModAnimal {
             anim = ANIM_NONE;
         }
         LivingEntity target = this.getTarget();
-        if (anim == ANIM_NONE && (target == null || !target.isAlive())) {
+        boolean angry = target != null && target.isAlive();
+        if (this.isAggressive() != angry) {
+            this.setAggressive(angry);
+        }
+        if (anim == ANIM_NONE && !angry) {
             boolean grazing = this.getDeltaMovement().lengthSqr() < 0.03D
                     && this.random.nextInt(500) == 0
                     && this.level().getBlockState(this.blockPosition().below()).is(Blocks.GRASS_BLOCK);
