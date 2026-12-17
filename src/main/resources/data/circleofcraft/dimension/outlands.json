@@ -1,19 +1,11 @@
 {
   "type": "circleofcraft:outlands",
   "generator": {
-<<<<<<< HEAD
-    "type": "circleofcraft:classic",
-    "layout": "outlands",
-    "settings": "circleofcraft:outlands",
-    "biome_source": {
-      "type": "circleofcraft:classic",
-=======
     "type": "circleofcraft:terrain",
     "layout": "outlands",
     "settings": "circleofcraft:outlands",
     "biome_source": {
       "type": "circleofcraft:terrain",
->>>>>>> ef532311871fbbcbc26bc4228319efb8842f917a
       "layout": "outlands",
       "biomes": [
         "circleofcraft:outlands",

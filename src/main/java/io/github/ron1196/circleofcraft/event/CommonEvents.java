@@ -43,13 +43,8 @@ public class CommonEvents {
         event.put(
                 EntityTypes.WILDEBEEST.get(),
                 WildebeestEntity.createAttributes().build());
-<<<<<<< HEAD
-        event.put(EntityTypes.HIPPO.get(), HippoEntity.createAttributes().build());
-        event.put(EntityTypes.OSTRICH.get(), OstrichEntity.createAttributes().build());
-=======
         // event.put(EntityTypes.HIPPO.get(), HippoEntity.createAttributes().build());
         // event.put(EntityTypes.OSTRICH.get(), OstrichEntity.createAttributes().build());
->>>>>>> ef532311871fbbcbc26bc4228319efb8842f917a
         event.put(EntityTypes.ELEPHANT.get(), ElephantEntity.createAttributes().build());
         event.put(EntityTypes.DIKDIK.get(), DikDikEntity.createAttributes().build());
         event.put(EntityTypes.FLAMINGO.get(), FlamingoEntity.createAttributes().build());
@@ -103,12 +98,7 @@ public class CommonEvents {
                 EntityTypes.RHINO,
                 EntityTypes.GEMSBOK,
                 EntityTypes.WILDEBEEST,
-<<<<<<< HEAD
-                EntityTypes.HIPPO,
-                EntityTypes.OSTRICH,
-=======
                 // EntityTypes.OSTRICH,
->>>>>>> ef532311871fbbcbc26bc4228319efb8842f917a
                 EntityTypes.ELEPHANT,
                 EntityTypes.ZAZU);
 

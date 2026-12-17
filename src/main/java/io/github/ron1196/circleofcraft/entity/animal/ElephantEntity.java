@@ -1,10 +1,7 @@
 package io.github.ron1196.circleofcraft.entity.animal;
 
-<<<<<<< HEAD
-=======
 import io.github.ron1196.circleofcraft.entity.ai.AmbientAvoidGoal;
 import io.github.ron1196.circleofcraft.quest.CharacterSpeech;
->>>>>>> ef532311871fbbcbc26bc4228319efb8842f917a
 import io.github.ron1196.circleofcraft.registry.EntityTypes;
 import io.github.ron1196.circleofcraft.registry.ModItems;
 import io.github.ron1196.circleofcraft.registry.ModSoundEvents;
@@ -12,25 +9,16 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-<<<<<<< HEAD
-import net.minecraft.world.entity.AgeableMob;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-=======
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
->>>>>>> ef532311871fbbcbc26bc4228319efb8842f917a
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
-<<<<<<< HEAD
-=======
 import net.minecraft.world.entity.animal.Animal;
->>>>>>> ef532311871fbbcbc26bc4228319efb8842f917a
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -42,10 +30,6 @@ public class ElephantEntity extends ModAnimal {
     public static final float BABY_SCALE = 0.45F;
     public static final float SHADOW_RADIUS = 1.4F;
 
-<<<<<<< HEAD
-    public ElephantEntity(EntityType<? extends net.minecraft.world.entity.animal.Animal> type, Level level) {
-        super(type, level);
-=======
     private static final byte TRUMPET_EVENT = 66;
     private static final int TRUMPET_DURATION = 40;
 
@@ -55,16 +39,12 @@ public class ElephantEntity extends ModAnimal {
     public ElephantEntity(EntityType<? extends Animal> type, Level level) {
         super(type, level);
         nextTrumpetTick = 80 + this.random.nextInt(160);
->>>>>>> ef532311871fbbcbc26bc4228319efb8842f917a
     }
 
     @Override
     protected void registerGoals() {
         super.registerGoals();
         addTemptGoal(3, 1.0, Items.WHEAT, ModItems.CORN.get());
-<<<<<<< HEAD
-        this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.1, false));
-=======
         this.goalSelector.addGoal(1, new AmbientAvoidGoal(this) {
             @Override
             public boolean canUse() {
@@ -72,7 +52,6 @@ public class ElephantEntity extends ModAnimal {
             }
         });
         this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.1, false));
->>>>>>> ef532311871fbbcbc26bc4228319efb8842f917a
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
     }
 
@@ -80,12 +59,6 @@ public class ElephantEntity extends ModAnimal {
     public void tick() {
         super.tick();
         if (!this.level().isClientSide()
-<<<<<<< HEAD
-                && this.tickCount > 0
-                && this.tickCount % 200 == 0
-                && this.getDeltaMovement().horizontalDistanceSqr() < 0.01D) {
-            this.playSound(ModSoundEvents.ELEPHANT_TRUMPET.get(), this.getSoundVolume(), this.getVoicePitch());
-=======
                 && this.isAlive()
                 && this.tickCount >= this.nextTrumpetTick
                 && this.getNavigation().isDone()
@@ -93,13 +66,10 @@ public class ElephantEntity extends ModAnimal {
             this.level().broadcastEntityEvent(this, TRUMPET_EVENT);
             this.playSound(ModSoundEvents.ELEPHANT_TRUMPET.get(), this.getSoundVolume(), this.getVoicePitch());
             this.nextTrumpetTick = this.tickCount + 200 + this.random.nextInt(160);
->>>>>>> ef532311871fbbcbc26bc4228319efb8842f917a
         }
     }
 
     @Override
-<<<<<<< HEAD
-=======
     public void handleEntityEvent(byte event) {
         if (event == TRUMPET_EVENT) {
             this.trumpetStartedAt = this.tickCount;
@@ -124,7 +94,6 @@ public class ElephantEntity extends ModAnimal {
     }
 
     @Override
->>>>>>> ef532311871fbbcbc26bc4228319efb8842f917a
     protected boolean canAddPassenger(@NotNull Entity passenger) {
         return false;
     }
@@ -154,11 +123,7 @@ public class ElephantEntity extends ModAnimal {
     }
 
     @Override
-<<<<<<< HEAD
-    protected SoundEvent getHurtSound(@NotNull net.minecraft.world.damagesource.DamageSource source) {
-=======
     protected SoundEvent getHurtSound(@NotNull DamageSource source) {
->>>>>>> ef532311871fbbcbc26bc4228319efb8842f917a
         return ModSoundEvents.ELEPHANT_HURT.get();
     }
 

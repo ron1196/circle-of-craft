@@ -1,10 +1,5 @@
 package io.github.ron1196.circleofcraft.client.model;
 
-<<<<<<< HEAD
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-=======
->>>>>>> ef532311871fbbcbc26bc4228319efb8842f917a
 import io.github.ron1196.circleofcraft.entity.animal.HippoEntity;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -131,14 +126,8 @@ public class HippoModel extends HierarchicalModel<HippoEntity> {
             float netHeadYaw,
             float headPitch) {
         this.root().getAllParts().forEach(ModelPart::resetPose);
-<<<<<<< HEAD
-        this.animate(entity.idle, HippoAnimation.HIPPO_IDLE, ageInTicks);
-        this.animate(entity.swimIdle, HippoAnimation.HIPPO_SWIM_IDLE, ageInTicks);
-        this.animate(entity.bite, HippoAnimation.HIPPO_BITE, ageInTicks);
-=======
         this.animate(entity.landIdle, HippoAnimation.HIPPO_IDLE, ageInTicks);
         this.animate(entity.swimIdle, HippoAnimation.HIPPO_SWIM_IDLE, ageInTicks);
->>>>>>> ef532311871fbbcbc26bc4228319efb8842f917a
         if (entity.isInWater()) {
             this.animateWalk(HippoAnimation.HIPPO_SWIM, limbSwing, limbSwingAmount, 1.1F, 1.1F);
         } else if (entity.isAggressive() || limbSwingAmount > 0.7F) {
@@ -146,31 +135,12 @@ public class HippoModel extends HierarchicalModel<HippoEntity> {
         } else {
             this.animateWalk(HippoAnimation.HIPPO_WALK, limbSwing, limbSwingAmount, 2.5F, 2.5F);
         }
-<<<<<<< HEAD
-=======
         this.animate(entity.bite, HippoAnimation.HIPPO_BITE, ageInTicks);
->>>>>>> ef532311871fbbcbc26bc4228319efb8842f917a
         this.neck.yRot += netHeadYaw * Mth.DEG_TO_RAD;
         this.neck.xRot += headPitch * Mth.DEG_TO_RAD;
     }
 
     @Override
-<<<<<<< HEAD
-    public void renderToBuffer(
-            @NotNull PoseStack poseStack,
-            @NotNull VertexConsumer buffer,
-            int packedLight,
-            int packedOverlay,
-            float red,
-            float green,
-            float blue,
-            float alpha) {
-        this.root.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-    }
-
-    @Override
-=======
->>>>>>> ef532311871fbbcbc26bc4228319efb8842f917a
     public @NotNull ModelPart root() {
         return this.root;
     }

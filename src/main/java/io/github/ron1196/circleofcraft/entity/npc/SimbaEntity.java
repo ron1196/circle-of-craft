@@ -3,8 +3,6 @@ package io.github.ron1196.circleofcraft.entity.npc;
 import io.github.ron1196.circleofcraft.data.ModCriteriaTriggers;
 import io.github.ron1196.circleofcraft.data.PlayerData;
 import io.github.ron1196.circleofcraft.data.PlayerDataProvider;
-import io.github.ron1196.circleofcraft.entity.AnimatedLion;
-import io.github.ron1196.circleofcraft.entity.LionAnimations;
 import io.github.ron1196.circleofcraft.entity.ai.SimbaAttackGoal;
 import io.github.ron1196.circleofcraft.entity.ai.SimbaFishingGoal;
 import io.github.ron1196.circleofcraft.entity.ai.SimbaWanderGoal;
@@ -50,7 +48,7 @@ import net.minecraftforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class SimbaEntity extends TamableAnimal implements AnimatedLion {
+public class SimbaEntity extends TamableAnimal {
 
     public static final String REGISTRY_NAME = "simba";
 
@@ -60,23 +58,6 @@ public class SimbaEntity extends TamableAnimal implements AnimatedLion {
             SynchedEntityData.defineId(SimbaEntity.class, EntityDataSerializers.BOOLEAN);
 
     public final ItemStackHandler inventory = new ItemStackHandler(9);
-    private final LionAnimations lionAnimations = new LionAnimations();
-
-    @Override
-    public LionAnimations lionAnimations() {
-        return this.lionAnimations;
-    }
-
-    @Override
-    public boolean lionSitting() {
-        return this.isInSittingPose();
-    }
-
-    @Override
-    public void tick() {
-        super.tick();
-        tickLionAnimations();
-    }
 
     public SimbaEntity(EntityType<? extends SimbaEntity> type, Level level) {
         super(type, level);

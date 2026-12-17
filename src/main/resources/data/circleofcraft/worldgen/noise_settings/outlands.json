@@ -32,13 +32,6 @@
     "ridges": 0.0,
     "initial_density_without_jaggedness": 0.0,
     "final_density": {
-<<<<<<< HEAD
-      "type": "minecraft:y_clamped_gradient",
-      "from_y": 72,
-      "to_y": 80,
-      "from_value": 1.0,
-      "to_value": -1.0
-=======
       "type": "minecraft:min",
       "argument1": {
         "type": "minecraft:max",
@@ -91,7 +84,6 @@
         }
       },
       "argument2": "minecraft:overworld/caves/noodle"
->>>>>>> ef532311871fbbcbc26bc4228319efb8842f917a
     },
     "vein_toggle": 0.0,
     "vein_ridged": 0.0,
@@ -103,14 +95,6 @@
     "if_true": {
       "type": "minecraft:vertical_gradient",
       "random_name": "minecraft:bedrock_floor",
-<<<<<<< HEAD
-      "true_at_and_below": { "above_bottom": 0 },
-      "false_at_and_above": { "above_bottom": 5 }
-    },
-    "then_run": {
-      "type": "minecraft:block",
-      "result_state": { "Name": "minecraft:bedrock" }
-=======
       "true_at_and_below": {
         "above_bottom": 0
       },
@@ -123,7 +107,6 @@
       "result_state": {
         "Name": "minecraft:bedrock"
       }
->>>>>>> ef532311871fbbcbc26bc4228319efb8842f917a
     }
   }
 }

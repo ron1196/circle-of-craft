@@ -18,9 +18,10 @@ public abstract class ModPlacementStrategy {
         static final ModPlacementStrategy DEFAULT = new NoFluidStrategy();
 
         static final Map<String, ModPlacementStrategy> STRATEGIES = Map.of(
+                "rafiki_tree", new FourCornersStrategy(30),
                 "zira_mound", new AboveSeaLevelStrategy(),
                 "treasure_mound", new AboveSeaLevelStrategy(),
-                "ticket_booth", new TicketBoothStrategy(),
+                "ticket_booth", new FourCornersStrategy(7),
                 "timon_pumbaa_lodge", new AboveSeaLevelStrategy());
     }
 
@@ -28,39 +29,28 @@ public abstract class ModPlacementStrategy {
         return Registry.STRATEGIES.getOrDefault(path, Registry.DEFAULT);
     }
 
-    /**
-     * The booth keeps one floor height. Footings have to be that ground, and the lot cannot rise into the building or
-     * fall away into a cliff.
-     */
-    static class TicketBoothStrategy extends ModPlacementStrategy {
-        private static final int[][] FOOTING = {{-3, 0}, {-3, 3}, {7, 3}, {11, 4}, {3, 5}, {3, 2}};
+    static int getHeight(GenerationContext context, int x, int z) {
+        return context.chunkGenerator()
+                .getFirstOccupiedHeight(
+                        x, z, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
+    }
+
+    /** Large footprint — all 4 corners must be above sea level. */
+    static class FourCornersStrategy extends ModPlacementStrategy {
+        private final int radius;
+
+        FourCornersStrategy(int radius) {
+            this.radius = radius;
+        }
 
         @Override
         boolean isValid(GenerationContext context, int x, int y, int z) {
-            int floor = y - 1;
-            if (floor <= context.chunkGenerator().getSeaLevel()) {
-                return false;
-            }
-            for (int[] spot : FOOTING) {
-                if (surface(context, x + spot[0], z + spot[1]) != y) {
-                    return false;
-                }
-            }
-            for (int dx = -4; dx <= 16; dx += 2) {
-                for (int dz = -3; dz <= 10; dz += 2) {
-                    int top = surface(context, x + dx, z + dz);
-                    if (top > y || top < y - 2) {
-                        return false;
-                    }
-                }
-            }
-            return true;
-        }
-
-        private static int surface(GenerationContext context, int x, int z) {
-            return context.chunkGenerator()
-                    .getFirstOccupiedHeight(
-                            x, z, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
+            int seaLevel = context.chunkGenerator().getSeaLevel();
+            int h1 = getHeight(context, x - radius, z - radius);
+            int h2 = getHeight(context, x + radius, z - radius);
+            int h3 = getHeight(context, x - radius, z + radius);
+            int h4 = getHeight(context, x + radius, z + radius);
+            return Math.min(Math.min(h1, h2), Math.min(h3, h4)) >= seaLevel;
         }
     }
 

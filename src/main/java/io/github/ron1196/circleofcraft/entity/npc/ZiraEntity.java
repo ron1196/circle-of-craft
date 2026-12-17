@@ -1,8 +1,6 @@
 package io.github.ron1196.circleofcraft.entity.npc;
 
 import io.github.ron1196.circleofcraft.data.WorldData;
-import io.github.ron1196.circleofcraft.entity.AnimatedLion;
-import io.github.ron1196.circleofcraft.entity.LionAnimations;
 import io.github.ron1196.circleofcraft.entity.hostile.OutlanderEntity;
 import io.github.ron1196.circleofcraft.entity.hostile.TermiteQueenEntity;
 import io.github.ron1196.circleofcraft.entity.projectile.LightningBoltEntity;
@@ -46,16 +44,9 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
-public class ZiraEntity extends Monster implements AnimatedLion {
+public class ZiraEntity extends Monster {
 
     public static final String REGISTRY_NAME = "zira";
-
-    private final LionAnimations lionAnimations = new LionAnimations();
-
-    @Override
-    public LionAnimations lionAnimations() {
-        return this.lionAnimations;
-    }
 
     private static final EntityDataAccessor<Boolean> DATA_HOSTILE =
             SynchedEntityData.defineId(ZiraEntity.class, EntityDataSerializers.BOOLEAN);
@@ -135,7 +126,6 @@ public class ZiraEntity extends Monster implements AnimatedLion {
     @Override
     public void tick() {
         super.tick();
-        tickLionAnimations();
 
         if (!level().isClientSide()) {
             bossEvent.setProgress(getHealth() / getMaxHealth());

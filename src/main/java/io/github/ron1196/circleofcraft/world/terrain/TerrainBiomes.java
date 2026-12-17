@@ -1,11 +1,7 @@
 package io.github.ron1196.circleofcraft.world.terrain;
 
 /**
-<<<<<<< HEAD
- * Biome ids and height parameters used by the classic terrain sampler. Ids are all positive so the
-=======
  * Biome ids and height parameters used by the terrain sampler. Ids are all positive so the
->>>>>>> ef532311871fbbcbc26bc4228319efb8842f917a
  * river initializer treats the whole map as land.
  */
 public final class TerrainBiomes {

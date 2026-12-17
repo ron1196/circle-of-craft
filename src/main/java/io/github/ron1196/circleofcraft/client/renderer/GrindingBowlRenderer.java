@@ -21,8 +21,7 @@ import org.jetbrains.annotations.NotNull;
  */
 public class GrindingBowlRenderer implements BlockEntityRenderer<GrindingBowlBlockEntity> {
 
-    private static final ResourceLocation STICK_TEXTURE =
-            CircleOfCraftMod.id("textures/entity/grinding_bowl/grinding_stick.png");
+    private static final ResourceLocation STICK_TEXTURE = CircleOfCraftMod.id("textures/entity/grinding_stick.png");
 
     // Item rendering
     private static final double ITEM_BASE_X = 0.5;

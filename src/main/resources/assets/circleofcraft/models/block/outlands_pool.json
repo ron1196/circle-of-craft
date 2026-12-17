@@ -1,9 +1,5 @@
 {
   "parent": "minecraft:block/block",
-<<<<<<< HEAD
-  "render_type": "minecraft:cutout",
-=======
->>>>>>> ef532311871fbbcbc26bc4228319efb8842f917a
   "textures": {
     "particle": "circleofcraft:block/outlands_pool",
     "end": "circleofcraft:block/outlands_pool",
@@ -12,16 +8,6 @@
   "elements": [
     {
       "from": [0, 0, 0],
-<<<<<<< HEAD
-      "to": [16, 10, 16],
-      "faces": {
-        "down": { "texture": "#end", "cullface": "down" },
-        "up": { "texture": "#end" },
-        "north": { "texture": "#side", "uv": [0, 6, 16, 16], "cullface": "north" },
-        "south": { "texture": "#side", "uv": [0, 6, 16, 16], "cullface": "south" },
-        "west": { "texture": "#side", "uv": [0, 6, 16, 16], "cullface": "west" },
-        "east": { "texture": "#side", "uv": [0, 6, 16, 16], "cullface": "east" }
-=======
       "to": [16, 14, 16],
       "faces": {
         "down": { "texture": "#end", "cullface": "down" },
@@ -30,7 +16,6 @@
         "south": { "texture": "#side", "uv": [0, 2, 16, 16], "cullface": "south" },
         "west": { "texture": "#side", "uv": [0, 2, 16, 16], "cullface": "west" },
         "east": { "texture": "#side", "uv": [0, 2, 16, 16], "cullface": "east" }
->>>>>>> ef532311871fbbcbc26bc4228319efb8842f917a
       }
     }
   ]

@@ -63,15 +63,6 @@
         "maxCount": 4
       },
       {
-<<<<<<< HEAD
-        "type": "circleofcraft:ostrich",
-        "weight": 7,
-        "minCount": 2,
-        "maxCount": 4
-      },
-      {
-=======
->>>>>>> ef532311871fbbcbc26bc4228319efb8842f917a
         "type": "circleofcraft:elephant",
         "weight": 4,
         "minCount": 1,

@@ -5,11 +5,7 @@
     "y": {
       "type": "minecraft:uniform",
       "min_inclusive": {
-<<<<<<< HEAD
-        "absolute": 8
-=======
         "absolute": -54
->>>>>>> ef532311871fbbcbc26bc4228319efb8842f917a
       },
       "max_inclusive": {
         "absolute": 120
@@ -17,11 +13,7 @@
     },
     "yScale": 0.5,
     "lava_level": {
-<<<<<<< HEAD
-      "absolute": 9
-=======
       "absolute": -54
->>>>>>> ef532311871fbbcbc26bc4228319efb8842f917a
     },
     "replaceable": "#circleofcraft:cave_replaceables",
     "horizontal_radius_multiplier": 1.0,

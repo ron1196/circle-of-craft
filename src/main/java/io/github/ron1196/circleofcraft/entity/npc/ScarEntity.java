@@ -1,8 +1,6 @@
 package io.github.ron1196.circleofcraft.entity.npc;
 
 import io.github.ron1196.circleofcraft.data.WorldData;
-import io.github.ron1196.circleofcraft.entity.AnimatedLion;
-import io.github.ron1196.circleofcraft.entity.LionAnimations;
 import io.github.ron1196.circleofcraft.item.RafikiStickItem;
 import io.github.ron1196.circleofcraft.quest.questline.RafikiQuestline;
 import io.github.ron1196.circleofcraft.quest.stage.QuestTrigger;
@@ -38,16 +36,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
-public class ScarEntity extends Monster implements AnimatedLion {
+public class ScarEntity extends Monster {
 
     public static final String REGISTRY_NAME = "scar";
-
-    private final LionAnimations lionAnimations = new LionAnimations();
-
-    @Override
-    public LionAnimations lionAnimations() {
-        return this.lionAnimations;
-    }
 
     private static final EntityDataAccessor<Boolean> DATA_HOSTILE =
             SynchedEntityData.defineId(ScarEntity.class, EntityDataSerializers.BOOLEAN);
@@ -163,7 +154,6 @@ public class ScarEntity extends Monster implements AnimatedLion {
         super.tick();
 
         if (level().isClientSide()) {
-            tickLionAnimations();
             return;
         }
 

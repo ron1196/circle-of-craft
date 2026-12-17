@@ -27,12 +27,8 @@ class TerrainShapeTest {
         assertTrue(sawLand);
         double fraction = rivers / (double) ids.length;
         assertTrue(fraction > 0.005 && fraction < 0.15, "river fraction was " + fraction);
-<<<<<<< HEAD
-        assertEquals(ids[0], TerrainLayers.create(TerrainLayout.PRIDE_LANDS, 12345L).sample(0, 0, 1, 1)[0]);
-=======
         assertEquals(
                 ids[0], TerrainLayers.create(TerrainLayout.PRIDE_LANDS, 12345L).sample(0, 0, 1, 1)[0]);
->>>>>>> ef532311871fbbcbc26bc4228319efb8842f917a
     }
 
     @Test
@@ -63,8 +59,6 @@ class TerrainShapeTest {
         assertTrue(below >= samples * 0.7, "only " + below + " of " + samples + " river columns were below sea level");
     }
 
-<<<<<<< HEAD
-=======
     @Test
     void prideLandsIncludesDesertAndOutlandsIncludesMountains() {
         Layer pride = TerrainLayers.create(TerrainLayout.PRIDE_LANDS, 98765L);
@@ -90,7 +84,6 @@ class TerrainShapeTest {
         assertTrue(sawOutlandsMountains, "Outlands layer should emit outlands_mountains");
     }
 
->>>>>>> ef532311871fbbcbc26bc4228319efb8842f917a
     private static int[] savannah(int x, int z, int width, int height) {
         int[] ids = new int[width * height];
         Arrays.fill(ids, TerrainBiomes.SAVANNAH);

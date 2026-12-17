@@ -21,10 +21,6 @@ public class WorldData extends SavedData {
     /** Ticks since Lion Dust ceremony started. 0 = not active, >0 = active. */
     private int rafikiCeremonyTick = 0;
 
-<<<<<<< HEAD
-    /** The arrival chest has already been built in the Pride Lands. */
-=======
->>>>>>> ef532311871fbbcbc26bc4228319efb8842f917a
     private boolean questBookPillar;
 
     public WorldData() {}
@@ -97,11 +93,7 @@ public class WorldData extends SavedData {
     }
 
     public void markQuestBookPillar() {
-<<<<<<< HEAD
-        this.questBookPillar = true;
-=======
         questBookPillar = true;
->>>>>>> ef532311871fbbcbc26bc4228319efb8842f917a
         setDirty();
     }
 
