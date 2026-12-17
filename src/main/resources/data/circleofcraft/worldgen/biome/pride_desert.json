@@ -21,9 +21,7 @@
   "spawn_costs": {},
   "carvers": {
     "air": [
-      "minecraft:cave",
-      "minecraft:cave_extra_underground",
-      "minecraft:canyon"
+      "circleofcraft:caves"
     ]
   },
   "features": [
@@ -46,7 +44,8 @@
     [],
     [],
     [
-      "minecraft:patch_dead_bush"
+      "minecraft:patch_dead_bush",
+      "circleofcraft:arid_grass_patch_placed"
     ],
     [],
     [],

@@ -23,6 +23,7 @@ import io.github.ron1196.circleofcraft.quest.stage.QuestTrigger;
 import io.github.ron1196.circleofcraft.registry.*;
 import io.github.ron1196.circleofcraft.util.LevelHelper;
 import io.github.ron1196.circleofcraft.world.dimension.Dimensions;
+import io.github.ron1196.circleofcraft.world.terrain.WorldSeed;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -55,6 +56,8 @@ import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.level.ChunkEvent;
+import net.minecraftforge.event.level.LevelEvent;
+import net.minecraftforge.event.server.ServerStartingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.network.PacketDistributor;
@@ -96,6 +99,18 @@ public class ModForgeEvents {
     private static final int EXPLODING_RECOVERY_INTERVAL = 10;
 
     // ── Commands ──────────────────────────────────────────────────────────────
+
+    @SubscribeEvent
+    public static void onServerStarting(ServerStartingEvent event) {
+        WorldSeed.set(event.getServer().overworld().getSeed());
+    }
+
+    @SubscribeEvent
+    public static void onLevelLoad(LevelEvent.Load event) {
+        if (event.getLevel() instanceof ServerLevel serverLevel) {
+            WorldSeed.set(serverLevel.getSeed());
+        }
+    }
 
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {

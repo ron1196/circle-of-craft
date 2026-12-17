@@ -1,5 +1,7 @@
 package io.github.ron1196.circleofcraft.entity.npc;
 
+import io.github.ron1196.circleofcraft.entity.AnimatedLion;
+import io.github.ron1196.circleofcraft.entity.LionAnimations;
 import io.github.ron1196.circleofcraft.registry.ModItems;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -14,9 +16,15 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
-public class TicketLionEntity extends PathfinderMob {
+public class TicketLionEntity extends PathfinderMob implements AnimatedLion {
 
     private int talkCooldown = 0;
+    private final LionAnimations lionAnimations = new LionAnimations();
+
+    @Override
+    public LionAnimations lionAnimations() {
+        return this.lionAnimations;
+    }
 
     public TicketLionEntity(EntityType<? extends TicketLionEntity> type, Level level) {
         super(type, level);
@@ -49,6 +57,7 @@ public class TicketLionEntity extends PathfinderMob {
     @Override
     public void tick() {
         super.tick();
+        tickLionAnimations();
         if (talkCooldown > 0) talkCooldown--;
     }
 

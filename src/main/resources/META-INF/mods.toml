@@ -31,13 +31,6 @@ ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.circleofcraft]]
-modId = "geckolib"
-mandatory = true
-versionRange = "[4.8,)"
-ordering = "NONE"
-side = "BOTH"
-
-[[dependencies.circleofcraft]]
 modId = "jei"
 mandatory = false
 versionRange = "[15.20,)"

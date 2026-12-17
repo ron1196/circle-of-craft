@@ -40,17 +40,31 @@ public class ModStructure extends Structure {
     @Override
     protected @NotNull Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
         ChunkPos chunkPos = context.chunkPos();
+        String path = featureId.getPath();
+
+        // Pride Lands landmark. Always built from block 0, 64, 0, the chunk that holds the origin.
+        if (ModStructurePiece.RAFIKI_TREE_ID.equals(path)) {
+            if (chunkPos.x != 0 || chunkPos.z != 0) {
+                return Optional.empty();
+            }
+            BlockPos origin = new BlockPos(0, 64, 0);
+            return Optional.of(
+                    new GenerationStub(origin, builder -> builder.addPiece(new ModStructurePiece(origin, featureId))));
+        }
+
         int x = chunkPos.getMiddleBlockX();
         int z = chunkPos.getMiddleBlockZ();
         int y = context.chunkGenerator()
                 .getFirstOccupiedHeight(
                         x, z, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
 
-        String path = featureId.getPath();
-
         boolean valid = isValidPlacement(context, path, x, y, z);
         if (!valid) {
             return Optional.empty();
+        }
+
+        if (ModStructurePiece.TICKET_BOOTH_ID.equals(path)) {
+            y = y - 1;
         }
 
         BlockPos pos = new BlockPos(x, y, z);

@@ -6,85 +6,137 @@ import io.github.ron1196.circleofcraft.entity.RugEntity;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import org.jetbrains.annotations.NotNull;
 
+/**
+ * Scar and Zira as a rug. Head and mane stay full size, like the 1.7.10 rug. The body and legs are a
+ * thin pelt of the same thickness and use the standing lion's texOffs, so scar.png and zira.png still fit.
+ */
 public class RugModel extends EntityModel<RugEntity> {
 
-    private static final float DEG_TO_RAD = (float) Math.PI / 180.0F;
+    private static final float DEG = (float) Math.PI / 180.0F;
 
-    private final ModelPart body;
+    private final ModelPart root;
     private final ModelPart mane;
-    private final ModelPart head;
-    private final ModelPart leg1;
-    private final ModelPart leg2;
-    private final ModelPart leg3;
-    private final ModelPart leg4;
-    private final ModelPart tail;
 
     public RugModel(ModelPart root) {
-        this.body = root.getChild("body");
-        this.mane = root.getChild("mane");
-        this.head = root.getChild("head");
-        this.leg1 = root.getChild("leg1");
-        this.leg2 = root.getChild("leg2");
-        this.leg3 = root.getChild("leg3");
-        this.leg4 = root.getChild("leg4");
-        this.tail = root.getChild("tail");
+        this.root = root.getChild("root");
+        this.mane = this.root.getChild("body").getChild("neck").getChild("mane");
     }
 
     public static LayerDefinition createBodyLayer() {
         MeshDefinition mesh = new MeshDefinition();
-        PartDefinition root = mesh.getRoot();
+        PartDefinition parts = mesh.getRoot();
 
-        root.addOrReplaceChild(
+        PartDefinition root =
+                parts.addOrReplaceChild("root", CubeListBuilder.create(), PartPose.offset(0.0F, 24.0F, 0.0F));
+        PartDefinition body = root.addOrReplaceChild(
                 "body",
-                CubeListBuilder.create().texOffs(20, 0).addBox(0.0F, 0.0F, 0.0F, 20, 25, 2),
-                PartPose.offsetAndRotation(-10.0F, 24.0F, -10.0F, DEG_TO_RAD * 90.0F, 0.0F, 0.0F));
-
-        root.addOrReplaceChild(
-                "mane",
-                CubeListBuilder.create().texOffs(0, 43).addBox(0.0F, 0.0F, 0.0F, 14, 12, 9),
-                PartPose.offset(-7.0F, 12.0F, -18.0F));
-
-        root.addOrReplaceChild(
-                "head",
                 CubeListBuilder.create()
-                        .texOffs(32, 27)
-                        .addBox(0.0F, 0.0F, 0.0F, 8, 8, 8)
-                        .texOffs(52, 45)
-                        .addBox(2.0F, 4.0F, -2.0F, 4, 4, 2),
-                PartPose.offset(-4.0F, 15.0F, -20.0F));
-
-        root.addOrReplaceChild(
-                "leg1",
-                CubeListBuilder.create().texOffs(0, 0).addBox(0.0F, 0.0F, -4.0F, 2, 12, 4),
-                PartPose.offsetAndRotation(-8.0F, 22.1F, 14.0F, DEG_TO_RAD * 22.0F, 0.0F, DEG_TO_RAD * 90.0F));
-
-        root.addOrReplaceChild(
-                "leg2",
-                CubeListBuilder.create().texOffs(0, 0).addBox(-2.0F, 0.0F, -4.0F, 2, 12, 4),
-                PartPose.offsetAndRotation(8.0F, 22.1F, 14.0F, DEG_TO_RAD * 22.0F, 0.0F, DEG_TO_RAD * -90.0F));
-
-        root.addOrReplaceChild(
-                "leg3",
-                CubeListBuilder.create().texOffs(0, 0).addBox(0.0F, 0.0F, 0.0F, 2, 12, 4),
-                PartPose.offsetAndRotation(-8.0F, 22.1F, -10.0F, DEG_TO_RAD * -22.0F, 0.0F, DEG_TO_RAD * 90.0F));
-
-        root.addOrReplaceChild(
-                "leg4",
-                CubeListBuilder.create().texOffs(0, 0).addBox(-2.0F, 0.0F, 0.0F, 2, 12, 4),
-                PartPose.offsetAndRotation(8.0F, 22.1F, -10.0F, DEG_TO_RAD * -22.0F, 0.0F, DEG_TO_RAD * -90.0F));
-
-        root.addOrReplaceChild(
+                        .texOffs(0, 0)
+                        .addBox(-5.0F, -3.0F, -11.0F, 10.0F, 3.0F, 24.0F, new CubeDeformation(0.0F)),
+                PartPose.ZERO);
+        PartDefinition tail = body.addOrReplaceChild(
                 "tail",
-                CubeListBuilder.create().texOffs(0, 24).addBox(-1.5F, 0.0F, 0.0F, 3, 1, 12),
-                PartPose.offsetAndRotation(0.0F, 22.05F, 14.0F, DEG_TO_RAD * -4.0F, 0.0F, 0.0F));
+                CubeListBuilder.create()
+                        .texOffs(72, 73)
+                        .addBox(-1.0F, 0.0F, -1.0F, 2.0F, 8.0F, 2.0F, new CubeDeformation(0.0F)),
+                PartPose.offsetAndRotation(0.0F, -1.5F, 13.0F, 1.5708F, 0.0F, 0.0F));
+        tail.addOrReplaceChild(
+                "tail2",
+                CubeListBuilder.create()
+                        .texOffs(80, 73)
+                        .addBox(-1.0F, 0.0F, -1.0F, 2.0F, 5.0F, 2.0F, new CubeDeformation(0.0F))
+                        .texOffs(80, 80)
+                        .addBox(-1.0F, 0.0F, -1.0F, 2.0F, 5.0F, 2.0F, new CubeDeformation(0.3F)),
+                PartPose.offset(0.0F, 8.0F, 0.0F));
 
-        return LayerDefinition.create(mesh, 64, 64);
+        PartDefinition neck = body.addOrReplaceChild(
+                "neck",
+                CubeListBuilder.create()
+                        .texOffs(68, 19)
+                        .addBox(-2.4F, -1.8F, -10.0F, 5.0F, 4.0F, 3.0F, new CubeDeformation(0.0F))
+                        .texOffs(72, 66)
+                        .addBox(-1.4F, -0.8F, -10.0F, 3.0F, 4.0F, 3.0F, new CubeDeformation(-0.1F)),
+                PartPose.offset(-0.1F, -5.7F, -12.0F));
+        neck.addOrReplaceChild(
+                "awake",
+                CubeListBuilder.create()
+                        .texOffs(0, 66)
+                        .addBox(-5.0F, -25.0F, -22.0F, 10.0F, 10.0F, 8.0F, new CubeDeformation(0.02F)),
+                PartPose.offset(0.1F, 18.2F, 15.0F));
+        neck.addOrReplaceChild(
+                "jaw",
+                CubeListBuilder.create()
+                        .texOffs(68, 26)
+                        .addBox(-2.5F, 0.0F, -3.0F, 5.0F, 2.0F, 3.0F, new CubeDeformation(0.0F))
+                        .texOffs(68, 31)
+                        .addBox(-1.5F, -1.0F, -3.0F, 3.0F, 1.0F, 3.0F, new CubeDeformation(-0.1F)),
+                PartPose.offset(0.1F, 2.2F, -7.0F));
+        PartDefinition ears =
+                neck.addOrReplaceChild("ears", CubeListBuilder.create(), PartPose.offset(0.1F, -5.8F, -4.5F));
+        ears.addOrReplaceChild(
+                "leftEar",
+                CubeListBuilder.create()
+                        .texOffs(80, 31)
+                        .addBox(-1.5F, -2.5F, -0.5F, 3.0F, 3.0F, 1.0F, new CubeDeformation(0.0F)),
+                PartPose.offset(4.5F, -0.5F, 0.0F));
+        ears.addOrReplaceChild(
+                "rightEar",
+                CubeListBuilder.create()
+                        .texOffs(80, 31)
+                        .mirror()
+                        .addBox(-1.5F, -2.5F, -0.5F, 3.0F, 3.0F, 1.0F, new CubeDeformation(0.0F))
+                        .mirror(false),
+                PartPose.offset(-4.5F, -0.5F, 0.0F));
+        neck.addOrReplaceChild(
+                "mane",
+                CubeListBuilder.create()
+                        .texOffs(0, 36)
+                        .addBox(-7.9F, -9.8F, -5.0F, 16.0F, 16.0F, 14.0F, new CubeDeformation(0.0F))
+                        .texOffs(60, 36)
+                        .addBox(-7.9F, -9.8F, -5.0F, 16.0F, 16.0F, 14.0F, new CubeDeformation(0.5F))
+                        .texOffs(36, 66)
+                        .addBox(-4.9F, -5.8F, -8.5F, 10.0F, 10.0F, 8.0F, new CubeDeformation(0.5F)),
+                PartPose.offset(0.0F, -1.0F, 1.0F));
+
+        // Same leg cubes as the lion, rolled out flat. Half the thickness is below the floor so the
+        // visible part matches the 3-unit body.
+        root.addOrReplaceChild(
+                "front_left",
+                CubeListBuilder.create()
+                        .texOffs(68, 0)
+                        .addBox(-3.0F, 0.0F, -2.5F, 4.0F, 14.0F, 5.0F, new CubeDeformation(0.0F)),
+                PartPose.offsetAndRotation(-5.0F, 0.0F, -6.0F, -22.0F * DEG, 0.0F, 90.0F * DEG));
+        root.addOrReplaceChild(
+                "front_right",
+                CubeListBuilder.create()
+                        .texOffs(68, 0)
+                        .mirror()
+                        .addBox(-1.0F, 0.0F, -2.5F, 4.0F, 14.0F, 5.0F, new CubeDeformation(0.0F))
+                        .mirror(false),
+                PartPose.offsetAndRotation(5.0F, 0.0F, -6.0F, -22.0F * DEG, 0.0F, -90.0F * DEG));
+        root.addOrReplaceChild(
+                "back_left",
+                CubeListBuilder.create()
+                        .texOffs(68, 0)
+                        .addBox(-3.0F, 0.0F, -2.5F, 4.0F, 14.0F, 5.0F, new CubeDeformation(0.0F)),
+                PartPose.offsetAndRotation(-5.0F, 0.0F, 6.0F, 22.0F * DEG, 0.0F, 90.0F * DEG));
+        root.addOrReplaceChild(
+                "back_right",
+                CubeListBuilder.create()
+                        .texOffs(68, 0)
+                        .mirror()
+                        .addBox(-1.0F, 0.0F, -2.5F, 4.0F, 14.0F, 5.0F, new CubeDeformation(0.0F))
+                        .mirror(false),
+                PartPose.offsetAndRotation(5.0F, 0.0F, 6.0F, 22.0F * DEG, 0.0F, -90.0F * DEG));
+
+        return LayerDefinition.create(mesh, 128, 128);
     }
 
     @Override
@@ -95,7 +147,7 @@ public class RugModel extends EntityModel<RugEntity> {
             float ageInTicks,
             float netHeadYaw,
             float headPitch) {
-        // Static rug - no animation needed
+        this.mane.visible = entity.getRugType() != RugEntity.TYPE_ZIRA;
     }
 
     @Override
@@ -108,13 +160,6 @@ public class RugModel extends EntityModel<RugEntity> {
             float green,
             float blue,
             float alpha) {
-        body.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        mane.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        head.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        leg1.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        leg2.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        leg3.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        leg4.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        tail.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+        this.root.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
     }
 }

@@ -40,13 +40,13 @@
     "misc": []
   },
   "spawn_costs": {},
+<<<<<<< HEAD
+  "carvers": { "air": [] },
+=======
   "carvers": {
-    "air": [
-      "minecraft:cave",
-      "minecraft:cave_extra_underground",
-      "minecraft:canyon"
-    ]
+    "air": []
   },
+>>>>>>> ef532311871fbbcbc26bc4228319efb8842f917a
   "features": [
     [],
     [

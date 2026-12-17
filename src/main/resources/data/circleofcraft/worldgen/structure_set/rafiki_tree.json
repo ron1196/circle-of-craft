@@ -6,9 +6,7 @@
     }
   ],
   "placement": {
-    "type": "minecraft:random_spread",
-    "spacing": 48,
-    "separation": 16,
-    "salt": 198745632
+    "type": "circleofcraft:fixed_chunk",
+    "salt": 0
   }
 }

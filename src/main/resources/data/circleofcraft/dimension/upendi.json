@@ -1,11 +1,23 @@
 {
   "type": "circleofcraft:upendi",
   "generator": {
-    "type": "minecraft:noise",
+<<<<<<< HEAD
+    "type": "circleofcraft:classic",
+    "layout": "upendi",
+    "settings": "circleofcraft:upendi",
     "biome_source": {
-      "type": "minecraft:fixed",
-      "biome": "circleofcraft:upendi"
-    },
-    "settings": "circleofcraft:upendi"
+      "type": "circleofcraft:classic",
+=======
+    "type": "circleofcraft:terrain",
+    "layout": "upendi",
+    "settings": "circleofcraft:upendi",
+    "biome_source": {
+      "type": "circleofcraft:terrain",
+>>>>>>> ef532311871fbbcbc26bc4228319efb8842f917a
+      "layout": "upendi",
+      "biomes": [
+        "circleofcraft:upendi"
+      ]
+    }
   }
 }

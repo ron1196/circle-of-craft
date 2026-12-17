@@ -14,8 +14,8 @@ import org.jetbrains.annotations.NotNull;
 
 public class RugRenderer extends EntityRenderer<RugEntity> {
 
-    private static final ResourceLocation TEXTURE_SCAR = CircleOfCraftMod.id("textures/entity/rug_scar.png");
-    private static final ResourceLocation TEXTURE_ZIRA = CircleOfCraftMod.id("textures/entity/rug_zira.png");
+    private static final ResourceLocation TEXTURE_SCAR = CircleOfCraftMod.id("textures/entity/scar/scar.png");
+    private static final ResourceLocation TEXTURE_ZIRA = CircleOfCraftMod.id("textures/entity/zira/zira.png");
 
     private final RugModel model;
 
@@ -34,11 +34,12 @@ public class RugRenderer extends EntityRenderer<RugEntity> {
             int packedLight) {
         poseStack.pushPose();
 
-        // Match old renderer: translate up 1.5, flip, rotate by yaw
+        // Match old renderer: translate up 1.5, flip, rotate by yaw.
         poseStack.translate(0.0F, 1.5F, 0.0F);
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         poseStack.mulPose(Axis.YP.rotationDegrees(entity.getYRot() % 360.0F));
 
+        model.setupAnim(entity, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
         var renderType = model.renderType(getTextureLocation(entity));
         var buffer = bufferSource.getBuffer(renderType);
         model.renderToBuffer(poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
