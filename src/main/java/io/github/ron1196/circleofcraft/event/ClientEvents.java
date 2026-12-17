@@ -81,6 +81,8 @@ public class ClientEvents {
     public static final ModelLayerLocation DIKDIK_LAYER = layer("dikdik");
     public static final ModelLayerLocation FLAMINGO_LAYER = layer("flamingo");
     public static final ModelLayerLocation ZAZU_LAYER = layer("zazu");
+    public static final ModelLayerLocation MEERKAT_LAYER = layer("meerkat");
+    public static final ModelLayerLocation TOUCAN_LAYER = layer("toucan");
     public static final ModelLayerLocation BUG_LAYER = layer("bug");
 
     // Hostile entity layers
@@ -142,7 +144,9 @@ public class ClientEvents {
         event.registerLayerDefinition(DIKDIK_LAYER, DikDikModel::createBodyLayer);
         event.registerLayerDefinition(FLAMINGO_LAYER, FlamingoModel::createBodyLayer);
         event.registerLayerDefinition(ZAZU_LAYER, ZazuModel::createBodyLayer);
-        event.registerLayerDefinition(BUG_LAYER, TermiteModel::createBodyLayer);
+        event.registerLayerDefinition(MEERKAT_LAYER, MeerkatModel::createBodyLayer);
+        event.registerLayerDefinition(TOUCAN_LAYER, ToucanModel::createBodyLayer);
+        event.registerLayerDefinition(BUG_LAYER, InsectModel::createBodyLayer);
 
         // Hostile
         event.registerLayerDefinition(HYENA_LAYER, HyenaModel::createBodyLayer);
@@ -150,7 +154,7 @@ public class ClientEvents {
         event.registerLayerDefinition(OUTLANDER_LAYER, OutlanderModel::createBodyLayer);
         event.registerLayerDefinition(VULTURE_LAYER, VultureModel::createBodyLayer);
         event.registerLayerDefinition(CROCODILE_LAYER, CrocodileModel::createBodyLayer);
-        event.registerLayerDefinition(TERMITE_LAYER, TermiteModel::createBodyLayer);
+        event.registerLayerDefinition(TERMITE_LAYER, InsectModel::createBodyLayer);
 
         // NPC layers (proper models ported from original mod)
         event.registerLayerDefinition(RAFIKI_LAYER, RafikiModel::createBodyLayer);
@@ -199,12 +203,7 @@ public class ClientEvents {
                         ctx, new GiraffeModel<>(ctx.bakeLayer(GIRAFFE_LAYER)), GiraffeEntity.BABY_SCALE));
         event.registerEntityRenderer(
                 EntityTypes.RHINO.get(),
-                ctx -> new AnimalRenderer<>(
-                        ctx,
-                        new RhinoModel<>(ctx.bakeLayer(RHINO_LAYER)),
-                        "rhino",
-                        RhinoEntity.SHADOW_RADIUS,
-                        RhinoEntity.BABY_SCALE));
+                ctx -> new RhinoRenderer(ctx, new RhinoModel(ctx.bakeLayer(RHINO_LAYER)), RhinoEntity.SHADOW_RADIUS));
         event.registerEntityRenderer(
                 EntityTypes.GEMSBOK.get(),
                 ctx -> new AnimalRenderer<>(
@@ -249,7 +248,7 @@ public class ClientEvents {
                 EntityTypes.DIKDIK.get(),
                 ctx -> new DikDikRenderer(
                         ctx,
-                        new DikDikModel<>(ctx.bakeLayer(DIKDIK_LAYER)),
+                        new DikDikModel(ctx.bakeLayer(DIKDIK_LAYER)),
                         DikDikEntity.SHADOW_RADIUS,
                         DikDikEntity.BABY_SCALE));
         event.registerEntityRenderer(
@@ -269,10 +268,25 @@ public class ClientEvents {
                         ZazuEntity.SHADOW_RADIUS,
                         ZazuEntity.BABY_SCALE));
         event.registerEntityRenderer(
+                EntityTypes.MEERKAT.get(),
+                ctx -> new AnimalRenderer<>(
+                        ctx,
+                        new MeerkatModel(ctx.bakeLayer(MEERKAT_LAYER)),
+                        "meerkat",
+                        MeerkatEntity.SHADOW_RADIUS,
+                        MeerkatEntity.BABY_SCALE));
+        event.registerEntityRenderer(
+                EntityTypes.TOUCAN.get(),
+                ctx -> new ToucanRenderer(
+                        ctx,
+                        new ToucanModel(ctx.bakeLayer(TOUCAN_LAYER)),
+                        ToucanEntity.SHADOW_RADIUS,
+                        ToucanEntity.BABY_SCALE));
+        event.registerEntityRenderer(
                 EntityTypes.BUG.get(),
                 ctx -> new BugRenderer<>(
                         ctx,
-                        new TermiteModel<>(ctx.bakeLayer(BUG_LAYER)),
+                        new InsectModel<>(ctx.bakeLayer(BUG_LAYER)),
                         "bug",
                         BugEntity.SHADOW_RADIUS,
                         BugEntity.BABY_SCALE));
@@ -293,10 +307,10 @@ public class ClientEvents {
                 ctx -> new MobRenderer<>(ctx, new VultureModel<>(ctx.bakeLayer(VULTURE_LAYER)), "vulture", 0.5F));
         event.registerEntityRenderer(
                 EntityTypes.CROCODILE.get(),
-                ctx -> new MobRenderer<>(ctx, new CrocodileModel<>(ctx.bakeLayer(CROCODILE_LAYER)), "crocodile", 0.7F));
+                ctx -> new CrocodileRenderer(ctx, new CrocodileModel(ctx.bakeLayer(CROCODILE_LAYER)), 0.8F));
         event.registerEntityRenderer(
                 EntityTypes.TERMITE.get(),
-                ctx -> new TermiteRenderer<>(ctx, new TermiteModel<>(ctx.bakeLayer(TERMITE_LAYER)), 0.15F));
+                ctx -> new TermiteRenderer<>(ctx, new InsectModel<>(ctx.bakeLayer(TERMITE_LAYER)), 0.2F));
         event.registerEntityRenderer(EntityTypes.TERMITE_QUEEN.get(), TermiteQueenRenderer::new);
 
         // NPCs — proper models ported from original mod (shadow, scale from old code)
