@@ -29,6 +29,12 @@
         "weight": 6,
         "minCount": 1,
         "maxCount": 3
+      },
+      {
+        "type": "circleofcraft:hippo",
+        "weight": 6,
+        "minCount": 1,
+        "maxCount": 3
       }
     ],
     "ambient": [],

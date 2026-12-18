@@ -1,6 +1,7 @@
 package io.github.ron1196.circleofcraft.entity.animal;
 
 import io.github.ron1196.circleofcraft.data.ModCriteriaTriggers;
+import io.github.ron1196.circleofcraft.entity.HerdAnimations;
 import io.github.ron1196.circleofcraft.entity.ai.AmbientPanicGoal;
 import io.github.ron1196.circleofcraft.registry.EntityTypes;
 import io.github.ron1196.circleofcraft.registry.ModBlocks;
@@ -32,7 +33,9 @@ import org.jetbrains.annotations.NotNull;
 public class GiraffeEntity extends ModAnimal {
 
     public static final float BABY_SCALE = 0.35F; // calves ~1.8m vs adult ~5.5m
-    public static final float SHADOW_RADIUS = 0.8F;
+    public static final float SHADOW_RADIUS = 1.1F;
+
+    private final HerdAnimations animations = new HerdAnimations();
 
     private static final EntityDataAccessor<Boolean> DATA_SADDLED =
             SynchedEntityData.defineId(GiraffeEntity.class, EntityDataSerializers.BOOLEAN);
@@ -41,8 +44,6 @@ public class GiraffeEntity extends ModAnimal {
 
     private static final int NO_TIE = -1;
     private static final float RIDDEN_SPEED_MULTIPLIER = 1.0F;
-    // Align the player's hips with the saddle at 2.6875 blocks, accounting for the 0.35-block rider offset.
-    private static final double SADDLED_RIDER_HEIGHT_RATIO = 2.2875D / 2.8D;
 
     public enum TieColor {
         BASE(0, ModItems.GIRAFFE_TIE),
@@ -80,6 +81,18 @@ public class GiraffeEntity extends ModAnimal {
 
     public GiraffeEntity(EntityType<? extends net.minecraft.world.entity.animal.Animal> type, Level level) {
         super(type, level);
+    }
+
+    public HerdAnimations animations() {
+        return this.animations;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (this.level().isClientSide()) {
+            this.animations.clientTick(this);
+        }
     }
 
     @Override
@@ -168,10 +181,19 @@ public class GiraffeEntity extends ModAnimal {
 
     // ── Riding ──
 
+    /** Rider's feet. The shoulder saddle is about 3.1 blocks up, and the hips sit 0.75 above the feet. */
+    private static final double SADDLE_HEIGHT = 3.3D;
+
+    /** Client-only. The gallop drops the body under a fixed seat, so the rider follows that motion. */
+    private double saddleVisualOffset;
+
+    public void setSaddleVisualOffset(double offset) {
+        this.saddleVisualOffset = offset;
+    }
+
     @Override
     public double getPassengersRidingOffset() {
-        double heightRatio = isSaddled() && !isBaby() ? SADDLED_RIDER_HEIGHT_RATIO : 0.93D;
-        return getBbHeight() * heightRatio;
+        return SADDLE_HEIGHT + this.saddleVisualOffset;
     }
 
     @Override

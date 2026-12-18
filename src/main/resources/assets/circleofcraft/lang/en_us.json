@@ -210,6 +210,7 @@
   "entity.circleofcraft.zazu": "Zazu",
   "entity.circleofcraft.meerkat": "Meerkat",
   "entity.circleofcraft.toucan": "Toucan",
+  "entity.circleofcraft.warthog": "Warthog",
   "entity.circleofcraft.bug": "Bug",
   "item.circleofcraft.lion_spawn_egg": "Lion Spawn Egg",
   "item.circleofcraft.zebra_spawn_egg": "Zebra Spawn Egg",
@@ -230,6 +231,7 @@
   "item.circleofcraft.zazu_spawn_egg": "Zazu Spawn Egg",
   "item.circleofcraft.meerkat_spawn_egg": "Meerkat Spawn Egg",
   "item.circleofcraft.toucan_spawn_egg": "Toucan Spawn Egg",
+  "item.circleofcraft.warthog_spawn_egg": "Warthog Spawn Egg",
   "item.circleofcraft.bug_spawn_egg": "Bug Spawn Egg",
 
   "entity.circleofcraft.hyena": "Hyena",

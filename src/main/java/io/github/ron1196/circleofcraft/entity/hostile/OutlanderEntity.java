@@ -1,5 +1,7 @@
 package io.github.ron1196.circleofcraft.entity.hostile;
 
+import io.github.ron1196.circleofcraft.entity.AnimatedLion;
+import io.github.ron1196.circleofcraft.entity.LionAnimations;
 import io.github.ron1196.circleofcraft.registry.ModItems;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -23,10 +25,12 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class OutlanderEntity extends Monster {
+public class OutlanderEntity extends Monster implements AnimatedLion {
 
     private static final EntityDataAccessor<Boolean> DATA_FEMALE =
             SynchedEntityData.defineId(OutlanderEntity.class, EntityDataSerializers.BOOLEAN);
+
+    private final LionAnimations lionAnimations = new LionAnimations();
 
     public OutlanderEntity(EntityType<? extends Monster> type, Level level) {
         super(type, level);
@@ -36,6 +40,19 @@ public class OutlanderEntity extends Monster {
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(DATA_FEMALE, false);
+    }
+
+    @Override
+    public LionAnimations lionAnimations() {
+        return this.lionAnimations;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (this.level().isClientSide()) {
+            tickLionAnimations();
+        }
     }
 
     public boolean isFemale() {

@@ -75,14 +75,8 @@ minecraft {
     }
 }
 
-// Keep the paused hippo sources in Git and out of the mod JAR.
-sourceSets.main.java {
-    exclude '**/HippoEntity.java', '**/HippoModel.java', '**/HippoAnimation.java', '**/HippoGameTests.java'
-}
 sourceSets.main.resources {
     srcDir 'src/generated/resources'
-    exclude 'assets/circleofcraft/textures/entity/hippo.png',
-            'assets/circleofcraft/models/item/hippo_spawn_egg.json'
 }
 
 mixin {
