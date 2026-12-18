@@ -159,7 +159,7 @@ See [GitHub Issues](https://github.com/ron1196/circle-of-craft/issues) for the a
 ## Asset credits
 
 - Elephant model, texture, movement animations, and sounds — as well as the bug/termite, dik-dik, crocodile, rhino, and toucan models, animations, and textures — are adapted from the Alex's Mobs team under GPL-3.0.
-- Hippo model, animation clips, and underlying texture are from Naturalist by Starfish Studios.
+- Giraffe, Zebra, Lion/Outlander/Ticket Lion, Warthog (Boar), Hippo, Ostrich, and Vulture models, animation clips, and underlying textures are adapted from Naturalist by Starfish Studios (redistributed with permission).
 
 See the [third-party asset credits](src/main/resources/META-INF/THIRD_PARTY_NOTICES.txt) for sources and adaptation details.
 

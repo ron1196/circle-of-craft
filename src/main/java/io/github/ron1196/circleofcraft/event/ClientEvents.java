@@ -70,19 +70,23 @@ public class ClientEvents {
 
     // Passive animal layers
     public static final ModelLayerLocation LION_LAYER = layer("lion");
+    public static final ModelLayerLocation LION_BABY_LAYER = layer("lion_baby");
     public static final ModelLayerLocation ZEBRA_LAYER = layer("zebra");
+    public static final ModelLayerLocation ZEBRA_BABY_LAYER = layer("zebra_baby");
     public static final ModelLayerLocation GIRAFFE_LAYER = layer("giraffe");
+    public static final ModelLayerLocation GIRAFFE_BABY_LAYER = layer("giraffe_baby");
     public static final ModelLayerLocation RHINO_LAYER = layer("rhino");
     public static final ModelLayerLocation GEMSBOK_LAYER = layer("gemsbok");
     public static final ModelLayerLocation WILDEBEEST_LAYER = layer("wildebeest");
-    // public static final ModelLayerLocation HIPPO_LAYER = layer("hippo");
-    // public static final ModelLayerLocation OSTRICH_LAYER = layer("ostrich");
+    public static final ModelLayerLocation HIPPO_LAYER = layer("hippo");
+    public static final ModelLayerLocation OSTRICH_LAYER = layer("ostrich");
     public static final ModelLayerLocation ELEPHANT_LAYER = layer("elephant");
     public static final ModelLayerLocation DIKDIK_LAYER = layer("dikdik");
     public static final ModelLayerLocation FLAMINGO_LAYER = layer("flamingo");
     public static final ModelLayerLocation ZAZU_LAYER = layer("zazu");
     public static final ModelLayerLocation MEERKAT_LAYER = layer("meerkat");
     public static final ModelLayerLocation TOUCAN_LAYER = layer("toucan");
+    public static final ModelLayerLocation WARTHOG_LAYER = layer("warthog");
     public static final ModelLayerLocation BUG_LAYER = layer("bug");
 
     // Hostile entity layers
@@ -133,19 +137,23 @@ public class ClientEvents {
     public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
         // Passive
         event.registerLayerDefinition(LION_LAYER, LionModel::createBodyLayer);
+        event.registerLayerDefinition(LION_BABY_LAYER, LionBabyModel::createBodyLayer);
         event.registerLayerDefinition(ZEBRA_LAYER, ZebraModel::createBodyLayer);
+        event.registerLayerDefinition(ZEBRA_BABY_LAYER, ZebraBabyModel::createBodyLayer);
         event.registerLayerDefinition(GIRAFFE_LAYER, GiraffeModel::createBodyLayer);
+        event.registerLayerDefinition(GIRAFFE_BABY_LAYER, GiraffeBabyModel::createBodyLayer);
         event.registerLayerDefinition(RHINO_LAYER, RhinoModel::createBodyLayer);
         event.registerLayerDefinition(GEMSBOK_LAYER, GemsbokModel::createBodyLayer);
         event.registerLayerDefinition(WILDEBEEST_LAYER, WildebeestModel::createBodyLayer);
-        // event.registerLayerDefinition(HIPPO_LAYER, HippoModel::createBodyLayer);
-        // event.registerLayerDefinition(OSTRICH_LAYER, OstrichModel::createBodyLayer);
+        event.registerLayerDefinition(HIPPO_LAYER, HippoModel::createBodyLayer);
+        event.registerLayerDefinition(OSTRICH_LAYER, OstrichModel::createBodyLayer);
         event.registerLayerDefinition(ELEPHANT_LAYER, ElephantModel::createBodyLayer);
         event.registerLayerDefinition(DIKDIK_LAYER, DikDikModel::createBodyLayer);
         event.registerLayerDefinition(FLAMINGO_LAYER, FlamingoModel::createBodyLayer);
         event.registerLayerDefinition(ZAZU_LAYER, ZazuModel::createBodyLayer);
         event.registerLayerDefinition(MEERKAT_LAYER, MeerkatModel::createBodyLayer);
         event.registerLayerDefinition(TOUCAN_LAYER, ToucanModel::createBodyLayer);
+        event.registerLayerDefinition(WARTHOG_LAYER, WarthogModel::createBodyLayer);
         event.registerLayerDefinition(BUG_LAYER, InsectModel::createBodyLayer);
 
         // Hostile
@@ -161,8 +169,8 @@ public class ClientEvents {
         event.registerLayerDefinition(SIMBA_LAYER, SimbaModel::createBodyLayer);
         event.registerLayerDefinition(TIMON_LAYER, TimonModel::createBodyLayer);
         event.registerLayerDefinition(PUMBAA_LAYER, PumbaaModel::createBodyLayer);
-        event.registerLayerDefinition(SCAR_LAYER, LionModel::createBodyLayer);
-        event.registerLayerDefinition(ZIRA_LAYER, OutlanderModel::createBodyLayer);
+        event.registerLayerDefinition(SCAR_LAYER, NpcLionModel::createManedBodyLayer);
+        event.registerLayerDefinition(ZIRA_LAYER, NpcLionModel::createManelessBodyLayer);
 
         // Ticket Lion (lion mesh)
         event.registerLayerDefinition(TICKET_LION_LAYER, LionModel::createBodyLayer);
@@ -182,25 +190,9 @@ public class ClientEvents {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         // Passive
-        event.registerEntityRenderer(
-                EntityTypes.LION.get(),
-                ctx -> new LionRenderer(
-                        ctx,
-                        new LionModel<>(ctx.bakeLayer(LION_LAYER)),
-                        LionEntity.SHADOW_RADIUS,
-                        LionEntity.BABY_SCALE));
-        event.registerEntityRenderer(
-                EntityTypes.ZEBRA.get(),
-                ctx -> new AnimalRenderer<>(
-                        ctx,
-                        new ZebraModel<>(ctx.bakeLayer(ZEBRA_LAYER)),
-                        "zebra",
-                        ZebraEntity.SHADOW_RADIUS,
-                        ZebraEntity.BABY_SCALE));
-        event.registerEntityRenderer(
-                EntityTypes.GIRAFFE.get(),
-                ctx -> new GiraffeRenderer(
-                        ctx, new GiraffeModel<>(ctx.bakeLayer(GIRAFFE_LAYER)), GiraffeEntity.BABY_SCALE));
+        event.registerEntityRenderer(EntityTypes.LION.get(), LionRenderer::new);
+        event.registerEntityRenderer(EntityTypes.ZEBRA.get(), ZebraRenderer::new);
+        event.registerEntityRenderer(EntityTypes.GIRAFFE.get(), GiraffeRenderer::new);
         event.registerEntityRenderer(
                 EntityTypes.RHINO.get(),
                 ctx -> new RhinoRenderer(ctx, new RhinoModel(ctx.bakeLayer(RHINO_LAYER)), RhinoEntity.SHADOW_RADIUS));
@@ -220,22 +212,22 @@ public class ClientEvents {
                         "wildebeest",
                         WildebeestEntity.SHADOW_RADIUS,
                         WildebeestEntity.BABY_SCALE));
-        // event.registerEntityRenderer(
-        // EntityTypes.HIPPO.get(),
-        // ctx -> new AnimalRenderer<>(
-        // ctx,
-        // new HippoModel(ctx.bakeLayer(HIPPO_LAYER)),
-        // "hippo",
-        // HippoEntity.SHADOW_RADIUS,
-        // HippoEntity.BABY_SCALE));
-        // event.registerEntityRenderer(
-        // EntityTypes.OSTRICH.get(),
-        // ctx -> new AnimalRenderer<>(
-        // ctx,
-        // new OstrichModel(ctx.bakeLayer(OSTRICH_LAYER)),
-        // "ostrich",
-        // OstrichEntity.SHADOW_RADIUS,
-        // OstrichEntity.BABY_SCALE));
+        event.registerEntityRenderer(
+                EntityTypes.HIPPO.get(),
+                ctx -> new AnimalRenderer<>(
+                        ctx,
+                        new HippoModel(ctx.bakeLayer(HIPPO_LAYER)),
+                        "hippo",
+                        HippoEntity.SHADOW_RADIUS,
+                        HippoEntity.BABY_SCALE));
+        event.registerEntityRenderer(
+                EntityTypes.OSTRICH.get(),
+                ctx -> new AnimalRenderer<>(
+                        ctx,
+                        new OstrichModel(ctx.bakeLayer(OSTRICH_LAYER)),
+                        "ostrich",
+                        OstrichEntity.SHADOW_RADIUS,
+                        OstrichEntity.BABY_SCALE));
         event.registerEntityRenderer(
                 EntityTypes.ELEPHANT.get(),
                 ctx -> new AnimalRenderer<>(
@@ -282,6 +274,14 @@ public class ClientEvents {
                         new ToucanModel(ctx.bakeLayer(TOUCAN_LAYER)),
                         ToucanEntity.SHADOW_RADIUS,
                         ToucanEntity.BABY_SCALE));
+        event.registerEntityRenderer(
+                EntityTypes.WARTHOG.get(),
+                ctx -> new AnimalRenderer<>(
+                        ctx,
+                        new WarthogModel(ctx.bakeLayer(WARTHOG_LAYER)),
+                        "warthog",
+                        WarthogEntity.SHADOW_RADIUS,
+                        WarthogEntity.BABY_SCALE));
         event.registerEntityRenderer(
                 EntityTypes.BUG.get(),
                 ctx -> new BugRenderer<>(
@@ -341,7 +341,8 @@ public class ClientEvents {
         // Ticket Lion
         event.registerEntityRenderer(
                 EntityTypes.TICKET_LION.get(),
-                ctx -> new NpcRenderer(ctx, new NpcLionModel(ctx.bakeLayer(TICKET_LION_LAYER)), "ticket_lion", 0.7F));
+                ctx -> new NpcRenderer(
+                        ctx, new TicketLionModel(ctx.bakeLayer(TICKET_LION_LAYER)), "ticket_lion", 0.7F));
 
         // Rug
         event.registerEntityRenderer(

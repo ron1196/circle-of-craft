@@ -9,10 +9,14 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -48,6 +52,12 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public class VultureEntity extends Monster {
+    private static final byte GROUNDED = 0;
+    private static final byte AIRBORNE = 1;
+    private static final byte PERCHED = 2;
+    private static final EntityDataAccessor<Byte> MOTION_POSE =
+            SynchedEntityData.defineId(VultureEntity.class, EntityDataSerializers.BYTE);
+
     private static final Ingredient SCAVENGE_FOOD = Ingredient.of(
             Items.ROTTEN_FLESH, Items.BEEF, Items.CHICKEN, Items.PORKCHOP, Items.MUTTON, Items.RABBIT, Items.COD);
     private static final int EAT_TICKS = 160;
@@ -59,6 +69,9 @@ public class VultureEntity extends Monster {
     private final MoveControl groundControl;
     private final FlyingMoveControl flightControl;
     private int heldFoodTicks;
+    private float flyAmount;
+    private float perchAmount;
+    private float flightPitch;
     private boolean flying;
     private BlockPos perch;
     private int perchCooldownUntil;
@@ -130,12 +143,30 @@ public class VultureEntity extends Monster {
                         this, Player.class, true, player -> !SCAVENGE_FOOD.test(this.getMainHandItem())));
     }
 
+    @Override
+    protected void defineSynchedData(@NotNull SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(MOTION_POSE, GROUNDED);
+    }
+
+    public float getFlyAmount() {
+        return this.flyAmount;
+    }
+
+    public float getPerchAmount() {
+        return this.perchAmount;
+    }
+
+    public float getFlightPitch() {
+        return this.flightPitch;
+    }
+
     public boolean isFlying() {
-        return this.flying;
+        return this.level().isClientSide ? this.entityData.get(MOTION_POSE) == AIRBORNE : this.flying;
     }
 
     public boolean isPerched() {
-        return this.perch != null;
+        return this.level().isClientSide ? this.entityData.get(MOTION_POSE) == PERCHED : this.perch != null;
     }
 
     private void setFlying(boolean flying) {
@@ -147,6 +178,7 @@ public class VultureEntity extends Monster {
             this.setDeltaMovement(Vec3.ZERO);
         }
         this.setNoGravity(flying || this.isPerched());
+        this.entityData.set(MOTION_POSE, flying ? AIRBORNE : this.isPerched() ? PERCHED : GROUNDED);
     }
 
     private void startFlight(Path path, double speed) {
@@ -221,6 +253,14 @@ public class VultureEntity extends Monster {
     @Override
     public void aiStep() {
         super.aiStep();
+        if (this.level().isClientSide) {
+            float vertical = (float) (this.getY() - this.yo);
+            float wantedPitch = Mth.clamp(-vertical * 35.0F, -12.0F, 16.0F);
+            this.flightPitch += (wantedPitch - this.flightPitch) * 0.2F;
+            this.flyAmount += ((this.isFlying() ? 1.0F : 0.0F) - this.flyAmount) * 0.2F;
+            this.perchAmount += ((this.isPerched() ? 1.0F : 0.0F) - this.perchAmount) * 0.2F;
+            return;
+        }
         if (!(this.level() instanceof ServerLevel serverLevel)) {
             return;
         }
@@ -633,7 +673,7 @@ public class VultureEntity extends Monster {
         @Override
         public void stop() {
             perch = null;
-            setNoGravity(isFlying());
+            setFlying(isFlying());
             this.nextStartTick = reducedTickDelay(160);
             getNavigation().stop();
         }
