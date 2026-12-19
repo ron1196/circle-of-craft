@@ -79,6 +79,18 @@
         "weight": 6,
         "minCount": 2,
         "maxCount": 4
+      },
+      {
+        "type": "circleofcraft:ostrich",
+        "weight": 7,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "circleofcraft:warthog",
+        "weight": 7,
+        "minCount": 2,
+        "maxCount": 4
       }
     ],
     "ambient": [],

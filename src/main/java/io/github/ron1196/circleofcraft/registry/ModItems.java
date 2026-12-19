@@ -577,14 +577,15 @@ public class ModItems {
     public static final DeferredItem<Item> RHINO_SPAWN_EGG = spawnEgg(EntityTypes.RHINO, 0x808080, 0x505050);
     public static final DeferredItem<Item> GEMSBOK_SPAWN_EGG = spawnEgg(EntityTypes.GEMSBOK, 0xC8A878, 0x4A3B2A);
     public static final DeferredItem<Item> WILDEBEEST_SPAWN_EGG = spawnEgg(EntityTypes.WILDEBEEST, 0x6E5844, 0x2C241C);
-    // public static final DeferredItem<Item> HIPPO_SPAWN_EGG = spawnEgg(EntityTypes.HIPPO, 0x6E6A78, 0x3E3A48);
-    // public static final DeferredItem<Item> OSTRICH_SPAWN_EGG = spawnEgg(EntityTypes.OSTRICH, 0x2A2A2A, 0xE8E0D0);
+    public static final DeferredItem<Item> HIPPO_SPAWN_EGG = spawnEgg(EntityTypes.HIPPO, 0x6E6A78, 0x3E3A48);
+    public static final DeferredItem<Item> OSTRICH_SPAWN_EGG = spawnEgg(EntityTypes.OSTRICH, 0x2A2A2A, 0xE8E0D0);
     public static final DeferredItem<Item> ELEPHANT_SPAWN_EGG = spawnEgg(EntityTypes.ELEPHANT, 0x8A8A8A, 0x5C5C5C);
     public static final DeferredItem<Item> DIKDIK_SPAWN_EGG = spawnEgg(EntityTypes.DIKDIK, 0xB8956A, 0x8B7355);
     public static final DeferredItem<Item> FLAMINGO_SPAWN_EGG = spawnEgg(EntityTypes.FLAMINGO, 0xFF69B4, 0xFF1493);
     public static final DeferredItem<Item> ZAZU_SPAWN_EGG = spawnEgg(EntityTypes.ZAZU, 0x4169E1, 0xFFD700);
     public static final DeferredItem<Item> MEERKAT_SPAWN_EGG = spawnEgg(EntityTypes.MEERKAT, 0xC69C6D, 0x4A3525);
     public static final DeferredItem<Item> TOUCAN_SPAWN_EGG = spawnEgg(EntityTypes.TOUCAN, 0x1F1F24, 0xFF8C00);
+    public static final DeferredItem<Item> WARTHOG_SPAWN_EGG = spawnEgg(EntityTypes.WARTHOG, 0x6E3B2B, 0xD9C8A9);
     public static final DeferredItem<Item> BUG_SPAWN_EGG = spawnEgg(EntityTypes.BUG, 0x4B3621, 0x2E1F0F);
 
     // ========== Spawn Eggs - Hostile ==========
