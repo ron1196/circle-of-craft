@@ -24,6 +24,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -35,13 +36,32 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.core.animation.Animation;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class ScarEntity extends Monster {
+public class ScarEntity extends Monster implements GeoEntity {
 
     public static final String REGISTRY_NAME = "scar";
 
     private static final EntityDataAccessor<Boolean> DATA_HOSTILE =
             SynchedEntityData.defineId(ScarEntity.class, EntityDataSerializers.BOOLEAN);
+
+    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("animation.scar.idle");
+    private static final RawAnimation STALK = RawAnimation.begin().thenLoop("animation.scar.stalk");
+    private static final RawAnimation DEFEAT =
+            RawAnimation.begin().then("animation.scar.defeat", Animation.LoopType.HOLD_ON_LAST_FRAME);
+
+    private static final float MAX_BODY_TURN_PER_TICK = 16.0F;
+    private static final double STALK_REFERENCE_SPEED = 0.14D;
+    private static final int DEFEAT_DURATION_TICKS = 36;
+
+    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
     private final ServerBossEvent bossEvent = new ServerBossEvent(
             Component.literal("Scar"), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.PROGRESS);
@@ -75,6 +95,64 @@ public class ScarEntity extends Monster {
         super(type, level);
         this.setCustomName(Component.literal("Scar"));
         this.setCustomNameVisible(true);
+    }
+
+    @Override
+    public void registerControllers(@NotNull AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, "main", 5, state -> {
+            if (isDeadOrDying()) {
+                state.getController().setAnimationSpeed(1.0D);
+                return state.setAndContinue(DEFEAT);
+            }
+            double dx = getX() - xo;
+            double dz = getZ() - zo;
+            double speedSquared = dx * dx + dz * dz;
+            if (speedSquared > 1.0E-6) {
+                double speed = Math.sqrt(speedSquared);
+                state.getController().setAnimationSpeed(Mth.clamp(speed / STALK_REFERENCE_SPEED, 0.85D, 1.55D));
+                return state.setAndContinue(STALK);
+            }
+            if (Mth.degreesDifferenceAbs(yBodyRot, yBodyRotO) > 1.5F) {
+                state.getController().setAnimationSpeed(0.85D);
+                return state.setAndContinue(STALK);
+            }
+            state.getController().setAnimationSpeed(1.0D);
+            return state.setAndContinue(IDLE);
+        }));
+        controllers.add(new AnimationController<>(this, "actions", 2, state -> PlayState.STOP)
+                .triggerableAnim("attack", playOnce("animation.scar.attack"))
+                .triggerableAnim("roar", playOnce("animation.scar.roar"))
+                .triggerableAnim("flinch", playOnce("animation.scar.flinch"))
+                .triggerableAnim("dismiss", playOnce("animation.scar.dismiss"))
+                .triggerableAnim("defeat", DEFEAT));
+    }
+
+    private static RawAnimation playOnce(String animation) {
+        return RawAnimation.begin().then(animation, Animation.LoopType.PLAY_ONCE);
+    }
+
+    @Override
+    protected float tickHeadTurn(float yaw, float movement) {
+        float previousBodyYaw = yBodyRot;
+        float animationMovement = super.tickHeadTurn(yaw, movement);
+        if (level().isClientSide() && !isDeadOrDying()) {
+            yBodyRot = Mth.approachDegrees(previousBodyYaw, yBodyRot, MAX_BODY_TURN_PER_TICK);
+        }
+        return animationMovement;
+    }
+
+    @Override
+    public boolean doHurtTarget(@NotNull Entity target) {
+        if (!isDeadOrDying()) {
+            triggerAnim("actions", "attack");
+            roarCooldown = Math.max(roarCooldown, 20);
+        }
+        return super.doHurtTarget(target);
+    }
+
+    @Override
+    public @NotNull AnimatableInstanceCache getAnimatableInstanceCache() {
+        return geoCache;
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -117,7 +195,12 @@ public class ScarEntity extends Monster {
     public boolean hurt(@NotNull DamageSource source, float amount) {
         Entity attacker = source.getEntity();
         if (attacker instanceof LivingEntity living && living.getMainHandItem().getItem() instanceof RafikiStickItem) {
-            return super.hurt(source, amount);
+            boolean damaged = super.hurt(source, amount);
+            if (damaged && !isDeadOrDying()) {
+                triggerAnim("actions", "flinch");
+                roarCooldown = Math.max(roarCooldown, 15);
+            }
+            return damaged;
         }
 
         // Reject all non-Rafiki-Stick damage with feedback
@@ -125,6 +208,10 @@ public class ScarEntity extends Monster {
             level().playSound(null, blockPosition(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.0F, 1.0F);
             if (level() instanceof ServerLevel serverLevel) {
                 serverLevel.sendParticles(ParticleTypes.SMOKE, getX(), getY() + 0.5, getZ(), 10, 0.3, 0.5, 0.3, 0.02);
+            }
+            if (!isDeadOrDying()) {
+                triggerAnim("actions", "dismiss");
+                roarCooldown = Math.max(roarCooldown, 20);
             }
             if (hintedPlayers.add(player.getUUID())) {
                 ChatHelper.sendNpcMessage(player, "Rafiki", "De Rafiki Stick is de ONLY weapon dat can harm Scar!");
@@ -160,17 +247,20 @@ public class ScarEntity extends Monster {
         bossEvent.setProgress(getHealth() / getMaxHealth());
 
         // Periodic loud roar — audible from far away to help player find Scar
-        if (roarCooldown > 0) {
-            roarCooldown--;
-        } else {
-            level().playSound(
-                            null,
-                            blockPosition(),
-                            ModSoundEvents.LION_ROAR.get(),
-                            SoundSource.HOSTILE,
-                            ROAR_VOLUME,
-                            0.8F + random.nextFloat() * 0.3F);
-            roarCooldown = nextRoarDelay();
+        if (!isDeadOrDying()) {
+            if (roarCooldown > 0) {
+                roarCooldown--;
+            } else {
+                level().playSound(
+                                null,
+                                blockPosition(),
+                                ModSoundEvents.LION_ROAR.get(),
+                                SoundSource.HOSTILE,
+                                ROAR_VOLUME,
+                                0.8F + random.nextFloat() * 0.3F);
+                triggerAnim("actions", "roar");
+                roarCooldown = nextRoarDelay();
+            }
         }
 
         if (hasSpoken) {
@@ -197,7 +287,19 @@ public class ScarEntity extends Monster {
     private static final double DEATH_MESSAGE_RANGE = 50.0;
 
     @Override
+    protected void tickDeath() {
+        ++this.deathTime;
+        if (this.deathTime >= DEFEAT_DURATION_TICKS && !this.level().isClientSide() && !this.isRemoved()) {
+            this.level().broadcastEntityEvent(this, EntityEvent.POOF);
+            this.remove(Entity.RemovalReason.KILLED);
+        }
+    }
+
+    @Override
     public void die(@NotNull DamageSource source) {
+        if (!level().isClientSide()) {
+            triggerAnim("actions", "defeat");
+        }
         super.die(source);
         if (level().isClientSide() || !(level() instanceof ServerLevel serverLevel)) return;
 

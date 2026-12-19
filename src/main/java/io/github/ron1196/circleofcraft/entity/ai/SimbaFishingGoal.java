@@ -60,9 +60,15 @@ public class SimbaFishingGoal extends Goal {
             ticksUntilCatch = randomCatchDelay();
         }
         outOfWaterGrace = OUT_OF_WATER_GRACE_TICKS;
+        simba.setWatchingWater(true);
         if (simba.getOwner() instanceof ServerPlayer owner) {
             ModCriteriaTriggers.SIMBA_IN_WATER.trigger(owner);
         }
+    }
+
+    @Override
+    public void stop() {
+        simba.setWatchingWater(false);
     }
 
     @Override
@@ -86,6 +92,7 @@ public class SimbaFishingGoal extends Goal {
         fishItem.setPickUpDelay(PICKUP_DELAY_TICKS);
         fishItem.setDeltaMovement(0, FISH_LAUNCH_VELOCITY + simba.getRandom().nextFloat() / 3.0, 0);
         serverLevel.addFreshEntity(fishItem);
+        simba.playFishingScoop();
 
         simba.setDeltaMovement(simba.getDeltaMovement().x, POUNCE_VELOCITY, simba.getDeltaMovement().z);
         simba.hasImpulse = true;
