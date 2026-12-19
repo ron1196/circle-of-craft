@@ -43,14 +43,15 @@ public class CommonEvents {
         event.put(
                 EntityTypes.WILDEBEEST.get(),
                 WildebeestEntity.createAttributes().build());
-        // event.put(EntityTypes.HIPPO.get(), HippoEntity.createAttributes().build());
-        // event.put(EntityTypes.OSTRICH.get(), OstrichEntity.createAttributes().build());
+        event.put(EntityTypes.HIPPO.get(), HippoEntity.createAttributes().build());
+        event.put(EntityTypes.OSTRICH.get(), OstrichEntity.createAttributes().build());
         event.put(EntityTypes.ELEPHANT.get(), ElephantEntity.createAttributes().build());
         event.put(EntityTypes.DIKDIK.get(), DikDikEntity.createAttributes().build());
         event.put(EntityTypes.FLAMINGO.get(), FlamingoEntity.createAttributes().build());
         event.put(EntityTypes.ZAZU.get(), ZazuEntity.createAttributes().build());
         event.put(EntityTypes.MEERKAT.get(), MeerkatEntity.createAttributes().build());
         event.put(EntityTypes.TOUCAN.get(), ToucanEntity.createAttributes().build());
+        event.put(EntityTypes.WARTHOG.get(), WarthogEntity.createAttributes().build());
         event.put(EntityTypes.BUG.get(), BugEntity.createAttributes().build());
     }
 
@@ -100,11 +101,12 @@ public class CommonEvents {
                 EntityTypes.RHINO,
                 EntityTypes.GEMSBOK,
                 EntityTypes.WILDEBEEST,
-                // EntityTypes.OSTRICH,
+                EntityTypes.OSTRICH,
                 EntityTypes.ELEPHANT,
                 EntityTypes.ZAZU,
                 EntityTypes.MEERKAT,
-                EntityTypes.TOUCAN);
+                EntityTypes.TOUCAN,
+                EntityTypes.WARTHOG);
 
         for (var type : groundAnimals) {
             event.register(
@@ -116,12 +118,12 @@ public class CommonEvents {
         }
 
         // Hippos can spawn in sunlit water and on grass along the banks.
-        // event.register(
-        // EntityTypes.HIPPO.get(),
-        // SpawnPlacements.Type.NO_RESTRICTIONS,
-        // Heightmap.Types.OCEAN_FLOOR,
-        // HippoEntity::checkHippoSpawnRules,
-        // SpawnPlacementRegisterEvent.Operation.AND);
+        event.register(
+                EntityTypes.HIPPO.get(),
+                SpawnPlacements.Type.NO_RESTRICTIONS,
+                Heightmap.Types.OCEAN_FLOOR,
+                HippoEntity::checkHippoSpawnRules,
+                SpawnPlacementRegisterEvent.Operation.AND);
 
         // DikDik — grass/sand only, light > 8 (old mod: cave creature list)
         event.register(

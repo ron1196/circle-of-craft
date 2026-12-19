@@ -33,8 +33,9 @@ animations and recolored the texture for Circle of Craft in pull request 110.
 Upstream release
 https://www.curseforge.com/minecraft/mc-mods/naturalist/files/6863943
 
-Naturalist's published source license reserves rights to its resource assets.
-https://github.com/starfish-studios/Naturalist-Archive/blob/1.19/LICENSE
+Redistribution of Naturalist-derived models, textures, and animations in Circle
+of Craft was explicitly approved by Starfish Studios on Discord.
+https://starfishstudios.com/projects/naturalist
 
 Bug and Termite (Leafcutter Ant)
 
@@ -98,3 +99,18 @@ https://github.com/AlexModGuy/AlexsMobs/blob/1.20/src/main/java/com/github/alext
 a95390321-svg adapted the mesh and animations in pull request 110; Circle of
 Craft ships it as a standalone Toucan animal alongside Zazu. License: GNU
 General Public License v3.0 (GPL-3.0).
+
+Naturalist Wildlife & Lion Rigs (Giraffe, Zebra, Lion Family, Outlander, Ticket Lion, Warthog, Ostrich, Vulture)
+
+The models, animation clips, and underlying textures for Giraffe (adult and calf),
+Zebra (adult and foal), Lion / Lioness / Cub, Outlander, Ticket Lion, Warthog
+(adapted from Boar), Ostrich, and Vulture are derived from Naturalist by Starfish
+Studios. a95390321-svg adapted these rigs and textures for Circle of Craft in pull
+request 110.
+
+Upstream project
+https://starfishstudios.com/projects/naturalist
+https://github.com/starfish-studios/Naturalist
+
+Redistribution in Circle of Craft was explicitly approved by Starfish Studios
+on Discord.

@@ -30,8 +30,14 @@ public class GiraffeGameTests {
 
         giraffe.positionRider(rider);
         double hipsAboveGround = rider.getY() - giraffe.getY() + 0.75D;
-        if (Math.abs(hipsAboveGround - 2.6875D) > 1.0D / 32.0D) {
-            helper.fail("The rider's hips should meet the saddle, got height " + hipsAboveGround);
+        if (Math.abs(hipsAboveGround - 3.70D) > 1.0D / 32.0D) {
+            helper.fail("The rider's hips should meet the new shoulder saddle, got height " + hipsAboveGround);
+        }
+        giraffe.setSaddleVisualOffset(-0.25D);
+        giraffe.positionRider(rider);
+        double droppedHips = rider.getY() - giraffe.getY() + 0.75D;
+        if (Math.abs(droppedHips - 3.45D) > 1.0D / 32.0D) {
+            helper.fail("Gallop saddle offset should move rider with the body, got height " + droppedHips);
         }
         rider.stopRiding();
         helper.succeed();

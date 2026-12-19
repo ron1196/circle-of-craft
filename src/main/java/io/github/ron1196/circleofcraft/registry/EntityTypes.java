@@ -83,16 +83,10 @@ public class EntityTypes {
             registerCreature("gemsbok", GemsbokEntity::new, 0.9F, 1.4F);
     public static final RegistryObject<EntityType<WildebeestEntity>> WILDEBEEST =
             registerCreature("wildebeest", WildebeestEntity::new, 1.4F, 1.6F);
-    // Restore the hippo after replacing its Naturalist art.
-    // public static final RegistryObject<EntityType<HippoEntity>> HIPPO =
-    // registerCreature("hippo", HippoEntity::new, 1.8F, 1.6F);
-    // TODO #140: Enable ostriches once their art is ready.
-    // #110 creature spawn profiles use weight 7 and groups of 2–4 in each biome:
-    // circleofcraft:arid_savannah, circleofcraft:banana_forest, circleofcraft:grassland_savannah,
-    // circleofcraft:pride_mountains.
-    // circleofcraft:rainforest, circleofcraft:rainforest_hills, circleofcraft:savannah, circleofcraft:wooded_savannah.
-    // public static final RegistryObject<EntityType<OstrichEntity>> OSTRICH =
-    // registerCreature("ostrich", OstrichEntity::new, 1.0F, 2.3F);
+    public static final RegistryObject<EntityType<HippoEntity>> HIPPO =
+            registerCreature("hippo", HippoEntity::new, 1.8F, 1.6F);
+    public static final RegistryObject<EntityType<OstrichEntity>> OSTRICH =
+            registerCreature("ostrich", OstrichEntity::new, 1.0F, 2.3F);
     public static final RegistryObject<EntityType<ElephantEntity>> ELEPHANT =
             registerCreature("elephant", ElephantEntity::new, 2.9F, 3.2F);
     public static final RegistryObject<EntityType<DikDikEntity>> DIKDIK =
@@ -105,6 +99,8 @@ public class EntityTypes {
             registerCreature("meerkat", MeerkatEntity::new, 0.5F, 0.7F);
     public static final RegistryObject<EntityType<ToucanEntity>> TOUCAN =
             registerCreature("toucan", ToucanEntity::new, 0.5F, 0.6F);
+    public static final RegistryObject<EntityType<WarthogEntity>> WARTHOG =
+            registerCreature("warthog", WarthogEntity::new, 0.9F, 0.9F);
     public static final RegistryObject<EntityType<BugEntity>> BUG =
             registerCreature("bug", BugEntity::new, 0.4F, 0.4F, 8);
 

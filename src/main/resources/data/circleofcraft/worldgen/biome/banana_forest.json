@@ -73,6 +73,12 @@
         "weight": 6,
         "minCount": 1,
         "maxCount": 3
+      },
+      {
+        "type": "circleofcraft:ostrich",
+        "weight": 7,
+        "minCount": 2,
+        "maxCount": 4
       }
     ],
     "ambient": [],
