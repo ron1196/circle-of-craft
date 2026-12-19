@@ -11,8 +11,8 @@ public class ScarRenderer extends GeoEntityRenderer<ScarEntity> {
     public ScarRenderer(EntityRendererProvider.Context context) {
         super(context, new ScarModel());
         shadowRadius = 0.7F;
-        // Fit the 1.86-block model to Scar's 1.6-block hitbox.
-        withScale(0.86F);
+        // Fit the 1.65-block model to Scar's 1.6-block hitbox.
+        withScale(0.97F);
     }
 
     @Override
