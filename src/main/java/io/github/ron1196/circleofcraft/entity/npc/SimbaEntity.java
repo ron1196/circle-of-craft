@@ -267,7 +267,8 @@ public class SimbaEntity extends TamableAnimal implements GeoEntity {
             state.getController().setAnimationSpeed(1.0);
             return state.setAndContinue(RawAnimation.begin().thenLoop(prefix + "idle"));
         }));
-        AnimationController<SimbaEntity> actions = new AnimationController<>(this, "actions", 2, state -> PlayState.STOP);
+        AnimationController<SimbaEntity> actions =
+                new AnimationController<>(this, "actions", 2, state -> PlayState.STOP);
         for (String prefix : List.of(CUB_ANIMATION_PREFIX, ADULT_ANIMATION_PREFIX)) {
             for (String action : List.of("attack", "sit_down", "stand_up", "nibble", "fish_scoop")) {
                 String clip = prefix + action;
