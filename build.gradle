@@ -16,22 +16,6 @@ base {
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
-// NeoForge ships official (Mojmap) names that match the dev environment, so
-// mixins need no refmap and no SRG/notch remapping. The SpongePowered AP still
-// registers the legacy MCP obfuscation environments and treats a missing
-// obf-mapping for an injector target as a fatal error. With no SRG/notch
-// mapping files present, that lookup always fails. Downgrade those diagnostics
-// to notes so the AP can still validate targets without demanding obf data.
-tasks.withType(JavaCompile).configureEach {
-    options.compilerArgs += [
-        '-AMSG_NO_OBFDATA_FOR_TARGET=note',
-        '-AMSG_NO_OBFDATA_FOR_METHOD=note',
-        '-AMSG_NO_OBFDATA_FOR_FIELD=note',
-        '-AMSG_NO_OBFDATA_FOR_CLASS=note',
-        '-AMSG_NO_OBFDATA_FOR_CTOR=note'
-    ]
-}
-
 runs {
     configureEach {
         systemProperty 'forge.logging.markers', 'REGISTRIES'
@@ -113,13 +97,6 @@ repositories {
 dependencies {
     implementation "net.neoforged:neoforge:${neo_version}"
     implementation 'software.bernie.geckolib:geckolib-neoforge-1.21.1:4.8.4'
-    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
-
-    // MixinExtras: provides @WrapOperation and friends. NeoForge bundles
-    // MixinExtras at runtime, so we only need the common variant for compile.
-    compileOnly 'io.github.llamalad7:mixinextras-common:0.4.1'
-    annotationProcessor 'io.github.llamalad7:mixinextras-common:0.4.1'
-
     compileOnly 'mezz.jei:jei-1.21.1-neoforge-api:19.27.0.340'
     runtimeOnly 'mezz.jei:jei-1.21.1-neoforge:19.27.0.340'
     compileOnly 'maven.modrinth:jade:15.10.0+neoforge'
@@ -143,8 +120,7 @@ jar {
             'Specification-Version'   : '1',
             'Implementation-Title'    : project.name,
             'Implementation-Version'  : project.jar.archiveVersion,
-            'Implementation-Vendor'   : 'ron1196',
-            'MixinConfigs'            : 'circleofcraft.mixins.json'
+            'Implementation-Vendor'   : 'ron1196'
         ])
     }
 }
