@@ -4,7 +4,6 @@ plugins {
     id 'idea'
     id 'maven-publish'
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
-    id 'org.spongepowered.mixin' version '0.7-SNAPSHOT'
     id 'com.diffplug.spotless' version '6.25.0'
 }
 
@@ -15,7 +14,7 @@ base {
     archivesName = 'circleofcraft'
 }
 
-tasks.named('jarJar').configure {
+tasks.named('jar').configure {
     archiveClassifier = "mc${minecraft_version}"
 }
 
@@ -30,8 +29,6 @@ minecraft {
             workingDirectory project.file('run')
             property 'forge.logging.markers', 'REGISTRIES'
             property 'forge.logging.console.level', 'debug'
-            property 'mixin.env.remapRefMap', 'true'
-            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
             mods {
                 circleofcraft {
                     source sourceSets.main
@@ -79,11 +76,6 @@ sourceSets.main.resources {
     srcDir 'src/generated/resources'
 }
 
-mixin {
-    add sourceSets.main, 'circleofcraft.refmap.json'
-    config 'circleofcraft.mixins.json'
-}
-
 repositories {
     maven {
         name = 'GeckoLib'
@@ -122,16 +114,6 @@ repositories {
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
     implementation fg.deobf('software.bernie.geckolib:geckolib-forge-1.20.1:4.8.3')
-    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
-
-    // MixinExtras: provides @WrapOperation and friends. Forge 1.20.1 does not
-    // bundle it, so we ship the forge variant via JarInJar (production) and
-    // add it to the dev runtime classpath as well.
-    compileOnly 'io.github.llamalad7:mixinextras-common:0.3.5'
-    annotationProcessor 'io.github.llamalad7:mixinextras-common:0.3.5'
-    implementation(jarJar('io.github.llamalad7:mixinextras-forge:0.3.5')) {
-        jarJar.ranged(it, '[0.3.5,)')
-    }
     compileOnly fg.deobf('mezz.jei:jei-1.20.1-common-api:15.20.0.105')
     compileOnly fg.deobf('mezz.jei:jei-1.20.1-forge-api:15.20.0.105')
     runtimeOnly fg.deobf('mezz.jei:jei-1.20.1-forge:15.20.0.105')
@@ -155,8 +137,7 @@ jar {
             'Specification-Version'   : '1',
             'Implementation-Title'    : project.name,
             'Implementation-Version'  : project.jar.archiveVersion,
-            'Implementation-Vendor'   : 'ron1196',
-            'MixinConfigs'            : 'circleofcraft.mixins.json'
+            'Implementation-Vendor'   : 'ron1196'
         ])
     }
     finalizedBy 'reobfJar'
