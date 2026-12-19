@@ -218,8 +218,7 @@ public class SimbaEntity extends TamableAnimal implements GeoEntity {
         if (level().isClientSide()) {
             double dx = getX() - xo;
             double dz = getZ() - zo;
-            boolean running = dx * dx + dz * dz > RUN_THRESHOLD_SQUARED
-                    && !isInSittingPose() && !isWatchingWater();
+            boolean running = dx * dx + dz * dz > RUN_THRESHOLD_SQUARED && !isInSittingPose() && !isWatchingWater();
             // Use the travel heading during a run and keep vanilla look behavior at other speeds.
             float targetYaw = running ? travelYaw(dx, dz) : yBodyRot;
             yBodyRot = Mth.approachDegrees(previousBodyYaw, targetYaw, MAX_BODY_TURN_PER_TICK);
@@ -265,7 +264,8 @@ public class SimbaEntity extends TamableAnimal implements GeoEntity {
             state.getController().setAnimationSpeed(1.0);
             return state.setAndContinue(RawAnimation.begin().thenLoop(prefix + "idle"));
         }));
-        AnimationController<SimbaEntity> actions = new AnimationController<>(this, "actions", 2, state -> PlayState.STOP);
+        AnimationController<SimbaEntity> actions =
+                new AnimationController<>(this, "actions", 2, state -> PlayState.STOP);
         for (String prefix : List.of(CUB_ANIMATION_PREFIX, ADULT_ANIMATION_PREFIX)) {
             for (String action : List.of("attack", "sit_down", "stand_up", "nibble", "fish_scoop")) {
                 String clip = prefix + action;
@@ -371,7 +371,8 @@ public class SimbaEntity extends TamableAnimal implements GeoEntity {
             return InteractionResult.SUCCESS;
         }
 
-        if (held.isEdible() && held.getFoodProperties(this) != null
+        if (held.isEdible()
+                && held.getFoodProperties(this) != null
                 && held.getFoodProperties(this).isMeat()) {
             held.shrink(1);
             if (isBaby()) {
