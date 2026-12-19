@@ -39,14 +39,23 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class RafikiEntity extends PathfinderMob {
+public class RafikiEntity extends PathfinderMob implements GeoEntity {
 
     public static final String REGISTRY_NAME = "rafiki";
 
     // ── Lion Dust ceremony constants ─────────────────────────────────────────
     private static final int CEREMONY_LINE_INTERVAL = 120;
     private static final int CEREMONY_DUST_DROP_LINE = 3;
+    // The presenting hand reaches its mark 0.6 seconds into the reveal clip.
+    private static final int CEREMONY_REVEAL_LEAD_TICKS = 12;
     private static final int CEREMONY_DUST_COUNT = 4;
     private static final String[] CEREMONY_DIALOGUE = {
         "I have long known dat de great kings of de past are up dere in de stars, watching over us.",
@@ -69,7 +78,11 @@ public class RafikiEntity extends PathfinderMob {
     // Caps the vase count we bother tallying — more vases past this don't grow the heart burst further.
     private static final int HEART_VASE_TALLY_CAP = 8;
 
+    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("animation.rafiki.idle");
+    private static final RawAnimation WALK = RawAnimation.begin().thenLoop("animation.rafiki.walk");
+
     private final NpcBehavior questBehavior = new NpcBehavior(this, 16, this::onQuestCheck);
+    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
     public RafikiEntity(EntityType<? extends RafikiEntity> type, Level level) {
         super(type, level);
@@ -82,7 +95,9 @@ public class RafikiEntity extends PathfinderMob {
     public static AttributeSupplier.Builder createAttributes() {
         return PathfinderMob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 100.0D)
-                .add(Attributes.MOVEMENT_SPEED, 0.2D);
+                // The walk clip covers 2.0 blocks/s at render scale, and AI ground speed is about
+                // 57.3 * attribute^2 blocks/s, so 0.1866 keeps the planted foot from sliding.
+                .add(Attributes.MOVEMENT_SPEED, 0.1866D);
     }
 
     @Override
@@ -96,6 +111,28 @@ public class RafikiEntity extends PathfinderMob {
         this.goalSelector.addGoal(1, new WaterAvoidingRandomStrollGoal(this, 1.0D));
         this.goalSelector.addGoal(2, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(3, new RandomLookAroundGoal(this));
+    }
+
+    @Override
+    public void registerControllers(@NotNull AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(
+                this, "main", 5, state -> state.setAndContinue(state.isMoving() ? WALK : IDLE)));
+        controllers.add(new AnimationController<>(this, "gestures", 3, state -> PlayState.STOP)
+                .triggerableAnim("staff_point", RawAnimation.begin().thenPlay("animation.rafiki.staff_point"))
+                .triggerableAnim("handoff", RawAnimation.begin().thenPlay("animation.rafiki.handoff"))
+                .triggerableAnim("ceremony_lift", RawAnimation.begin().thenPlay("animation.rafiki.ceremony_lift"))
+                .triggerableAnim("ceremony_reveal", RawAnimation.begin().thenPlay("animation.rafiki.ceremony_reveal")));
+    }
+
+    private void gesture(Player player, String name) {
+        getNavigation().stop();
+        getLookControl().setLookAt(player);
+        triggerAnim("gestures", name);
+    }
+
+    @Override
+    public @NotNull AnimatableInstanceCache getAnimatableInstanceCache() {
+        return geoCache;
     }
 
     @Override
@@ -206,6 +243,7 @@ public class RafikiEntity extends PathfinderMob {
         OutlandsQuestline.Stage outlandsStage = ctx.stage(OutlandsQuestline.QUEST_ID, OutlandsQuestline.Stage.class);
         if (outlandsStage == OutlandsQuestline.Stage.RAFIKI_RETURNS) {
             if (ctx.quests().tryAdvance(OutlandsQuestline.QUEST_ID, ctx.serverPlayer(), QuestTrigger.RAFIKI_TALK)) {
+                gesture(player, "staff_point");
                 ChatHelper.sendNpcMessage(
                         player,
                         "Rafiki",
@@ -242,6 +280,7 @@ public class RafikiEntity extends PathfinderMob {
 
         // DEFEAT_SCAR — Scar must be killed (SCAR_KILLED trigger), just give hints
         if (stage == Stage.DEFEAT_SCAR) {
+            gesture(player, "staff_point");
             ChatHelper.sendNpcMessage(player, "Rafiki", getScarReminder(player));
             return InteractionResult.SUCCESS;
         }
@@ -275,7 +314,10 @@ public class RafikiEntity extends PathfinderMob {
                     case RALLY_PUMBAA -> "Here you go! Old Rafiki's finest work! Ohohoho!";
                     default -> null;
                 };
-        if (message != null) ChatHelper.sendNpcMessage(player, "Rafiki", message);
+        if (message != null) {
+            gesture(player, "handoff");
+            ChatHelper.sendNpcMessage(player, "Rafiki", message);
+        }
     }
 
     private void sendStageDialogue(Player player, Stage newStage) {
@@ -294,7 +336,10 @@ public class RafikiEntity extends PathfinderMob {
                     default -> null;
                 };
         // COLLECT_BUGS, RETURN_TO_RAFIKI, and LION_DUST_CEREMONY transitions don't happen here
-        if (message != null) ChatHelper.sendNpcMessage(player, "Rafiki", message);
+        if (message != null) {
+            gesture(player, newStage == Stage.RALLY_PUMBAA ? "handoff" : "staff_point");
+            ChatHelper.sendNpcMessage(player, "Rafiki", message);
+        }
     }
 
     private static final String[] SCAR_HINTS = {
@@ -360,16 +405,31 @@ public class RafikiEntity extends PathfinderMob {
             return;
         }
         ChatHelper.sendNpcMessage(player, "Rafiki", "Ahh, you have brought me everything I need! Now watch closely...");
+        getNavigation().stop();
+        getLookControl().setLookAt(player);
         worldData.setRafikiCeremonyTick(1);
     }
 
     private void processCeremonyTick(ServerLevel level, WorldData worldData) {
+        getNavigation().stop();
+        Player audience = level.getNearestPlayer(this, 16.0);
+        if (audience != null) {
+            getLookControl().setLookAt(audience);
+        }
+
         int tick = worldData.getRafikiCeremonyTick();
+        int dustDropTick = 1 + CEREMONY_DUST_DROP_LINE * CEREMONY_LINE_INTERVAL;
+        if (tick == dustDropTick - CEREMONY_REVEAL_LEAD_TICKS) {
+            triggerAnim("gestures", "ceremony_reveal");
+        }
 
         // Deliver dialogue lines at fixed intervals
         for (int i = 0; i < CEREMONY_DIALOGUE.length; i++) {
             int lineTick = 1 + i * CEREMONY_LINE_INTERVAL;
             if (tick == lineTick) {
+                if (i == 0 || i == CEREMONY_DUST_DROP_LINE - 1) {
+                    triggerAnim("gestures", i == 0 ? "staff_point" : "ceremony_lift");
+                }
                 ChatHelper.broadcastNpcMessage(level, "Rafiki", CEREMONY_DIALOGUE[i]);
 
                 // Drop Rafiki Dust on the fourth line
@@ -415,6 +475,7 @@ public class RafikiEntity extends PathfinderMob {
     private boolean trySideInteraction(Player player, NpcInteraction ctx) {
         RafikiTrades.Trade trade = RafikiTrades.tryExecute(player, ctx.quests());
         if (trade == null) return false;
+        gesture(player, "handoff");
         sendSpeech(player, trade.completionSpeech());
         return true;
     }

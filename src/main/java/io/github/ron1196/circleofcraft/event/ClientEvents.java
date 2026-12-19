@@ -16,9 +16,6 @@ import io.github.ron1196.circleofcraft.client.renderer.*;
 import io.github.ron1196.circleofcraft.entity.PumbaaExplosionEntity;
 import io.github.ron1196.circleofcraft.entity.animal.*;
 import io.github.ron1196.circleofcraft.entity.npc.PumbaaEntity;
-import io.github.ron1196.circleofcraft.entity.npc.RafikiEntity;
-import io.github.ron1196.circleofcraft.entity.npc.ScarEntity;
-import io.github.ron1196.circleofcraft.entity.npc.SimbaEntity;
 import io.github.ron1196.circleofcraft.entity.npc.TimonEntity;
 import io.github.ron1196.circleofcraft.entity.npc.ZiraEntity;
 import io.github.ron1196.circleofcraft.entity.projectile.DartEntity;
@@ -98,11 +95,8 @@ public class ClientEvents {
     public static final ModelLayerLocation TERMITE_LAYER = layer("termite");
 
     // NPC layers (reuse animal mesh definitions)
-    public static final ModelLayerLocation RAFIKI_LAYER = layer(RafikiEntity.REGISTRY_NAME);
-    public static final ModelLayerLocation SIMBA_LAYER = layer(SimbaEntity.REGISTRY_NAME);
     public static final ModelLayerLocation TIMON_LAYER = layer(TimonEntity.REGISTRY_NAME);
     public static final ModelLayerLocation PUMBAA_LAYER = layer(PumbaaEntity.REGISTRY_NAME);
-    public static final ModelLayerLocation SCAR_LAYER = layer(ScarEntity.REGISTRY_NAME);
     public static final ModelLayerLocation ZIRA_LAYER = layer(ZiraEntity.REGISTRY_NAME);
 
     // Ticket Lion (uses lion mesh)
@@ -165,11 +159,8 @@ public class ClientEvents {
         event.registerLayerDefinition(TERMITE_LAYER, InsectModel::createBodyLayer);
 
         // NPC layers (proper models ported from original mod)
-        event.registerLayerDefinition(RAFIKI_LAYER, RafikiModel::createBodyLayer);
-        event.registerLayerDefinition(SIMBA_LAYER, SimbaModel::createBodyLayer);
         event.registerLayerDefinition(TIMON_LAYER, TimonModel::createBodyLayer);
         event.registerLayerDefinition(PUMBAA_LAYER, PumbaaModel::createBodyLayer);
-        event.registerLayerDefinition(SCAR_LAYER, NpcLionModel::createManedBodyLayer);
         event.registerLayerDefinition(ZIRA_LAYER, NpcLionModel::createManelessBodyLayer);
 
         // Ticket Lion (lion mesh)
@@ -314,13 +305,8 @@ public class ClientEvents {
         event.registerEntityRenderer(EntityTypes.TERMITE_QUEEN.get(), TermiteQueenRenderer::new);
 
         // NPCs — proper models ported from original mod (shadow, scale from old code)
-        event.registerEntityRenderer(
-                EntityTypes.RAFIKI.get(),
-                ctx -> new RafikiRenderer(ctx, new RafikiModel(ctx.bakeLayer(RAFIKI_LAYER)), 0.35F, 1.0F));
-        event.registerEntityRenderer(
-                EntityTypes.SIMBA.get(),
-                ctx -> new NpcRenderer(
-                        ctx, new SimbaModel(ctx.bakeLayer(SIMBA_LAYER)), SimbaEntity.REGISTRY_NAME, 0.5F));
+        event.registerEntityRenderer(EntityTypes.RAFIKI.get(), RafikiRenderer::new);
+        event.registerEntityRenderer(EntityTypes.SIMBA.get(), SimbaRenderer::new);
         event.registerEntityRenderer(
                 EntityTypes.TIMON.get(),
                 ctx -> new NpcRenderer(
@@ -329,10 +315,7 @@ public class ClientEvents {
                 EntityTypes.PUMBAA.get(),
                 ctx -> new NpcRenderer(
                         ctx, new PumbaaModel(ctx.bakeLayer(PUMBAA_LAYER)), PumbaaEntity.REGISTRY_NAME, 0.6F));
-        event.registerEntityRenderer(
-                EntityTypes.SCAR.get(),
-                ctx -> new NpcRenderer(
-                        ctx, new NpcLionModel(ctx.bakeLayer(SCAR_LAYER)), ScarEntity.REGISTRY_NAME, 0.7F));
+        event.registerEntityRenderer(EntityTypes.SCAR.get(), ScarRenderer::new);
         event.registerEntityRenderer(
                 EntityTypes.ZIRA.get(),
                 ctx -> new NpcRenderer(
