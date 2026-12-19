@@ -13,9 +13,6 @@ credits = "${mod_credits}"
 authors = "${mod_authors}"
 description = '''${mod_description}'''
 
-[[mixins]]
-config = "circleofcraft.mixins.json"
-
 [[dependencies.circleofcraft]]
 modId = "neoforge"
 type = "required"

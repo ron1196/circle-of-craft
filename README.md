@@ -51,7 +51,6 @@ src/main/java/io/github/ron1196/circleofcraft/
   event/        Forge + mod-bus event handlers
   gametest/     Mojang Game Tests (in-world integration coverage)
   item/         items, armor, tools, projectile items
-  mixin/        Mixin-based vanilla patches
   network/      packets
   quest/        questlines, stages, action helpers
   registry/     deferred-register holders (ModItems, ModBlocks, …)
