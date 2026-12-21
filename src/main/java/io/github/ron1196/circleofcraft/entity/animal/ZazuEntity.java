@@ -6,7 +6,11 @@ import io.github.ron1196.circleofcraft.quest.CharacterSpeech;
 import io.github.ron1196.circleofcraft.registry.EntityTypes;
 import io.github.ron1196.circleofcraft.registry.ModItems;
 import io.github.ron1196.circleofcraft.registry.ModSoundEvents;
+import java.util.EnumSet;
 import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -22,12 +26,19 @@ import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.control.FlyingMoveControl;
+import net.minecraft.world.entity.ai.control.MoveControl;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
+import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
@@ -52,6 +63,10 @@ public class ZazuEntity extends ModAnimal {
     public final AnimationState talkAnimationState = new AnimationState();
     public final AnimationState panicAnimationState = new AnimationState();
 
+    private final PathNavigation groundNavigation;
+    private final MoveControl groundControl;
+    private final FlyingPathNavigation flightNavigation;
+    private final FlyingMoveControl flightControl;
     private PanicGoal panicGoal;
     private int talkTick = TALK_COOLDOWN;
     private int talkPoseTicks;
@@ -60,6 +75,10 @@ public class ZazuEntity extends ModAnimal {
 
     public ZazuEntity(EntityType<? extends Animal> type, Level level) {
         super(type, level);
+        this.groundNavigation = this.getNavigation();
+        this.groundControl = this.getMoveControl();
+        this.flightNavigation = new FlyingPathNavigation(this, level);
+        this.flightControl = new FlyingMoveControl(this, 40, true);
     }
 
     @Override
@@ -84,12 +103,14 @@ public class ZazuEntity extends ModAnimal {
         this.goalSelector.addGoal(1, this.panicGoal);
         addTemptGoal(3, 1.0, Items.WHEAT_SEEDS, ModItems.CORN_KERNELS.get());
         this.goalSelector.addGoal(3, new ZazuLayEggGoal(this));
+        this.goalSelector.addGoal(4, new ShortFlightGoal());
     }
 
     public static AttributeSupplier.Builder createAttributes() {
         return ModAnimal.createLKAnimalAttributes()
                 .add(Attributes.MAX_HEALTH, 8.0)
-                .add(Attributes.MOVEMENT_SPEED, 0.25);
+                .add(Attributes.MOVEMENT_SPEED, 0.25)
+                .add(Attributes.FLYING_SPEED, 0.22);
     }
 
     @Override
@@ -100,7 +121,7 @@ public class ZazuEntity extends ModAnimal {
         }
 
         boolean airborne = isAirborne();
-        if (airborne) {
+        if (airborne && !this.isNoGravity()) {
             Vec3 movement = this.getDeltaMovement();
             if (movement.y < 0.0D) {
                 this.setDeltaMovement(movement.multiply(1.0D, 0.6D, 1.0D));
@@ -158,6 +179,15 @@ public class ZazuEntity extends ModAnimal {
     @Override
     public boolean causeFallDamage(float fallDistance, float multiplier, @NotNull DamageSource source) {
         return false;
+    }
+
+    @Override
+    public void addAdditionalSaveData(@NotNull CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        if (this.navigation == this.flightNavigation) {
+            // A reloaded bird glides down because its flight path is transient.
+            tag.remove("NoGravity");
+        }
     }
 
     @Override
@@ -220,5 +250,83 @@ public class ZazuEntity extends ModAnimal {
     @Override
     public AgeableMob getBreedOffspring(@NotNull ServerLevel level, @NotNull AgeableMob mate) {
         return EntityTypes.ZAZU.get().create(level);
+    }
+
+    private final class ShortFlightGoal extends Goal {
+        private static final int MAX_FLIGHT_TICKS = 120;
+        private static final int MIN_GROUND_TICKS = 160;
+
+        private int nextTakeoff = 80 + random.nextInt(80);
+        private int finishTick;
+        private Path route;
+
+        private ShortFlightGoal() {
+            this.setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (tickCount < this.nextTakeoff
+                    || !onGround()
+                    || isInWater()
+                    || isBaby()
+                    || isInLove()
+                    || isTalking()
+                    || level().getNearestPlayer(ZazuEntity.this, 4.0D) != null) {
+                return false;
+            }
+
+            this.nextTakeoff = tickCount + MIN_GROUND_TICKS + random.nextInt(120);
+            BlockPos origin = blockPosition();
+            for (int attempt = 0; attempt < 8; attempt++) {
+                int dx = random.nextInt(19) - 9;
+                int dz = random.nextInt(19) - 9;
+                BlockPos column = origin.offset(dx, 0, dz);
+                if (dx * dx + dz * dz < 36 || !level().hasChunkAt(column)) {
+                    continue;
+                }
+                BlockPos feet = level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
+                BlockPos floor = feet.below();
+                if (Math.abs(feet.getY() - origin.getY()) > 3
+                        || !level().getBlockState(floor).isFaceSturdy(level(), floor, Direction.UP)
+                        || !level().getFluidState(feet).isEmpty()) {
+                    continue;
+                }
+                // Leave room below the last waypoint for the descent.
+                this.route = flightNavigation.createPath(feet.above(3), 0);
+                if (this.route != null && this.route.canReach()) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        @Override
+        public void start() {
+            groundNavigation.stop();
+            navigation = flightNavigation;
+            moveControl = flightControl;
+            setNoGravity(true);
+            setDeltaMovement(Vec3.ZERO);
+            this.finishTick = tickCount + MAX_FLIGHT_TICKS;
+            flightNavigation.moveTo(this.route, 1.0D);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return tickCount < this.finishTick && !flightNavigation.isDone() && !isInWater() && !isTalking();
+        }
+
+        @Override
+        public void stop() {
+            flightNavigation.stop();
+            navigation = groundNavigation;
+            moveControl = groundControl;
+            setNoGravity(false);
+            setYya(0.0F);
+            setXRot(0.0F);
+            setDeltaMovement(Vec3.ZERO);
+            this.nextTakeoff = tickCount + MIN_GROUND_TICKS + random.nextInt(120);
+        }
     }
 }
