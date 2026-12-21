@@ -23,7 +23,7 @@ public class SimbaFishingGoal extends Goal {
     private static final int MAX_CATCH_TICKS = 20 * 20; // 20 seconds
     private static final int OUT_OF_WATER_GRACE_TICKS = 40; // 2s — survives FloatGoal bobs
     private static final double FISH_LAUNCH_VELOCITY = 0.3;
-    private static final double POUNCE_VELOCITY = 0.5;
+    private static final double POUNCE_VELOCITY = 0.25;
     private static final int PICKUP_DELAY_TICKS = 10;
 
     private static final ItemStack[] FISH_LOOT = {
@@ -60,9 +60,20 @@ public class SimbaFishingGoal extends Goal {
             ticksUntilCatch = randomCatchDelay();
         }
         outOfWaterGrace = OUT_OF_WATER_GRACE_TICKS;
+        simba.setWatchingWater(true);
         if (simba.getOwner() instanceof ServerPlayer owner) {
             ModCriteriaTriggers.SIMBA_IN_WATER.trigger(owner);
         }
+    }
+
+    @Override
+    public void stop() {
+        simba.setWatchingWater(false);
+    }
+
+    @Override
+    public boolean requiresUpdateEveryTick() {
+        return true;
     }
 
     @Override
@@ -86,6 +97,7 @@ public class SimbaFishingGoal extends Goal {
         fishItem.setPickUpDelay(PICKUP_DELAY_TICKS);
         fishItem.setDeltaMovement(0, FISH_LAUNCH_VELOCITY + simba.getRandom().nextFloat() / 3.0, 0);
         serverLevel.addFreshEntity(fishItem);
+        simba.playFishingScoop();
 
         simba.setDeltaMovement(simba.getDeltaMovement().x, POUNCE_VELOCITY, simba.getDeltaMovement().z);
         simba.hasImpulse = true;

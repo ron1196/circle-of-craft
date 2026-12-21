@@ -9,7 +9,9 @@ import io.github.ron1196.circleofcraft.item.AstralCharmItem;
 import io.github.ron1196.circleofcraft.menu.SimbaInventoryMenu;
 import io.github.ron1196.circleofcraft.network.PlayerDataSyncPacket;
 import io.github.ron1196.circleofcraft.registry.ModItems;
+import io.github.ron1196.circleofcraft.registry.ModSoundEvents;
 import io.github.ron1196.circleofcraft.util.ChatHelper;
+import java.util.List;
 import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -19,6 +21,8 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
@@ -44,15 +48,50 @@ import net.minecraft.world.level.portal.DimensionTransition;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.Animation;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class SimbaEntity extends TamableAnimal {
+public class SimbaEntity extends TamableAnimal implements GeoEntity {
 
     public static final String REGISTRY_NAME = "simba";
 
-    private static final EntityDataAccessor<Boolean> DATA_BABY =
-            SynchedEntityData.defineId(SimbaEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Three in-game days from cub to adult; feeding meat takes 10% off the remaining time each time. */
+    public static final int GROW_UP_TICKS = 72000;
+
+    private static final EntityDataAccessor<Float> DATA_GROWTH =
+            SynchedEntityData.defineId(SimbaEntity.class, EntityDataSerializers.FLOAT);
+    private static final float CUB_START_SCALE = 0.5F;
+    private static final float CUB_END_SCALE = 0.7F;
     private static final EntityDataAccessor<Boolean> DATA_HAS_CHARM =
             SynchedEntityData.defineId(SimbaEntity.class, EntityDataSerializers.BOOLEAN);
+
+    private static final String CUB_ANIMATION_PREFIX = "animation.simba_cub.";
+    private static final String ADULT_ANIMATION_PREFIX = "animation.simba_adult.";
+
+    // Clip ground speeds at render scale (adult / cub): walk 0.39 / 0.25 blocks/s, run 2.17 / 1.67 blocks/s.
+    // Walk plays at 2x. Cubs follow at about 2.2 blocks/s, with a correspondingly slower run cycle.
+    // AI ground speed is about 57.3 * (attribute * modifier)^2 blocks/s.
+    private static final double WALK_ANIMATION_RATE = 2.0;
+    private static final double ADULT_RUN_ANIMATION_RATE = 1.65;
+    private static final double CUB_RUN_ANIMATION_RATE = 1.33;
+    private static final double CUB_FOLLOW_SPEED_MODIFIER = 0.79;
+    private static final EntityDataAccessor<Boolean> DATA_WATCHING_WATER =
+            SynchedEntityData.defineId(SimbaEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final double ADULT_STROLL_SPEED_MODIFIER = 0.47;
+    private static final double CUB_STROLL_SPEED_MODIFIER = 0.37;
+    private static final double RUN_THRESHOLD_SQUARED = 0.075 * 0.075;
+    private static final float MAX_BODY_TURN_PER_TICK = 20.0F;
+    private static final float MAX_RUN_HEADING_ERROR = 50.0F;
+    private static final float TURN_STEP_ANIMATION_RATE = 0.85F;
+    private static final float MAX_RUNNING_HEAD_YAW = 25.0F;
+
+    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
     public final ItemStackHandler inventory = new ItemStackHandler(9);
 
@@ -62,6 +101,9 @@ public class SimbaEntity extends TamableAnimal {
         this.setCustomNameVisible(true);
         this.setPathfindingMalus(PathType.WATER, 0.0F);
         this.setPathfindingMalus(PathType.WATER_BORDER, 0.0F);
+        if (!level.isClientSide()) {
+            this.setAge(-GROW_UP_TICKS);
+        }
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -74,8 +116,9 @@ public class SimbaEntity extends TamableAnimal {
     @Override
     protected void defineSynchedData(@NotNull SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(DATA_BABY, false);
+        builder.define(DATA_GROWTH, 0.0F);
         builder.define(DATA_HAS_CHARM, false);
+        builder.define(DATA_WATCHING_WATER, false);
     }
 
     public boolean hasCharm() {
@@ -101,7 +144,13 @@ public class SimbaEntity extends TamableAnimal {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new SitWhenOrderedToGoal(this));
         this.goalSelector.addGoal(2, new SimbaAttackGoal(this));
-        this.goalSelector.addGoal(3, new FollowOwnerGoal(this, 1.0D, 10.0F, 2.0F));
+        this.goalSelector.addGoal(3, new FollowOwnerGoal(this, 1.0D, 10.0F, 2.0F) {
+            @Override
+            public void tick() {
+                super.tick();
+                SimbaEntity.this.getNavigation().setSpeedModifier(isBaby() ? CUB_FOLLOW_SPEED_MODIFIER : 1.0);
+            }
+        });
         this.goalSelector.addGoal(4, new SimbaFishingGoal(this));
         this.goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(6, new RandomLookAroundGoal(this));
@@ -113,12 +162,164 @@ public class SimbaEntity extends TamableAnimal {
     }
 
     @Override
-    public boolean isBaby() {
-        return this.entityData.get(DATA_BABY);
+    public void setBaby(boolean baby) {
+        setAge(baby ? -GROW_UP_TICKS : 0);
     }
 
-    public void setBaby(boolean baby) {
-        this.entityData.set(DATA_BABY, baby);
+    /** 0 for a newborn cub, rising to 1 as the cub reaches adulthood; synced because clients never see the age. */
+    public float growth() {
+        return isBaby() ? entityData.get(DATA_GROWTH) : 1.0F;
+    }
+
+    private void updateGrowth() {
+        float growth = isBaby() ? Math.max(0.0F, 1.0F - (float) -getAge() / GROW_UP_TICKS) : 1.0F;
+        if (Math.abs(growth - entityData.get(DATA_GROWTH)) > 0.005F) {
+            entityData.set(DATA_GROWTH, growth);
+        }
+    }
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        if (!level().isClientSide() && tickCount % 20 == 0) {
+            updateGrowth();
+        }
+    }
+
+    @Override
+    public float getAgeScale() {
+        return isBaby() ? CUB_START_SCALE + (CUB_END_SCALE - CUB_START_SCALE) * growth() : 1.0F;
+    }
+
+    @Override
+    public void onSyncedDataUpdated(@NotNull EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (DATA_GROWTH.equals(key)) {
+            refreshDimensions();
+        }
+    }
+
+    @Override
+    protected void ageBoundaryReached() {
+        super.ageBoundaryReached();
+        if (!level().isClientSide() && !isBaby()) {
+            playSound(ModSoundEvents.LION_ROAR.get(), 1.0F, 1.0F);
+            if (getOwner() instanceof Player owner) {
+                owner.sendSystemMessage(Component.literal("Simba has grown up!"));
+            }
+        }
+    }
+
+    public double strollSpeedModifier() {
+        return isBaby() ? CUB_STROLL_SPEED_MODIFIER : ADULT_STROLL_SPEED_MODIFIER;
+    }
+
+    @Override
+    protected float tickHeadTurn(float yaw, float movement) {
+        float previousBodyYaw = yBodyRot;
+        float animationMovement = super.tickHeadTurn(yaw, movement);
+        if (level().isClientSide()) {
+            double dx = getX() - xo;
+            double dz = getZ() - zo;
+            boolean running = dx * dx + dz * dz > RUN_THRESHOLD_SQUARED && !isInSittingPose() && !isWatchingWater();
+            // Use the travel heading during a run and keep vanilla look behavior at other speeds.
+            float targetYaw = running ? travelYaw(dx, dz) : yBodyRot;
+            yBodyRot = Mth.approachDegrees(previousBodyYaw, targetYaw, MAX_BODY_TURN_PER_TICK);
+            if (running) {
+                yHeadRot = Mth.rotateIfNecessary(yHeadRot, yBodyRot, MAX_RUNNING_HEAD_YAW);
+            }
+        }
+        return animationMovement;
+    }
+
+    private static float travelYaw(double dx, double dz) {
+        return (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90.0F;
+    }
+
+    @Override
+    public void registerControllers(@NotNull AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, "main", 5, state -> {
+            String prefix = clipPrefix();
+            double dx = getX() - xo;
+            double dz = getZ() - zo;
+            double speedSquared = dx * dx + dz * dz;
+            if (isInSittingPose()) {
+                state.getController().setAnimationSpeed(1.0);
+                return state.setAndContinue(RawAnimation.begin().thenLoop(prefix + "sit"));
+            }
+            if (isWatchingWater()) {
+                state.getController().setAnimationSpeed(1.0);
+                return state.setAndContinue(RawAnimation.begin().thenLoop(prefix + "watch_water"));
+            }
+            if (speedSquared > RUN_THRESHOLD_SQUARED
+                    && Mth.degreesDifferenceAbs(yBodyRot, travelYaw(dx, dz)) <= MAX_RUN_HEADING_ERROR) {
+                state.getController().setAnimationSpeed(isBaby() ? CUB_RUN_ANIMATION_RATE : ADULT_RUN_ANIMATION_RATE);
+                return state.setAndContinue(RawAnimation.begin().thenLoop(prefix + "run"));
+            }
+            if (speedSquared > 1.0E-6) {
+                state.getController().setAnimationSpeed(WALK_ANIMATION_RATE);
+                return state.setAndContinue(RawAnimation.begin().thenLoop(prefix + "walk"));
+            }
+            if (Mth.degreesDifferenceAbs(yBodyRot, yBodyRotO) > 1.5F) {
+                state.getController().setAnimationSpeed(TURN_STEP_ANIMATION_RATE);
+                return state.setAndContinue(RawAnimation.begin().thenLoop(prefix + "walk"));
+            }
+            state.getController().setAnimationSpeed(1.0);
+            return state.setAndContinue(RawAnimation.begin().thenLoop(prefix + "idle"));
+        }));
+        AnimationController<SimbaEntity> actions =
+                new AnimationController<>(this, "actions", 2, state -> PlayState.STOP);
+        for (String prefix : List.of(CUB_ANIMATION_PREFIX, ADULT_ANIMATION_PREFIX)) {
+            for (String action : List.of("attack", "sit_down", "stand_up", "nibble", "fish_scoop")) {
+                String clip = prefix + action;
+                actions.triggerableAnim(clip, playOnce(clip));
+            }
+        }
+        controllers.add(actions);
+    }
+
+    @Override
+    public boolean doHurtTarget(@NotNull Entity target) {
+        playAction("attack");
+        return super.doHurtTarget(target);
+    }
+
+    @Override
+    public void setInSittingPose(boolean sitting) {
+        boolean changed = sitting != isInSittingPose();
+        super.setInSittingPose(sitting);
+        if (changed && tickCount > 0 && !level().isClientSide()) {
+            playAction(sitting ? "sit_down" : "stand_up");
+        }
+    }
+
+    public boolean isWatchingWater() {
+        return entityData.get(DATA_WATCHING_WATER);
+    }
+
+    public void setWatchingWater(boolean watching) {
+        entityData.set(DATA_WATCHING_WATER, watching);
+    }
+
+    public void playFishingScoop() {
+        playAction("fish_scoop");
+    }
+
+    private void playAction(String clip) {
+        triggerAnim("actions", clipPrefix() + clip);
+    }
+
+    private static RawAnimation playOnce(String animation) {
+        return RawAnimation.begin().then(animation, Animation.LoopType.PLAY_ONCE);
+    }
+
+    private String clipPrefix() {
+        return isBaby() ? CUB_ANIMATION_PREFIX : ADULT_ANIMATION_PREFIX;
+    }
+
+    @Override
+    public @NotNull AnimatableInstanceCache getAnimatableInstanceCache() {
+        return geoCache;
     }
 
     @Override
@@ -170,6 +371,15 @@ public class SimbaEntity extends TamableAnimal {
                     return new SimbaInventoryMenu(containerId, inv, inventory);
                 }
             });
+            return InteractionResult.SUCCESS;
+        }
+
+        if (held.is(ItemTags.MEAT)) {
+            held.shrink(1);
+            if (isBaby()) {
+                ageUp(getSpeedUpSecondsWhenFeeding(-getAge()), true);
+            }
+            playAction("nibble");
             return InteractionResult.SUCCESS;
         }
 
@@ -230,7 +440,6 @@ public class SimbaEntity extends TamableAnimal {
     @Override
     public void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        tag.putBoolean("Baby", isBaby());
         tag.putBoolean("HasCharm", hasCharm());
         tag.put("Inventory", inventory.serializeNBT(this.registryAccess()));
     }
@@ -238,7 +447,14 @@ public class SimbaEntity extends TamableAnimal {
     @Override
     public void readAdditionalSaveData(@NotNull CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        setBaby(tag.getBoolean("Baby"));
+        // Saves made before growing up existed store a Baby flag instead of an age; a cub restarts its growth.
+        // Without either tag (e.g. /summon) the constructor's cub age stands.
+        if (tag.contains("Baby")) {
+            setBaby(tag.getBoolean("Baby"));
+        } else if (!tag.contains("Age")) {
+            setBaby(true);
+        }
+        updateGrowth();
         setHasCharm(tag.getBoolean("HasCharm"));
         if (tag.contains("Inventory")) inventory.deserializeNBT(this.registryAccess(), tag.getCompound("Inventory"));
     }
