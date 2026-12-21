@@ -112,6 +112,21 @@
       "circleofcraft:entity/zazu/zazu_hurt"
     ]
   },
+  "entity.zazu.talk": {
+    "subtitle": "subtitles.circleofcraft.entity.zazu.talk",
+    "sounds": [
+      "circleofcraft:entity/zazu/zazu_live"
+    ]
+  },
+  "entity.zazu.flap": {
+    "subtitle": "subtitles.circleofcraft.entity.zazu.flap",
+    "sounds": [
+      {
+        "name": "minecraft:entity.parrot.fly",
+        "type": "event"
+      }
+    ]
+  },
   "entity.crocodile.ambient": {
     "subtitle": "subtitles.circleofcraft.entity.crocodile.ambient",
     "sounds": [
