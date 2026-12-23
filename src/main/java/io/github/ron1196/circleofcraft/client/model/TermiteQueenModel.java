@@ -20,9 +20,7 @@ public class TermiteQueenModel extends DefaultedEntityGeoModel<TermiteQueenEntit
 
     @Override
     public void setCustomAnimations(
-            @NotNull TermiteQueenEntity queen,
-            long instanceId,
-            @NotNull AnimationState<TermiteQueenEntity> state) {
+            @NotNull TermiteQueenEntity queen, long instanceId, @NotNull AnimationState<TermiteQueenEntity> state) {
         if (queen.isDeadOrDying()) {
             tracking.remove(queen);
             return;
@@ -35,12 +33,13 @@ public class TermiteQueenModel extends DefaultedEntityGeoModel<TermiteQueenEntit
                 .get("main");
         if (look == null || head == null || controller == null || controller.getCurrentAnimation() == null) return;
 
-        boolean free = switch (controller.getCurrentAnimation().animation().name()) {
-            case "animation.termite_queen.idle",
-                    "animation.termite_queen.walk",
-                    "animation.termite_queen.combat_idle" -> true;
-            default -> false;
-        };
+        boolean free =
+                switch (controller.getCurrentAnimation().animation().name()) {
+                    case "animation.termite_queen.idle",
+                            "animation.termite_queen.walk",
+                            "animation.termite_queen.combat_idle" -> true;
+                    default -> false;
+                };
         var motion = tracking.computeIfAbsent(queen, ignored -> new TermiteQueenTracking());
         motion.update(
                 queen.tickCount + (double) state.getPartialTick(),

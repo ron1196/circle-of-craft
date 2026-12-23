@@ -15,6 +15,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
@@ -85,15 +86,17 @@ public class TermiteQueenGameTests {
 
         // Wait 5 ticks so the queen lands cleanly on the floor, then assign a live target.
         helper.runAfterDelay(5, () -> {
+            int nearbyBefore = countTermitesInArena(helper);
             queen.setTarget(target);
             helper.runAfterDelay(2, () -> {
                 helper.assertTrue(queen.isCombatIdle(), "Grounded queen with live target should sync combat idle");
                 helper.assertTrue(
-                        queen.getNearbyTermiteCount() == 0, "Worker must not spawn before summon second tap (+27)");
+                        countTermitesInArena(helper) == nearbyBefore,
+                        "Worker must not spawn before summon second tap (+27)");
             });
             helper.runAfterDelay(65, () -> {
                 helper.assertTrue(
-                        queen.getNearbyTermiteCount() >= 1,
+                        countTermitesInArena(helper) > nearbyBefore,
                         "Expected regular worker release after summon second tap (+27)");
                 queen.setTarget(null);
                 helper.runAfterDelay(2, () -> {
@@ -146,9 +149,13 @@ public class TermiteQueenGameTests {
         queen.hurt(helper.getLevel().damageSources().magic(), 500.0F);
         helper.assertTrue(queen.isDeadOrDying(), "Queen should be dead after lethal damage");
         helper.assertFalse(zira.isPassenger(), "Zira must dismount when queen dies");
-        helper.assertTrue(
-                zira.getHealth() < ziraHpBefore, "Zira must take dismount magic damage when queen dies");
+        helper.assertTrue(zira.getHealth() < ziraHpBefore, "Zira must take dismount magic damage when queen dies");
         helper.succeed();
+    }
+
+    private static int countTermitesInArena(GameTestHelper helper) {
+        AABB bounds = new AABB(helper.absolutePos(BlockPos.ZERO), helper.absolutePos(new BlockPos(5, 5, 5)));
+        return helper.getLevel().getEntitiesOfClass(TermiteEntity.class, bounds).size();
     }
 
     private static void placeFloor(GameTestHelper helper) {

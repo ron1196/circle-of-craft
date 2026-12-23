@@ -126,9 +126,8 @@ public class TermiteQueenEntity extends Monster implements GeoEntity {
 
     public int getSpawnCooldown() {
         int busyUntil = Math.max(Math.max(alertEndsAt, enragedEndsAt), biteEndsAt);
-        int remaining = tickCount < busyUntil
-                ? Math.max(spawnCooldown, busyUntil - tickCount + SUMMON_RELEASE)
-                : spawnCooldown;
+        int remaining =
+                tickCount < busyUntil ? Math.max(spawnCooldown, busyUntil - tickCount + SUMMON_RELEASE) : spawnCooldown;
         return isSummoning() ? remaining : Math.max(remaining, SUMMON_RELEASE);
     }
 

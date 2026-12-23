@@ -13,9 +13,7 @@ final class TermiteQueenTracking {
             if (dt == 0) return;
             double a = Math.exp(-dt / FEELER_TIME);
             double b = Math.exp(-dt / HEAD_TIME);
-            head = aim
-                    + (head - aim) * b
-                    + (feeler - aim) * FEELER_TIME / (HEAD_TIME - FEELER_TIME) * (b - a);
+            head = aim + (head - aim) * b + (feeler - aim) * FEELER_TIME / (HEAD_TIME - FEELER_TIME) * (b - a);
             feeler = aim + (feeler - aim) * a;
         }
     }
@@ -47,8 +45,7 @@ final class TermiteQueenTracking {
         yaw = Math.IEEEremainder(yaw, 360);
         double visibility = clamp((132 - Math.abs(yaw)) / 42, 0, 1);
         horizontal.follow(visibility * 19.5 * Math.tanh(yaw / 21), elapsed / 20);
-        vertical.follow(
-                visibility * (pitch > 0 ? 16 : 9) * Math.tanh(pitch / (pitch > 0 ? 17 : 11)), elapsed / 20);
+        vertical.follow(visibility * (pitch > 0 ? 16 : 9) * Math.tanh(pitch / (pitch > 0 ? 17 : 11)), elapsed / 20);
     }
 
     private double focus() {

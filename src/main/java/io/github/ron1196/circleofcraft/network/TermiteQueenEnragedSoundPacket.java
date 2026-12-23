@@ -40,8 +40,8 @@ public class TermiteQueenEnragedSoundPacket {
     }
 
     public void handle(Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(
-                () -> DistExecutor.unsafeRunWhenOn(
+        ctx.get()
+                .enqueueWork(() -> DistExecutor.unsafeRunWhenOn(
                         Dist.CLIENT, () -> () -> TermiteQueenSoundPlayer.playEnraged(this.entityId, this.cueId)));
         ctx.get().setPacketHandled(true);
     }

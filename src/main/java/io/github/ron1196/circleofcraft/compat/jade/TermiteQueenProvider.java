@@ -35,9 +35,8 @@ public enum TermiteQueenProvider implements IEntityComponentProvider, IServerDat
         tooltip.add(Component.translatable("jade.circleofcraft.termite_queen.hp", hpPct));
 
         CompoundTag data = accessor.getServerData();
-        int nearby = data.contains(NBT_NEARBY_MINIONS)
-                ? data.getInt(NBT_NEARBY_MINIONS)
-                : queen.getNearbyTermiteCount();
+        int nearby =
+                data.contains(NBT_NEARBY_MINIONS) ? data.getInt(NBT_NEARBY_MINIONS) : queen.getNearbyTermiteCount();
         tooltip.add(Component.translatable(
                 "jade.circleofcraft.termite_queen.minions", nearby, TermiteQueenEntity.MAX_NEARBY_TERMITES));
 
@@ -63,8 +62,9 @@ public enum TermiteQueenProvider implements IEntityComponentProvider, IServerDat
     public void appendServerData(@NotNull CompoundTag data, @NotNull EntityAccessor accessor) {
         if (accessor.getEntity() instanceof TermiteQueenEntity queen) {
             int nearby = queen.getNearbyTermiteCount();
-            boolean hasLiveTarget =
-                    queen.isAlive() && queen.getTarget() != null && queen.getTarget().isAlive();
+            boolean hasLiveTarget = queen.isAlive()
+                    && queen.getTarget() != null
+                    && queen.getTarget().isAlive();
             data.putInt(NBT_NEARBY_MINIONS, nearby);
             data.putBoolean(NBT_HAS_LIVE_TARGET, hasLiveTarget);
             if (hasLiveTarget && nearby < TermiteQueenEntity.MAX_NEARBY_TERMITES) {
