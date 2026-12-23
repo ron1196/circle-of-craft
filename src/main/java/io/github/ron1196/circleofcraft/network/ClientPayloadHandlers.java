@@ -1,5 +1,6 @@
 package io.github.ron1196.circleofcraft.network;
 
+import io.github.ron1196.circleofcraft.client.sound.TermiteQueenSoundPlayer;
 import io.github.ron1196.circleofcraft.network.LoginSyncPacket.QuestEntry;
 import io.github.ron1196.circleofcraft.quest.questline.QuestlineState;
 import net.minecraft.client.Minecraft;
@@ -56,6 +57,10 @@ final class ClientPayloadHandlers {
             mc.player.oSpinningEffectIntensity = mc.player.spinningEffectIntensity;
             mc.player.spinningEffectIntensity = intensity;
         }
+    }
+
+    static void handleTermiteQueenEnragedSound(TermiteQueenEnragedSoundPacket pkt) {
+        TermiteQueenSoundPlayer.playEnraged(pkt.entityId(), pkt.cueId());
     }
 
     private static void applyPlayerData(
