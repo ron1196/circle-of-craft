@@ -36,6 +36,8 @@ public class ModSoundEvents {
     // Zazu sounds
     public static final RegistryObject<SoundEvent> ZAZU_AMBIENT = register("entity.zazu.ambient");
     public static final RegistryObject<SoundEvent> ZAZU_HURT = register("entity.zazu.hurt");
+    public static final RegistryObject<SoundEvent> ZAZU_TALK = register("entity.zazu.talk");
+    public static final RegistryObject<SoundEvent> ZAZU_FLAP = register("entity.zazu.flap");
 
     // Crocodile sounds
     public static final RegistryObject<SoundEvent> CROCODILE_AMBIENT = register("entity.crocodile.ambient");

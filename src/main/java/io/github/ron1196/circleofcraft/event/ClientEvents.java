@@ -238,7 +238,7 @@ public class ClientEvents {
                 EntityTypes.ZAZU.get(),
                 ctx -> new AnimalRenderer<>(
                         ctx,
-                        new ZazuModel<>(ctx.bakeLayer(ZAZU_LAYER)),
+                        new ZazuModel(ctx.bakeLayer(ZAZU_LAYER)),
                         "zazu",
                         ZazuEntity.SHADOW_RADIUS,
                         ZazuEntity.BABY_SCALE));
