@@ -171,6 +171,24 @@
       "circleofcraft:entity/flamingo/flamingo_death"
     ]
   },
+  "entity.termite_queen.summon_tap": {
+    "subtitle": "subtitles.circleofcraft.entity.termite_queen.summon_tap",
+    "sounds": [
+      "circleofcraft:entity/termite_queen/summon_tap"
+    ]
+  },
+  "entity.termite_queen.summon_release": {
+    "subtitle": "subtitles.circleofcraft.entity.termite_queen.summon_release",
+    "sounds": [
+      "circleofcraft:entity/termite_queen/summon_release"
+    ]
+  },
+  "entity.termite_queen.enraged": {
+    "subtitle": "subtitles.circleofcraft.entity.termite_queen.enraged",
+    "sounds": [
+      "circleofcraft:entity/termite_queen/enraged"
+    ]
+  },
   "block.bongo_drum.hit": {
     "subtitle": "subtitles.circleofcraft.block.bongo_drum.hit",
     "sounds": [

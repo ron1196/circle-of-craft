@@ -2,19 +2,31 @@ package io.github.ron1196.circleofcraft.entity.hostile;
 
 import io.github.ron1196.circleofcraft.data.WorldData;
 import io.github.ron1196.circleofcraft.entity.npc.ZiraEntity;
+import io.github.ron1196.circleofcraft.network.Networking;
+import io.github.ron1196.circleofcraft.network.TermiteQueenEnragedSoundPacket;
 import io.github.ron1196.circleofcraft.quest.questline.OutlandsQuestline;
 import io.github.ron1196.circleofcraft.quest.stage.QuestTrigger;
 import io.github.ron1196.circleofcraft.registry.EntityTypes;
 import io.github.ron1196.circleofcraft.registry.ModItems;
+import io.github.ron1196.circleofcraft.registry.ModSoundEvents;
 import io.github.ron1196.circleofcraft.util.ChatHelper;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.BossEvent;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -25,6 +37,7 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
@@ -35,10 +48,23 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 public class TermiteQueenEntity extends Monster implements GeoEntity {
 
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("animation.termite_queen.idle");
+    private static final RawAnimation COMBAT_IDLE_ANIM =
+            RawAnimation.begin().thenLoop("animation.termite_queen.combat_idle");
     private static final RawAnimation WALK_ANIM = RawAnimation.begin().thenLoop("animation.termite_queen.walk");
     private static final RawAnimation ATTACK_ANIM = RawAnimation.begin().thenPlay("animation.termite_queen.attack");
+    private static final String SUMMON = "animation.termite_queen.summon";
+    private static final RawAnimation SUMMON_ANIM = RawAnimation.begin().thenPlay(SUMMON);
+    private static final String HURT = "animation.termite_queen.hurt";
+    private static final RawAnimation HURT_ANIM = RawAnimation.begin().thenPlay(HURT);
+    private static final String ALERT = "animation.termite_queen.alert";
+    private static final RawAnimation ALERT_ANIM = RawAnimation.begin().thenPlay(ALERT);
+    private static final String ENRAGED = "animation.termite_queen.enraged";
+    private static final RawAnimation ENRAGED_ANIM = RawAnimation.begin().thenPlay(ENRAGED);
     private static final RawAnimation DEATH_ANIM =
             RawAnimation.begin().thenPlayAndHold("animation.termite_queen.death");
+
+    private static final EntityDataAccessor<Boolean> DATA_COMBAT_IDLE =
+            SynchedEntityData.defineId(TermiteQueenEntity.class, EntityDataSerializers.BOOLEAN);
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
@@ -49,6 +75,24 @@ public class TermiteQueenEntity extends Monster implements GeoEntity {
     private static final float DAMAGE_PER_TERMITE = 6.0F;
     private static final int EXPERIENCE_REWARD = 500;
     private static final double MELEE_SPEED = 1.0;
+    private static final int TRANSITION_TICKS = 5;
+    // Leave room for the 16-tick collapse and a short hold before removal on tick 20.
+    private static final int DEATH_TRANSITION_TICKS = 2;
+    // The mandibles close 0.20 seconds into the attack, after the controller blends in.
+    private static final int BITE_DELAY_TICKS = TRANSITION_TICKS + 4;
+    // 1.50 s signal. The second of two taps releases a worker 1.10 s into the clip.
+    private static final int SUMMON_RELEASE = TRANSITION_TICKS + 22;
+    private static final int SUMMON_DURATION = TRANSITION_TICKS + 30;
+    private static final int HURT_TRANSITION_TICKS = 1;
+    private static final int HURT_DURATION = HURT_TRANSITION_TICKS + 8;
+    private static final int ALERT_TRANSITION_TICKS = 2;
+    private static final int ALERT_DURATION = ALERT_TRANSITION_TICKS + 22;
+    private static final int ALERT_RESET_TICKS = 60;
+    private static final float ENRAGE_THRESHOLD = 0.30F;
+    private static final int ENRAGED_TRANSITION_TICKS = 2;
+    private static final int ENRAGED_DURATION = ENRAGED_TRANSITION_TICKS + 36;
+    private static final String ENRAGED_TAG = "QueenEnragedShown";
+    private static final int BITE_DURATION = TRANSITION_TICKS + 14;
     private static final double WANDER_SPEED = 0.8;
     private static final float LOOK_DISTANCE = 8.0F;
     private static final double MAX_HEALTH = 150.0;
@@ -69,10 +113,37 @@ public class TermiteQueenEntity extends Monster implements GeoEntity {
             BossEvent.BossBarOverlay.PROGRESS);
 
     private int spawnCooldown;
+    private int summonEndsAt;
+    private int biteEndsAt;
+    private int hurtEndsAt;
+    private int alertEndsAt;
+    private int alertRearmAt;
+    private boolean enragedShown;
+    private int enragedEndsAt;
+    private boolean enragedSoundPending;
+    private int enragedSoundAt;
     private float termiteDamageAccumulator;
 
     public int getSpawnCooldown() {
-        return spawnCooldown;
+        int busyUntil = Math.max(Math.max(alertEndsAt, enragedEndsAt), biteEndsAt);
+        int remaining = tickCount < busyUntil
+                ? Math.max(spawnCooldown, busyUntil - tickCount + SUMMON_RELEASE)
+                : spawnCooldown;
+        return isSummoning() ? remaining : Math.max(remaining, SUMMON_RELEASE);
+    }
+
+    public int getNearbyTermiteCount() {
+        return this.level()
+                .getEntitiesOfClass(TermiteEntity.class, this.getBoundingBox().inflate(TERMITE_SEARCH_RADIUS))
+                .size();
+    }
+
+    public boolean isCombatIdle() {
+        return this.entityData.get(DATA_COMBAT_IDLE);
+    }
+
+    public boolean hasShownEnraged() {
+        return this.enragedShown;
     }
 
     public TermiteQueenEntity(EntityType<? extends Monster> type, Level level) {
@@ -81,9 +152,27 @@ public class TermiteQueenEntity extends Monster implements GeoEntity {
     }
 
     @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(DATA_COMBAT_IDLE, false);
+    }
+
+    @Override
+    public void addAdditionalSaveData(@NotNull CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putBoolean(ENRAGED_TAG, enragedShown);
+    }
+
+    @Override
+    public void readAdditionalSaveData(@NotNull CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        enragedShown = tag.getBoolean(ENRAGED_TAG);
+    }
+
+    @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(1, new MeleeAttackGoal(this, MELEE_SPEED, false));
+        this.goalSelector.addGoal(1, new BiteGoal());
         this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, WANDER_SPEED));
         this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, LOOK_DISTANCE));
         this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
@@ -93,7 +182,7 @@ public class TermiteQueenEntity extends Monster implements GeoEntity {
     }
 
     @Override
-    public MobType getMobType() {
+    public @NotNull MobType getMobType() {
         return MobType.ARTHROPOD;
     }
 
@@ -110,6 +199,20 @@ public class TermiteQueenEntity extends Monster implements GeoEntity {
                 spawnTermite(true);
                 termiteDamageAccumulator -= DAMAGE_PER_TERMITE;
             }
+            // A flinch can yield to a new action, but must never interrupt a bite, call or low-health display.
+            if (!isDeadOrDying()
+                    && tickCount >= hurtEndsAt
+                    && tickCount >= biteEndsAt
+                    && !isSummoning()
+                    && !isEnraging()) {
+                // Enraged opens with its own recoil. Avoid a second flinch on the same hit.
+                tickEnraged(getTarget());
+                if (isEnraging()) return result;
+                hurtEndsAt = tickCount + HURT_DURATION;
+                // Damage can break the warning. Let the shorter flinch finish before calling.
+                if (isAlerting()) alertEndsAt = hurtEndsAt;
+                triggerAnim("main", HURT);
+            }
         }
         return result;
     }
@@ -120,16 +223,139 @@ public class TermiteQueenEntity extends Monster implements GeoEntity {
         if (!this.level().isClientSide) {
             this.bossEvent.setProgress(this.getHealth() / this.getMaxHealth());
 
-            if (this.getTarget() != null && this.isAlive()) {
-                if (spawnCooldown <= 0) {
-                    spawnTermite(false);
+            // The target is server-side. Send just the stance to clients watching this queen.
+            LivingEntity target = getTarget();
+            this.entityData.set(DATA_COMBAT_IDLE, onGround() && target != null && target.isAlive());
+            tickAlert();
+            tickEnraged(target);
+            tickSummon();
+        }
+    }
+
+    private boolean isEnraging() {
+        return tickCount < enragedEndsAt;
+    }
+
+    private void tickEnraged(LivingEntity target) {
+        if (isDeadOrDying()) {
+            enragedSoundPending = false;
+            return;
+        }
+        if (!enragedShown
+                && getHealth() <= getMaxHealth() * ENRAGE_THRESHOLD
+                && target != null
+                && target.isAlive()
+                && onGround()
+                && tickCount >= biteEndsAt
+                && tickCount >= hurtEndsAt
+                && !isAlerting()
+                && !isSummoning()) {
+            // A single threat display. The jaw snaps have no hit check or damage.
+            enragedShown = true;
+            enragedEndsAt = tickCount + ENRAGED_DURATION;
+            enragedSoundPending = true;
+            enragedSoundAt = tickCount + ENRAGED_TRANSITION_TICKS;
+            triggerAnim("main", ENRAGED);
+        }
+        if (enragedSoundPending && tickCount >= enragedSoundAt) {
+            enragedSoundPending = false;
+            broadcastEnragedSound();
+        }
+        if (isEnraging()) getNavigation().stop();
+    }
+
+    private void broadcastEnragedSound() {
+        if (!isSilent() && !level().isClientSide && Networking.CHANNEL != null) {
+            Networking.CHANNEL.send(
+                    PacketDistributor.TRACKING_ENTITY.with(() -> this),
+                    new TermiteQueenEnragedSoundPacket(getId(), tickCount));
+        }
+    }
+
+    private boolean isAlerting() {
+        return tickCount < alertEndsAt;
+    }
+
+    private void tickAlert() {
+        if (isDeadOrDying()) return;
+        LivingEntity target = getTarget();
+        boolean liveTarget = target != null && target.isAlive();
+        if (liveTarget) {
+            // Treat target swaps and short breaks in pursuit as the same encounter.
+            boolean newEncounter = tickCount >= alertRearmAt;
+            alertRearmAt = tickCount + ALERT_RESET_TICKS + 1;
+            if (newEncounter
+                    && !isEnraging()
+                    && target instanceof Player
+                    && onGround()
+                    && tickCount >= biteEndsAt
+                    && tickCount >= hurtEndsAt
+                    && !isSummoning()
+                    && getSensing().hasLineOfSight(target)) {
+                alertEndsAt = tickCount + ALERT_DURATION;
+                triggerAnim("main", ALERT);
+            }
+        }
+        if (isAlerting()) {
+            getNavigation().stop();
+            if (liveTarget && getSensing().hasLineOfSight(target)) {
+                lookAt(target, 18.0F, 10.0F);
+            }
+        }
+    }
+
+    private boolean isSummoning() {
+        return tickCount < summonEndsAt;
+    }
+
+    private void tickSummon() {
+        if (spawnCooldown > 0) spawnCooldown--;
+        if (isDeadOrDying()) return;
+
+        if (isSummoning()) {
+            getNavigation().stop();
+            int elapsed = tickCount - (summonEndsAt - SUMMON_DURATION);
+            if (elapsed == SUMMON_RELEASE - 4 || elapsed == SUMMON_RELEASE) {
+                boolean release = elapsed == SUMMON_RELEASE;
+                playSound(
+                        release
+                                ? ModSoundEvents.TERMITE_QUEEN_SUMMON_RELEASE.get()
+                                : ModSoundEvents.TERMITE_QUEEN_SUMMON_TAP.get(),
+                        1.0F,
+                        1.0F);
+                double angle = Math.toRadians(yBodyRot);
+                kickUpDust(getX() - Math.sin(angle) * 2.3, getY(), getZ() + Math.cos(angle) * 2.3);
+                if (release) {
+                    if (getTarget() != null && getTarget().isAlive()) {
+                        spawnTermite(false);
+                    }
                     spawnCooldown = SPAWN_INTERVAL;
                 }
             }
-            if (spawnCooldown > 0) {
-                spawnCooldown--;
-            }
+            return;
         }
+
+        // Count down to the release itself so the Jade overlay tracks the worker.
+        if (isEnraging() || isAlerting() || spawnCooldown > SUMMON_RELEASE || tickCount < biteEndsAt || !onGround()) {
+            return;
+        }
+        if (getTarget() == null || !getTarget().isAlive()) return;
+        if (!hasRoomForTermite()) {
+            spawnCooldown = SPAWN_INTERVAL;
+            return;
+        }
+        getNavigation().stop();
+        spawnCooldown = SUMMON_RELEASE;
+        summonEndsAt = tickCount + SUMMON_DURATION;
+        triggerAnim("main", SUMMON);
+    }
+
+    private void kickUpDust(double x, double y, double z) {
+        if (!(level() instanceof ServerLevel server)) return;
+        var ground = server.getBlockState(BlockPos.containing(x, y - 0.1, z));
+        if (ground.isAir() || !ground.getFluidState().isEmpty()) return;
+        server.sendParticles(
+                new BlockParticleOption(ParticleTypes.BLOCK, ground), x, y + 0.04, z, 10, 0.16, 0.04, 0.16, 0.09);
     }
 
     @Override
@@ -145,6 +371,7 @@ public class TermiteQueenEntity extends Monster implements GeoEntity {
 
     @Override
     public void die(@NotNull DamageSource source) {
+        enragedSoundPending = false;
         if (!level().isClientSide() && level() instanceof ServerLevel serverLevel) {
             // Dismount and damage Zira
             for (Entity passenger : getPassengers()) {
@@ -171,11 +398,12 @@ public class TermiteQueenEntity extends Monster implements GeoEntity {
         super.die(source);
     }
 
+    private boolean hasRoomForTermite() {
+        return getNearbyTermiteCount() < MAX_NEARBY_TERMITES;
+    }
+
     private void spawnTermite(boolean exploding) {
-        int nearbyCount = this.level()
-                .getEntitiesOfClass(TermiteEntity.class, this.getBoundingBox().inflate(TERMITE_SEARCH_RADIUS))
-                .size();
-        if (nearbyCount >= MAX_NEARBY_TERMITES) return;
+        if (!hasRoomForTermite()) return;
 
         TermiteEntity termite = EntityTypes.TERMITE.get().create(this.level());
         if (termite == null) return;
@@ -189,7 +417,9 @@ public class TermiteQueenEntity extends Monster implements GeoEntity {
         if (this.getTarget() != null) {
             termite.setTarget(this.getTarget());
         }
-        this.level().addFreshEntity(termite);
+        if (this.level().addFreshEntity(termite) && !exploding) {
+            kickUpDust(termite.getX(), termite.getY(), termite.getZ());
+        }
     }
 
     @Override
@@ -234,24 +464,100 @@ public class TermiteQueenEntity extends Monster implements GeoEntity {
 
     @Override
     public void registerControllers(@NotNull AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "main", 5, this::mainController)
-                .triggerableAnim("animation.termite_queen.attack", ATTACK_ANIM));
+        controllers.add(new AnimationController<>(this, "main", TRANSITION_TICKS, this::mainController)
+                .triggerableAnim("animation.termite_queen.attack", ATTACK_ANIM)
+                .triggerableAnim(SUMMON, SUMMON_ANIM)
+                .triggerableAnim(HURT, HURT_ANIM)
+                .triggerableAnim(ALERT, ALERT_ANIM)
+                .triggerableAnim(ENRAGED, ENRAGED_ANIM)
+                .receiveTriggeredAnimations());
     }
 
     private PlayState mainController(@NotNull AnimationState<TermiteQueenEntity> state) {
-        if (this.dead) {
+        var controller = state.getController();
+        boolean dying = isDeadOrDying();
+        if (controller.isPlayingTriggeredAnimation()) {
+            var active = controller.getTriggeredAnimation();
+            int transition = TRANSITION_TICKS;
+            if (active == HURT_ANIM) transition = HURT_TRANSITION_TICKS;
+            if (active == ALERT_ANIM) transition = ALERT_TRANSITION_TICKS;
+            if (active == ENRAGED_ANIM) transition = ENRAGED_TRANSITION_TICKS;
+            controller.transitionLength(transition);
+            // STOP clears the current action. GeckoLib then calls this handler again in the same frame.
+            return dying ? PlayState.STOP : PlayState.CONTINUE;
+        }
+        controller.transitionLength(dying ? DEATH_TRANSITION_TICKS : TRANSITION_TICKS);
+        if (dying) {
             return state.setAndContinue(DEATH_ANIM);
         }
         if (state.isMoving()) {
             return state.setAndContinue(WALK_ANIM);
         }
-        return state.setAndContinue(IDLE_ANIM);
+        return state.setAndContinue(this.entityData.get(DATA_COMBAT_IDLE) ? COMBAT_IDLE_ANIM : IDLE_ANIM);
     }
 
-    @Override
-    public boolean doHurtTarget(@NotNull Entity target) {
-        triggerAnim("main", "animation.termite_queen.attack");
-        return super.doHurtTarget(target);
+    private final class BiteGoal extends MeleeAttackGoal {
+        private LivingEntity biteTarget;
+        private int contactTick;
+        private int nextBiteTick;
+
+        private BiteGoal() {
+            super(TermiteQueenEntity.this, MELEE_SPEED, false);
+        }
+
+        @Override
+        public boolean canUse() {
+            return !isEnraging() && !isAlerting() && !isSummoning() && super.canUse();
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            if (isEnraging() || isAlerting() || isSummoning()) return false;
+            // Reaching the end of the path during the windup must not cancel a stationary bite.
+            if (biteTarget != null) {
+                return biteTarget == getTarget() && biteTarget.isAlive() && canAttack(biteTarget);
+            }
+            return super.canContinueToUse();
+        }
+
+        @Override
+        protected void checkAndPerformAttack(@NotNull LivingEntity target, double distanceSqr) {
+            if (biteTarget != null) {
+                if (tickCount < contactTick) return;
+                LivingEntity original = biteTarget;
+                biteTarget = null;
+                if (tickCount == contactTick && target == original && canBite(target, distanceSqr)) {
+                    swing(InteractionHand.MAIN_HAND);
+                    doHurtTarget(target);
+                }
+                return;
+            }
+
+            // MeleeAttackGoal resets its own cooldown on path restarts.
+            if (isEnraging() || isAlerting() || isSummoning()) return;
+            if (tickCount >= nextBiteTick && isTimeToAttack() && canBite(target, distanceSqr)) {
+                biteEndsAt = tickCount + BITE_DURATION;
+                resetAttackCooldown();
+                nextBiteTick = tickCount + getAttackInterval();
+                biteTarget = target;
+                contactTick = tickCount + BITE_DELAY_TICKS;
+                triggerAnim("main", "animation.termite_queen.attack");
+            }
+        }
+
+        private boolean canBite(LivingEntity target, double distanceSqr) {
+            return isAlive()
+                    && target.isAlive()
+                    && canAttack(target)
+                    && distanceSqr <= getAttackReachSqr(target)
+                    && getSensing().hasLineOfSight(target);
+        }
+
+        @Override
+        public void stop() {
+            biteTarget = null;
+            super.stop();
+        }
     }
 
     @Override

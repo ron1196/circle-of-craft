@@ -7,7 +7,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 public class Networking {
 
-    private static final String PROTOCOL_VERSION = "4";
+    private static final String PROTOCOL_VERSION = "5";
     public static SimpleChannel CHANNEL;
 
     private static int packetId = 0;
@@ -63,6 +63,12 @@ public class Networking {
                 .encoder(PortalOverlayPacket::encode)
                 .decoder(PortalOverlayPacket::new)
                 .consumerMainThread(PortalOverlayPacket::handle)
+                .add();
+
+        CHANNEL.messageBuilder(TermiteQueenEnragedSoundPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(TermiteQueenEnragedSoundPacket::encode)
+                .decoder(TermiteQueenEnragedSoundPacket::new)
+                .consumerMainThread(TermiteQueenEnragedSoundPacket::handle)
                 .add();
     }
 }

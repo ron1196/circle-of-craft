@@ -248,6 +248,9 @@
   "item.circleofcraft.crocodile_spawn_egg": "Crocodile Spawn Egg",
   "item.circleofcraft.termite_spawn_egg": "Termite Spawn Egg",
   "item.circleofcraft.termite_queen_spawn_egg": "Termite Queen Spawn Egg",
+  "subtitles.circleofcraft.entity.termite_queen.summon_tap": "Termite Queen taps",
+  "subtitles.circleofcraft.entity.termite_queen.summon_release": "Termite Queen calls the swarm",
+  "subtitles.circleofcraft.entity.termite_queen.enraged": "Termite Queen rattles and snaps",
 
   "item.circleofcraft.outlands_helmet": "Outlands Helmet",
   "item.circleofcraft.ticket_lion_head": "Ticket Lion Head",

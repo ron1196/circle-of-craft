@@ -13,7 +13,7 @@ public class TermiteQueenRenderer extends GeoEntityRenderer<TermiteQueenEntity> 
     }
 
     @Override
-    public float getMotionAnimThreshold(TermiteQueenEntity animatable) {
+    public float getMotionAnimThreshold(@NotNull TermiteQueenEntity animatable) {
         return 0.001f;
     }
 

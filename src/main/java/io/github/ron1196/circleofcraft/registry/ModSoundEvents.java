@@ -54,6 +54,14 @@ public class ModSoundEvents {
     public static final RegistryObject<SoundEvent> FLAMINGO_HURT = register("entity.flamingo.hurt");
     public static final RegistryObject<SoundEvent> FLAMINGO_DEATH = register("entity.flamingo.death");
 
+    // Termite Queen sounds
+    public static final RegistryObject<SoundEvent> TERMITE_QUEEN_SUMMON_TAP =
+            register("entity.termite_queen.summon_tap");
+    public static final RegistryObject<SoundEvent> TERMITE_QUEEN_SUMMON_RELEASE =
+            register("entity.termite_queen.summon_release");
+    public static final RegistryObject<SoundEvent> TERMITE_QUEEN_ENRAGED =
+            register("entity.termite_queen.enraged");
+
     // Block sounds
     public static final RegistryObject<SoundEvent> BONGO_DRUM_HIT = register("block.bongo_drum.hit");
 
