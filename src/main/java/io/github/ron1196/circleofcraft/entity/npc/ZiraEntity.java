@@ -29,6 +29,7 @@ import net.minecraft.world.BossEvent;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -59,6 +60,41 @@ public class ZiraEntity extends Monster {
     private static final int REMOUNT_CHECK_INTERVAL = 20;
 
     private final NpcBehavior questBehavior = new NpcBehavior(this, 16, this::onQuestCheck);
+
+    private static final byte ZIRA_TALK = 91;
+    private static final byte ZIRA_ROAR = 92;
+    private static final byte ZIRA_SWIPE = 93;
+    private int talkStart = -1000;
+    private int roarStart = -1000;
+    private int swipeStart = -1000;
+
+    @Override
+    public void handleEntityEvent(byte event) {
+        switch (event) {
+            case ZIRA_TALK -> talkStart = tickCount;
+            case ZIRA_ROAR -> roarStart = tickCount;
+            case ZIRA_SWIPE -> swipeStart = tickCount;
+            default -> super.handleEntityEvent(event);
+        }
+    }
+
+    public int talkStart() {
+        return talkStart;
+    }
+
+    public int roarStart() {
+        return roarStart;
+    }
+
+    public int swipeStart() {
+        return swipeStart;
+    }
+
+    @Override
+    public boolean doHurtTarget(@NotNull Entity target) {
+        level().broadcastEntityEvent(this, ZIRA_SWIPE);
+        return super.doHurtTarget(target);
+    }
 
     private boolean lowHpRage = false;
     private int remountTimer = 0;
@@ -139,6 +175,7 @@ public class ZiraEntity extends Monster {
             tryRemountQueen();
             if (!lowHpRage && getHealth() <= 120F && !isPassenger()) {
                 lowHpRage = true;
+                level().broadcastEntityEvent(this, ZIRA_ROAR);
                 ChatHelper.broadcastNpcMessage(level(), "Zira", "Outlanders! FINISH THIS WRETCHED FOOL!");
                 spawnOutlandersWithLightning();
             }
@@ -214,6 +251,7 @@ public class ZiraEntity extends Monster {
         if (questBehavior.isOnCooldown()) return InteractionResult.SUCCESS;
 
         questBehavior.startCooldown(40);
+        level().broadcastEntityEvent(this, ZIRA_TALK);
         Stage stage = ctx.stage(OutlandsQuestline.QUEST_ID, Stage.class);
 
         // Tree occupation — special 3-part dialogue
