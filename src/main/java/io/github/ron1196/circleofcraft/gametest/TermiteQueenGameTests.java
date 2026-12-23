@@ -78,6 +78,7 @@ public class TermiteQueenGameTests {
         placeFloor(helper);
         TermiteQueenEntity queen = helper.spawn(EntityTypes.TERMITE_QUEEN.get(), CENTER);
         queen.setNoAi(true);
+        queen.setOnGround(true);
         ZebraEntity target = helper.spawn(EntityTypes.ZEBRA.get(), new BlockPos(4, 2, 4));
         target.setNoAi(true);
         target.setInvulnerable(true);
@@ -110,10 +111,12 @@ public class TermiteQueenGameTests {
     public void enragedTriggersOnceAtThresholdAndPersistsInNbt(GameTestHelper helper) {
         placeFloor(helper);
         TermiteQueenEntity queen = helper.spawn(EntityTypes.TERMITE_QUEEN.get(), CENTER);
+        queen.setNoAi(true);
+        queen.setOnGround(true);
         ZebraEntity target = helper.spawn(EntityTypes.ZEBRA.get(), new BlockPos(4, 2, 4));
         target.setNoAi(true);
 
-        helper.runAfterDelay(5, () -> {
+        helper.runAfterDelay(2, () -> {
             queen.setTarget(target);
             helper.assertFalse(queen.hasShownEnraged(), "Enraged must not trigger above 30% HP");
 
