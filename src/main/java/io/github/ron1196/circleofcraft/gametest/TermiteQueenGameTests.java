@@ -52,7 +52,7 @@ public class TermiteQueenGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY, timeoutTicks = 40)
+    @GameTest(template = EMPTY, batch = "tq_damage", timeoutTicks = 40)
     public void termiteDamageIgnoredAndSixHpSpawnsExplodingWorker(GameTestHelper helper) {
         placeFloor(helper);
         TermiteQueenEntity queen = helper.spawn(EntityTypes.TERMITE_QUEEN.get(), CENTER);
@@ -73,7 +73,7 @@ public class TermiteQueenGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY, timeoutTicks = 80)
+    @GameTest(template = EMPTY, batch = "tq_summon", timeoutTicks = 80)
     public void combatIdleSyncsAndSummonReleasesOnSecondTap(GameTestHelper helper) {
         placeFloor(helper);
         TermiteQueenEntity queen = helper.spawn(EntityTypes.TERMITE_QUEEN.get(), CENTER);
@@ -107,7 +107,7 @@ public class TermiteQueenGameTests {
         });
     }
 
-    @GameTest(template = EMPTY, timeoutTicks = 80)
+    @GameTest(template = EMPTY, batch = "tq_enraged", timeoutTicks = 80)
     public void enragedTriggersOnceAtThresholdAndPersistsInNbt(GameTestHelper helper) {
         placeFloor(helper);
         TermiteQueenEntity queen = helper.spawn(EntityTypes.TERMITE_QUEEN.get(), CENTER);
