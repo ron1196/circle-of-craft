@@ -21,6 +21,10 @@ public final class Networking {
         registrar.playToClient(FlatulencePacket.TYPE, FlatulencePacket.STREAM_CODEC, Networking::handleFlatulence);
         registrar.playToClient(
                 PortalOverlayPacket.TYPE, PortalOverlayPacket.STREAM_CODEC, Networking::handlePortalOverlay);
+        registrar.playToClient(
+                TermiteQueenEnragedSoundPacket.TYPE,
+                TermiteQueenEnragedSoundPacket.STREAM_CODEC,
+                Networking::handleTermiteQueenEnragedSound);
     }
 
     private static void handleSimbaSit(final SimbaSitPacket pkt, final IPayloadContext context) {
@@ -60,6 +64,11 @@ public final class Networking {
 
     private static void handlePortalOverlay(final PortalOverlayPacket pkt, final IPayloadContext context) {
         context.enqueueWork(() -> ClientPayloadHandlers.handlePortalOverlay(pkt));
+    }
+
+    private static void handleTermiteQueenEnragedSound(
+            final TermiteQueenEnragedSoundPacket pkt, final IPayloadContext context) {
+        context.enqueueWork(() -> ClientPayloadHandlers.handleTermiteQueenEnragedSound(pkt));
     }
 
     private Networking() {}

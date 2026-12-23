@@ -1,5 +1,7 @@
 # The Lion King Mod — NeoForge 1.21.1
 
+> **Agent Instructions Sync:** This file is paired with [`AGENTS.md`](AGENTS.md) and [`GEMINI.md`](GEMINI.md). Always read and follow both `CLAUDE.md` and `AGENTS.md`, and keep all three files referencing each other when updating agent instructions.
+
 ## Quick Reference
 
 - **Mod ID:** `circleofcraft`
