@@ -15,7 +15,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.phys.AABB;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
@@ -74,10 +73,11 @@ public class TermiteQueenGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY, timeoutTicks = 120)
+    @GameTest(template = EMPTY, timeoutTicks = 80)
     public void combatIdleSyncsAndSummonReleasesOnSecondTap(GameTestHelper helper) {
         placeFloor(helper);
         TermiteQueenEntity queen = helper.spawn(EntityTypes.TERMITE_QUEEN.get(), CENTER);
+        queen.setNoAi(true);
         ZebraEntity target = helper.spawn(EntityTypes.ZEBRA.get(), new BlockPos(4, 2, 4));
         target.setNoAi(true);
         target.setInvulnerable(true);
@@ -86,17 +86,16 @@ public class TermiteQueenGameTests {
 
         // Wait 5 ticks so the queen lands cleanly on the floor, then assign a live target.
         helper.runAfterDelay(5, () -> {
-            int nearbyBefore = countTermitesInArena(helper);
             queen.setTarget(target);
             helper.runAfterDelay(2, () -> {
                 helper.assertTrue(queen.isCombatIdle(), "Grounded queen with live target should sync combat idle");
                 helper.assertTrue(
-                        countTermitesInArena(helper) == nearbyBefore,
+                        countWorkersTargeting(helper, queen, target) == 0,
                         "Worker must not spawn before summon second tap (+27)");
             });
-            helper.runAfterDelay(65, () -> {
+            helper.runAfterDelay(35, () -> {
                 helper.assertTrue(
-                        countTermitesInArena(helper) > nearbyBefore,
+                        countWorkersTargeting(helper, queen, target) >= 1,
                         "Expected regular worker release after summon second tap (+27)");
                 queen.setTarget(null);
                 helper.runAfterDelay(2, () -> {
@@ -153,9 +152,11 @@ public class TermiteQueenGameTests {
         helper.succeed();
     }
 
-    private static int countTermitesInArena(GameTestHelper helper) {
-        AABB bounds = new AABB(helper.absolutePos(BlockPos.ZERO), helper.absolutePos(new BlockPos(5, 5, 5)));
-        return helper.getLevel().getEntitiesOfClass(TermiteEntity.class, bounds).size();
+    private static int countWorkersTargeting(GameTestHelper helper, TermiteQueenEntity queen, ZebraEntity target) {
+        return helper.getLevel()
+                .getEntitiesOfClass(
+                        TermiteEntity.class, queen.getBoundingBox().inflate(12.0), t -> t.getTarget() == target)
+                .size();
     }
 
     private static void placeFloor(GameTestHelper helper) {
