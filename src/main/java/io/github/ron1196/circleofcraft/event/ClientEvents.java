@@ -161,7 +161,7 @@ public class ClientEvents {
         // NPC layers (proper models ported from original mod)
         event.registerLayerDefinition(TIMON_LAYER, TimonModel::createBodyLayer);
         event.registerLayerDefinition(PUMBAA_LAYER, PumbaaModel::createBodyLayer);
-        event.registerLayerDefinition(ZIRA_LAYER, NpcLionModel::createManelessBodyLayer);
+        event.registerLayerDefinition(ZIRA_LAYER, ZiraModel::createBodyLayer);
 
         // Ticket Lion (lion mesh)
         event.registerLayerDefinition(TICKET_LION_LAYER, LionModel::createBodyLayer);
@@ -318,8 +318,12 @@ public class ClientEvents {
         event.registerEntityRenderer(EntityTypes.SCAR.get(), ScarRenderer::new);
         event.registerEntityRenderer(
                 EntityTypes.ZIRA.get(),
-                ctx -> new NpcRenderer(
-                        ctx, new NpcLionModel(ctx.bakeLayer(ZIRA_LAYER)), ZiraEntity.REGISTRY_NAME, 0.5F));
+                ctx -> new NpcRenderer(ctx, new ZiraModel(ctx.bakeLayer(ZIRA_LAYER)), ZiraEntity.REGISTRY_NAME, 0.5F) {
+                    @Override
+                    protected float getFlipDegrees(@NotNull net.minecraft.world.entity.Mob entity) {
+                        return 0.0F;
+                    }
+                });
 
         // Ticket Lion
         event.registerEntityRenderer(
