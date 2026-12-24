@@ -11,6 +11,7 @@ import io.github.ron1196.circleofcraft.util.ChatHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -19,19 +20,37 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
-public class TimonEntity extends PathfinderMob {
+public class TimonEntity extends PathfinderMob implements TimonGesture {
 
     public static final String REGISTRY_NAME = "timon";
 
     private static final int DEFAULT_COOLDOWN_TICKS = 120;
+    private static final int SCARED_COOLDOWN_TICKS = 100;
+    private static final int AMBIENT_MIN_TICKS = 140;
+    private static final int AMBIENT_RANGE_TICKS = 180;
+    private static final double HOSTILE_ALERT_RADIUS = 6.0D;
+    private static final double SOCIAL_LAUGH_RADIUS = 8.0D;
+    private static final float FALL_LAND_MIN_DISTANCE = 0.85F;
 
     private final NpcBehavior questBehavior = new NpcBehavior(this, 30, null);
     private boolean hasGivenFirstBugs = false;
+
+    // Client-side gesture playback state
+    private byte currentGesture;
+    private int gestureStart;
+
+    // Server-side animation trigger timers
+    private int nextAmbientGestureTick = 80;
+    private int nextScaredTick = 0;
+    private boolean wasOnGround = true;
+    private float peakFallDistance = 0.0F;
 
     public TimonEntity(EntityType<? extends TimonEntity> type, Level level) {
         super(type, level);
@@ -59,7 +78,46 @@ public class TimonEntity extends PathfinderMob {
     }
 
     @Override
+    public void handleEntityEvent(byte event) {
+        if (event >= TimonGesture.TALK && event <= TimonGesture.SIT) {
+            currentGesture = event;
+            gestureStart = tickCount;
+        } else {
+            super.handleEntityEvent(event);
+        }
+    }
+
+    @Override
+    public byte timonGesture() {
+        return currentGesture;
+    }
+
+    @Override
+    public int timonGestureTick() {
+        return gestureStart;
+    }
+
+    public void triggerGesture(byte gesture) {
+        if (!level().isClientSide()) {
+            level().broadcastEntityEvent(this, gesture);
+            nextAmbientGestureTick = Math.max(nextAmbientGestureTick, tickCount + 90);
+        }
+    }
+
+    @Override
+    protected void jumpFromGround() {
+        super.jumpFromGround();
+        if (!level().isClientSide() && !isInWater()) {
+            triggerGesture(TimonGesture.JUMP);
+        }
+    }
+
+    @Override
     public boolean hurt(@NotNull DamageSource source, float amount) {
+        if (!level().isClientSide() && source.getEntity() != null && tickCount >= nextScaredTick) {
+            nextScaredTick = tickCount + SCARED_COOLDOWN_TICKS;
+            triggerGesture(TimonGesture.SCARED);
+        }
         return false; // Invulnerable NPC
     }
 
@@ -67,6 +125,74 @@ public class TimonEntity extends PathfinderMob {
     public void tick() {
         super.tick();
         questBehavior.tick();
+        if (!level().isClientSide()) {
+            tickAnimationTriggers();
+        }
+    }
+
+    private void tickAnimationTriggers() {
+        // Detect landing after a drop for Fall / Land
+        if (!onGround()) {
+            if (!isInWater()) {
+                peakFallDistance = Math.max(peakFallDistance, this.fallDistance);
+            } else {
+                peakFallDistance = 0.0F;
+            }
+        } else {
+            if (!wasOnGround && peakFallDistance >= FALL_LAND_MIN_DISTANCE && !isInWater()) {
+                triggerGesture(TimonGesture.FALL_LAND);
+            }
+            peakFallDistance = 0.0F;
+        }
+        wasOnGround = onGround();
+
+        if (!onGround() || isInWater()) {
+            return;
+        }
+
+        // Startled recoil when a hostile mob approaches closely
+        if (tickCount % 20 == 0 && tickCount >= nextScaredTick) {
+            boolean hostileNearby = !level().getEntitiesOfClass(
+                            Monster.class, getBoundingBox().inflate(HOSTILE_ALERT_RADIUS), Monster::isAlive)
+                    .isEmpty();
+            if (hostileNearby) {
+                nextScaredTick = tickCount + SCARED_COOLDOWN_TICKS;
+                triggerGesture(TimonGesture.SCARED);
+                return;
+            }
+        }
+
+        // Ambient idle gestures when standing still
+        if (tickCount >= nextAmbientGestureTick
+                && getNavigation().isDone()
+                && getDeltaMovement().horizontalDistanceSqr() < 0.0005D) {
+            nextAmbientGestureTick = tickCount + AMBIENT_MIN_TICKS + random.nextInt(AMBIENT_RANGE_TICKS);
+            triggerGesture(pickAmbientGesture());
+        }
+    }
+
+    private byte pickAmbientGesture() {
+        BlockState below = level().getBlockState(getBlockPosBelowThatAffectsMyMovement());
+        boolean canDig = below.is(BlockTags.DIRT) || below.is(BlockTags.SAND);
+        boolean friendNearby = level().getNearestPlayer(this, SOCIAL_LAUGH_RADIUS) != null
+                || !level().getEntitiesOfClass(
+                                PumbaaEntity.class, getBoundingBox().inflate(SOCIAL_LAUGH_RADIUS))
+                        .isEmpty();
+
+        int roll = random.nextInt(100);
+        if (roll < 25) {
+            return TimonGesture.LOOK_AROUND;
+        } else if (roll < 45) {
+            return TimonGesture.EAT_BUG;
+        } else if (roll < 62 && canDig) {
+            return TimonGesture.DIG;
+        } else if (roll < 78) {
+            return TimonGesture.SIT;
+        } else if (roll < 90 && friendNearby) {
+            return TimonGesture.LAUGH;
+        } else {
+            return TimonGesture.SHRUG;
+        }
     }
 
     @Override
@@ -123,6 +249,7 @@ public class TimonEntity extends PathfinderMob {
             }
             if (rafikiStage == RafikiQuestline.Stage.COLLECT_BUGS) {
                 questBehavior.startCooldown(RALLY_COOLDOWN_TICKS);
+                triggerGesture(random.nextInt(3) == 0 ? TimonGesture.SHRUG : TimonGesture.TALK);
                 CharacterSpeech.sendSpeech(player, CharacterSpeech.TIMON_WAITING_BUGS);
                 return InteractionResult.SUCCESS;
             }
@@ -141,12 +268,14 @@ public class TimonEntity extends PathfinderMob {
                 case 2 -> player.addItem(new ItemStack(ModItems.AMULET.get(), 1));
                 case 3 -> player.giveExperiencePoints(50);
             }
+            triggerGesture(TimonGesture.TRADE);
             hasGivenFirstBugs = true;
             ChatHelper.sendNpcMessage(
                     player, "Timon", "Slimy yet satisfying, am I right? Here's a little somethin' for ya, kid!");
             return InteractionResult.SUCCESS;
         }
 
+        triggerGesture(random.nextInt(3) == 0 ? TimonGesture.SHRUG : TimonGesture.TALK);
         CharacterSpeech.sendSpeech(player, hasGivenFirstBugs ? CharacterSpeech.MORE_BUGS : CharacterSpeech.BUGS);
         return InteractionResult.SUCCESS;
     }
@@ -157,6 +286,9 @@ public class TimonEntity extends PathfinderMob {
 
         if (talkIndex < RALLY_INTRO_DIALOGUE.length) {
             ChatHelper.sendNpcMessage(player, RALLY_INTRO_DIALOGUE[talkIndex][0], RALLY_INTRO_DIALOGUE[talkIndex][1]);
+            if ("Timon".equals(RALLY_INTRO_DIALOGUE[talkIndex][0])) {
+                triggerGesture(talkIndex == 0 ? TimonGesture.SCARED : TimonGesture.SHRUG);
+            }
             worldData.incrementTimonRafikiTalkCount();
         }
 
