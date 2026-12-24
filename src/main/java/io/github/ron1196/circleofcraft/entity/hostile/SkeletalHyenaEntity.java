@@ -1,7 +1,9 @@
 package io.github.ron1196.circleofcraft.entity.hostile;
 
+import io.github.ron1196.circleofcraft.data.ModCriteriaTriggers;
+import io.github.ron1196.circleofcraft.entity.HyenaAppearance;
 import io.github.ron1196.circleofcraft.registry.ModBlocks;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
@@ -65,10 +67,11 @@ public class SkeletalHyenaEntity extends Monster {
         super.dropCustomDeathLoot(source, looting, recentlyHit);
         if (this.random.nextInt(20) <= looting) {
             ItemStack head = new ItemStack(ModBlocks.HYENA_HEAD.get());
-            CompoundTag blockEntityTag = new CompoundTag();
-            blockEntityTag.putInt("HyenaType", 3); // skeletal variant
-            head.getOrCreateTag().put("BlockEntityTag", blockEntityTag);
+            HyenaAppearance.skeletal(getUUID()).applyTo(head);
             this.spawnAtLocation(head);
+            if (source.getEntity() instanceof ServerPlayer player) {
+                ModCriteriaTriggers.BEHEAD_HYENA.trigger(player);
+            }
         }
     }
 }

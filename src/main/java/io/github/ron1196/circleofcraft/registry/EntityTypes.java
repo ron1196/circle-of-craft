@@ -120,9 +120,15 @@ public class EntityTypes {
     // ── Hostile Entities ─────────────────────────────────────────────────────
 
     public static final RegistryObject<EntityType<HyenaEntity>> HYENA =
-            registerMonster("hyena", HyenaEntity::new, 0.6F, 0.8F);
+            registerMonster("hyena", HyenaEntity::new, 1.0F, 1.25F);
+    public static final RegistryObject<EntityType<HyenaEntity>> SHENZI =
+            registerMonster("shenzi", HyenaEntity::new, 1.0F, 1.25F);
+    public static final RegistryObject<EntityType<HyenaEntity>> BANZAI =
+            registerMonster("banzai", HyenaEntity::new, 1.0F, 1.25F);
+    public static final RegistryObject<EntityType<HyenaEntity>> ED =
+            registerMonster("ed", HyenaEntity::new, 1.0F, 1.25F);
     public static final RegistryObject<EntityType<SkeletalHyenaEntity>> SKELETAL_HYENA =
-            registerMonster("skeletal_hyena", SkeletalHyenaEntity::new, 0.6F, 0.8F);
+            registerMonster("skeletal_hyena", SkeletalHyenaEntity::new, 1.0F, 1.25F);
     public static final RegistryObject<EntityType<SkeletalHyenaHeadEntity>> SKELETAL_HYENA_HEAD =
             registerMonster("skeletal_hyena_head", SkeletalHyenaHeadEntity::new, 0.6F, 0.6F);
     public static final RegistryObject<EntityType<OutlanderEntity>> OUTLANDER =

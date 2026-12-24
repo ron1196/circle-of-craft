@@ -520,6 +520,9 @@ public class ModItems {
 
     // ========== Spawn Eggs - Hostile ==========
     public static final RegistryObject<Item> HYENA_SPAWN_EGG = spawnEgg(EntityTypes.HYENA, 0x8B7355, 0x4A3B2A);
+    public static final RegistryObject<Item> SHENZI_SPAWN_EGG = spawnEgg(EntityTypes.SHENZI, 0x52525A, 0x1E1C22);
+    public static final RegistryObject<Item> BANZAI_SPAWN_EGG = spawnEgg(EntityTypes.BANZAI, 0x6E645C, 0x2E2824);
+    public static final RegistryObject<Item> ED_SPAWN_EGG = spawnEgg(EntityTypes.ED, 0x7A746E, 0xC86478);
     public static final RegistryObject<Item> SKELETAL_HYENA_SPAWN_EGG =
             spawnEgg(EntityTypes.SKELETAL_HYENA, 0xC8C8C8, 0x505050);
     public static final RegistryObject<Item> OUTLANDER_SPAWN_EGG = spawnEgg(EntityTypes.OUTLANDER, 0x5C3A1E, 0x3A2510);
