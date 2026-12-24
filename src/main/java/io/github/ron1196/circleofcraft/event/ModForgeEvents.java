@@ -263,18 +263,6 @@ public class ModForgeEvents {
         LivingEntity entity = event.getEntity();
         Entity killer = event.getSource().getEntity();
 
-        // Hyena special drop: hyena head with looting
-        if (entity instanceof HyenaEntity && killer instanceof Player player) {
-            int lootingLevel = EnchantmentHelper.getItemEnchantmentLevel(
-                    net.minecraft.world.item.enchantment.Enchantments.MOB_LOOTING, player.getMainHandItem());
-
-            float dropChance = 0.05F + 0.03F * lootingLevel;
-            if (entity.level().random.nextFloat() < dropChance) {
-                entity.spawnAtLocation(new ItemStack(ModItems.HYENA_HEAD_ITEM.get()));
-                ModCriteriaTriggers.BEHEAD_HYENA.trigger((ServerPlayer) player);
-            }
-        }
-
         // Scar/Zira kill triggers
         if (entity instanceof ScarEntity && killer instanceof ServerPlayer serverPlayer) {
             ModCriteriaTriggers.KILL_SCAR.trigger(serverPlayer);

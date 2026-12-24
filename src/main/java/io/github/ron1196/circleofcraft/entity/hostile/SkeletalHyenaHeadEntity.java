@@ -1,10 +1,12 @@
 package io.github.ron1196.circleofcraft.entity.hostile;
 
+import io.github.ron1196.circleofcraft.entity.HyenaAppearance;
 import io.github.ron1196.circleofcraft.entity.ai.HeadHopGoal;
 import io.github.ron1196.circleofcraft.registry.ModItems;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobType;
@@ -50,8 +52,11 @@ public class SkeletalHyenaHeadEntity extends Monster {
 
     @Override
     public void playerTouch(@NotNull Player player) {
-        if (hasLineOfSight(player) && distanceToSqr(player) < 1.0D) {
-            player.hurt(damageSources().mobAttack(this), 3.0F);
+        if (!level().isClientSide
+                && hasLineOfSight(player)
+                && distanceToSqr(player) < 1.0D
+                && player.hurt(damageSources().mobAttack(this), 3.0F)) {
+            swing(InteractionHand.MAIN_HAND);
             playSound(SoundEvents.PLAYER_ATTACK_STRONG, 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
         }
     }
@@ -61,7 +66,7 @@ public class SkeletalHyenaHeadEntity extends Monster {
         super.dropCustomDeathLoot(source, looting, recentlyHit);
         if (recentlyHit && source.getEntity() instanceof Player && random.nextInt(40) == 0) {
             ItemStack headStack = new ItemStack(ModItems.HYENA_HEAD_ITEM.get());
-            headStack.getOrCreateTagElement("BlockEntityTag").putInt("HyenaType", 3);
+            HyenaAppearance.skeletal(getUUID()).applyTo(headStack);
             spawnAtLocation(headStack, 0.0F);
         }
     }

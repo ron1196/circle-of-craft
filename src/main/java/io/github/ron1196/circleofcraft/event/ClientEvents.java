@@ -80,6 +80,10 @@ public class ClientEvents {
 
     // Hostile entity layers
     public static final ModelLayerLocation HYENA_LAYER = layer("hyena");
+    public static final ModelLayerLocation GENERIC_HYENA_LAYER = layer("generic_hyena");
+    public static final ModelLayerLocation SHENZI_LAYER = layer("shenzi");
+    public static final ModelLayerLocation BANZAI_LAYER = layer("banzai");
+    public static final ModelLayerLocation ED_LAYER = layer("ed");
     public static final ModelLayerLocation SKELETAL_HYENA_LAYER = layer("skeletal_hyena");
     public static final ModelLayerLocation OUTLANDER_LAYER = layer("outlander");
     public static final ModelLayerLocation VULTURE_LAYER = layer("vulture");
@@ -96,12 +100,6 @@ public class ClientEvents {
 
     // Interactive entity layers
     public static final ModelLayerLocation RUG_LAYER = layer("rug");
-
-    // Skeletal Hyena Head
-    public static final ModelLayerLocation SKELETAL_HYENA_HEAD_LAYER = layer("skeletal_hyena_head");
-
-    // Block entity layers
-    public static final ModelLayerLocation HYENA_HEAD_LAYER = layer("hyena_head");
 
     // Block entity models
     public static final ModelLayerLocation MOUNTED_SHOOTER_LAYER = layer("mounted_shooter");
@@ -144,7 +142,11 @@ public class ClientEvents {
 
         // Hostile
         event.registerLayerDefinition(HYENA_LAYER, HyenaModel::createBodyLayer);
-        event.registerLayerDefinition(SKELETAL_HYENA_LAYER, HyenaModel::createBodyLayer);
+        event.registerLayerDefinition(GENERIC_HYENA_LAYER, GenericHyenaModel::createBodyLayer);
+        event.registerLayerDefinition(SHENZI_LAYER, ShenziModel::createBodyLayer);
+        event.registerLayerDefinition(BANZAI_LAYER, BanzaiModel::createBodyLayer);
+        event.registerLayerDefinition(ED_LAYER, EdModel::createBodyLayer);
+        event.registerLayerDefinition(SKELETAL_HYENA_LAYER, SkeletalHyenaLayer::createBodyLayer);
         event.registerLayerDefinition(OUTLANDER_LAYER, OutlanderModel::createBodyLayer);
         event.registerLayerDefinition(VULTURE_LAYER, VultureModel::createBodyLayer);
         event.registerLayerDefinition(CROCODILE_LAYER, CrocodileModel::createBodyLayer);
@@ -161,11 +163,7 @@ public class ClientEvents {
         // Interactive entity layers
         event.registerLayerDefinition(RUG_LAYER, RugModel::createBodyLayer);
 
-        // Skeletal Hyena Head
-        event.registerLayerDefinition(SKELETAL_HYENA_HEAD_LAYER, SkeletalHyenaHeadModel::createBodyLayer);
-
         // Block entity layers
-        event.registerLayerDefinition(HYENA_HEAD_LAYER, HyenaHeadBlockEntityRenderer::createHeadLayer);
         event.registerLayerDefinition(MOUNTED_SHOOTER_LAYER, MountedShooterModel::createBodyLayer);
         event.registerLayerDefinition(AMULET_LAYER, AmuletModel::createBodyLayer);
     }
@@ -275,13 +273,17 @@ public class ClientEvents {
                         BugEntity.BABY_SCALE));
 
         // Hostile
+        event.registerEntityRenderer(EntityTypes.HYENA.get(), ctx -> new HyenaRenderer(ctx, 0.65F));
         event.registerEntityRenderer(
-                EntityTypes.HYENA.get(),
-                ctx -> new HyenaRenderer(ctx, new HyenaModel<>(ctx.bakeLayer(HYENA_LAYER)), 0.5F));
+                EntityTypes.SHENZI.get(),
+                ctx -> new MobRenderer<>(ctx, new ShenziModel<>(ctx.bakeLayer(SHENZI_LAYER)), "shenzi", 0.65F));
         event.registerEntityRenderer(
-                EntityTypes.SKELETAL_HYENA.get(),
-                ctx -> new MobRenderer<>(
-                        ctx, new HyenaModel<>(ctx.bakeLayer(SKELETAL_HYENA_LAYER)), "skeletal_hyena", 0.5F));
+                EntityTypes.BANZAI.get(),
+                ctx -> new MobRenderer<>(ctx, new BanzaiModel<>(ctx.bakeLayer(BANZAI_LAYER)), "banzai", 0.65F));
+        event.registerEntityRenderer(
+                EntityTypes.ED.get(),
+                ctx -> new MobRenderer<>(ctx, new EdModel<>(ctx.bakeLayer(ED_LAYER)), "ed", 0.65F));
+        event.registerEntityRenderer(EntityTypes.SKELETAL_HYENA.get(), SkeletalHyenaRenderer::new);
         event.registerEntityRenderer(
                 EntityTypes.OUTLANDER.get(),
                 ctx -> new OutlanderRenderer(ctx, new OutlanderModel<>(ctx.bakeLayer(OUTLANDER_LAYER))));
@@ -328,13 +330,7 @@ public class ClientEvents {
                 EntityTypes.RUG.get(), ctx -> new RugRenderer(ctx, new RugModel(ctx.bakeLayer(RUG_LAYER))));
 
         // Skeletal Hyena Head
-        event.registerEntityRenderer(
-                EntityTypes.SKELETAL_HYENA_HEAD.get(),
-                ctx -> new MobRenderer<>(
-                        ctx,
-                        new SkeletalHyenaHeadModel(ctx.bakeLayer(SKELETAL_HYENA_HEAD_LAYER)),
-                        "hyena_skeleton",
-                        0.3F));
+        event.registerEntityRenderer(EntityTypes.SKELETAL_HYENA_HEAD.get(), SkeletalHyenaHeadRenderer::new);
 
         // Projectiles
         event.registerEntityRenderer(EntityTypes.DART.get(), ctx -> new ArrowRenderer<>(ctx) {
