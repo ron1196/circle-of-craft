@@ -18,16 +18,6 @@
   - [ ] Capture in-game demo (screenshots + video)
   - [ ] Open & merge paired PRs (`mc/1.20.1` & `mc/1.21.1`)
 
-### Pumbaa (`pumbaa/`) — **Drop-In Model Upgrade**
-- **Source:** `pumbaa/generations/002_minecraft/Pumbaa-CircleOfCraft-1.21.1.zip`
-- **Assets:** New Java model + texture (procedural walk/head-look only; no keyframed animations yet)
-- **Current in-game:** Legacy `PumbaaModel.java`
-- **What's left:**
-  - [ ] Replace legacy `PumbaaModel` / texture on `mc/1.20.1` & `mc/1.21.1`
-  - [ ] Verify scale, hitbox, and flatulence/bomb visuals in-game
-  - [ ] *(Optional / Future)* Author keyframed animations (idle, walk, charge/run, sneeze/bomb)
-  - [ ] Capture in-game before/after demo & merge paired PRs
-
 ### Nala — Adult & Cub (`nala-adult/`, `nala-cub/`) — **New Character (Models Ready, Animations Needed)**
 - **Source (Adult):** `nala-adult/generations/001_blockout/Nala-001.zip` (`nala.geo.json`, `nala.png`, empty `nala.animation.json`)
 - **Source (Cub):** `nala-cub/generations/001/Young_Nala_Circle_of_Craft.zip` (`nala_cub.geo.json`, `nala_cub.png`; compatible with Simba Cub rig via `Preview_Nala_Over_Simba_Cub.zip`)
@@ -61,7 +51,8 @@
 
 | Character / Asset | Folder | Model | Animations | Merged PRs |
 |---|---|---|---|---|
-| **Timon** | `timon/` | Java (`TimonModel`, gen `003`) | 15 clips (`TimonMotion` / `TimonGesture`: idle, walk, run, talk, trade, look around, eat bug, dig, scared, laugh, shrug, swim, jump, fall/land, sit) | In PR (`mc/1.20.1` & `mc/1.21.1`) |
+| **Pumbaa** | `pumbaa/` | Java (`PumbaaModel`, `128×128`) | 11 clips (`PumbaaMotion` / `PumbaaGesture`: idle, walk, run, attack, jump, eat bugs, fart, cook box, talk, laugh, sleep) | In PR (`mc/1.20.1` & `mc/1.21.1`) |
+| **Timon** | `timon/` | Java (`TimonModel`, gen `003`) | 15 clips (`TimonMotion` / `TimonGesture`: idle, walk, run, talk, trade, look around, eat bug, dig, scared, laugh, shrug, swim, jump, fall/land, sit) | #188, #189 |
 | **Generic Hyenas (12 coats/faces)** | `generic-hyena/` | Java (`GenericHyenaModel`) | 6 clips (`idle`, `walk`, `run`, `attack`, `laugh`, `growl`) | #184, #185 |
 | **Skeletal Hyenas (4 variants)** | `skeletal-hyena/` | Java (`SkeletalHyenaLayer`) | Shared 6 clips (`ivory`, `ochre`, `frost`, `cinder`) | #184, #185 |
 | **Hyena Heads & Skulls (block + entity)** | `hyena-heads/` | Java (`HyenaHeadParts`, `SkeletalHyenaHeadModel`) | Redstone jaw chomp + hop/bite entity | #184, #185 |
