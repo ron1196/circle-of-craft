@@ -1,5 +1,6 @@
 package io.github.ron1196.circleofcraft.block.entity;
 
+import io.github.ron1196.circleofcraft.entity.HyenaAppearance;
 import io.github.ron1196.circleofcraft.registry.BlockEntityTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -25,7 +26,7 @@ public class HyenaHeadBlockEntity extends BlockEntity {
     }
 
     public void setHyenaType(int hyenaType) {
-        this.hyenaType = Math.max(0, Math.min(7, hyenaType));
+        this.hyenaType = HyenaAppearance.byId(hyenaType).id;
         setChanged();
     }
 
@@ -48,7 +49,7 @@ public class HyenaHeadBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(@NotNull CompoundTag tag, @NotNull HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        hyenaType = tag.getInt("HyenaType");
+        hyenaType = HyenaAppearance.byId(tag.getInt("HyenaType")).id;
         rotation = tag.getInt("Rotation");
     }
 

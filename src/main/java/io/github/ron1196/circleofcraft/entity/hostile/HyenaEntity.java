@@ -1,8 +1,9 @@
 package io.github.ron1196.circleofcraft.entity.hostile;
 
+import io.github.ron1196.circleofcraft.data.ModCriteriaTriggers;
+import io.github.ron1196.circleofcraft.entity.HyenaAppearance;
 import io.github.ron1196.circleofcraft.entity.ai.HyenaFollowScarGoal;
 import io.github.ron1196.circleofcraft.entity.animal.*;
-import io.github.ron1196.circleofcraft.registry.BlockEntityTypes;
 import io.github.ron1196.circleofcraft.registry.ModBlocks;
 import io.github.ron1196.circleofcraft.util.LootingHelper;
 import javax.annotation.Nullable;
@@ -11,6 +12,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.DifficultyInstance;
@@ -26,7 +28,6 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -97,7 +98,19 @@ public class HyenaEntity extends Monster {
                                                         HyenaEntity.class,
                                                         this.getBoundingBox().inflate(16.0))
                                                 .size()
-                                        < 3));
+                                        < 3) {
+                    @Override
+                    public void start() {
+                        super.start();
+                        HyenaEntity.this.setSprinting(true);
+                    }
+
+                    @Override
+                    public void stop() {
+                        super.stop();
+                        HyenaEntity.this.setSprinting(false);
+                    }
+                });
         this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.2, false));
         this.goalSelector.addGoal(3, new HyenaFollowScarGoal(this));
         this.goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 1.0));
@@ -170,10 +183,11 @@ public class HyenaEntity extends Monster {
         int looting = LootingHelper.lootingLevel(level, source);
         if (this.random.nextInt(20) <= looting) {
             ItemStack head = new ItemStack(ModBlocks.HYENA_HEAD.get());
-            CompoundTag blockEntityTag = new CompoundTag();
-            blockEntityTag.putInt("HyenaType", getVariant());
-            BlockItem.setBlockEntityData(head, BlockEntityTypes.HYENA_HEAD.get(), blockEntityTag);
+            HyenaAppearance.living(getVariant(), getUUID()).baseType().applyTo(head);
             this.spawnAtLocation(head);
+            if (source.getEntity() instanceof ServerPlayer player) {
+                ModCriteriaTriggers.BEHEAD_HYENA.trigger(player);
+            }
         }
     }
 }

@@ -1,10 +1,11 @@
 package io.github.ron1196.circleofcraft.entity.hostile;
 
-import io.github.ron1196.circleofcraft.registry.BlockEntityTypes;
+import io.github.ron1196.circleofcraft.data.ModCriteriaTriggers;
+import io.github.ron1196.circleofcraft.entity.HyenaAppearance;
 import io.github.ron1196.circleofcraft.registry.ModBlocks;
 import io.github.ron1196.circleofcraft.util.LootingHelper;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
@@ -15,7 +16,6 @@ import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
@@ -64,10 +64,11 @@ public class SkeletalHyenaEntity extends Monster {
         int looting = LootingHelper.lootingLevel(level, source);
         if (this.random.nextInt(20) <= looting) {
             ItemStack head = new ItemStack(ModBlocks.HYENA_HEAD.get());
-            CompoundTag blockEntityTag = new CompoundTag();
-            blockEntityTag.putInt("HyenaType", 3);
-            BlockItem.setBlockEntityData(head, BlockEntityTypes.HYENA_HEAD.get(), blockEntityTag);
+            HyenaAppearance.skeletal(getUUID()).applyTo(head);
             this.spawnAtLocation(head);
+            if (source.getEntity() instanceof ServerPlayer player) {
+                ModCriteriaTriggers.BEHEAD_HYENA.trigger(player);
+            }
         }
     }
 }
