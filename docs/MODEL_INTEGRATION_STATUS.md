@@ -18,16 +18,6 @@
   - [ ] Capture in-game demo (screenshots + video)
   - [ ] Open & merge paired PRs (`mc/1.20.1` & `mc/1.21.1`)
 
-### Timon (`timon/`) — **Drop-In Model Upgrade**
-- **Source:** `timon/generations/001/Timon-CircleOfCraft-1.21.1.zip`
-- **Assets:** New Java model + texture (procedural walk/head-look only; no keyframed animations yet)
-- **Current in-game:** Legacy `TimonModel.java`
-- **What's left:**
-  - [ ] Replace legacy `TimonModel` / texture on `mc/1.20.1` & `mc/1.21.1`
-  - [ ] Verify scale, hitbox, and merchant interaction in-game
-  - [ ] *(Optional / Future)* Author keyframed animations (idle, walk, talk/trade, dig/forage)
-  - [ ] Capture in-game before/after demo & merge paired PRs
-
 ### Pumbaa (`pumbaa/`) — **Drop-In Model Upgrade**
 - **Source:** `pumbaa/generations/002_minecraft/Pumbaa-CircleOfCraft-1.21.1.zip`
 - **Assets:** New Java model + texture (procedural walk/head-look only; no keyframed animations yet)
@@ -71,6 +61,7 @@
 
 | Character / Asset | Folder | Model | Animations | Merged PRs |
 |---|---|---|---|---|
+| **Timon** | `timon/` | Java (`TimonModel`, gen `003`) | 15 clips (`TimonMotion` / `TimonGesture`: idle, walk, run, talk, trade, look around, eat bug, dig, scared, laugh, shrug, swim, jump, fall/land, sit) | In PR (`mc/1.20.1` & `mc/1.21.1`) |
 | **Generic Hyenas (12 coats/faces)** | `generic-hyena/` | Java (`GenericHyenaModel`) | 6 clips (`idle`, `walk`, `run`, `attack`, `laugh`, `growl`) | #184, #185 |
 | **Skeletal Hyenas (4 variants)** | `skeletal-hyena/` | Java (`SkeletalHyenaLayer`) | Shared 6 clips (`ivory`, `ochre`, `frost`, `cinder`) | #184, #185 |
 | **Hyena Heads & Skulls (block + entity)** | `hyena-heads/` | Java (`HyenaHeadParts`, `SkeletalHyenaHeadModel`) | Redstone jaw chomp + hop/bite entity | #184, #185 |
