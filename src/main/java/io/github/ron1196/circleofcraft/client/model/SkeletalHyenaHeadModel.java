@@ -3,52 +3,37 @@ package io.github.ron1196.circleofcraft.client.model;
 import io.github.ron1196.circleofcraft.entity.hostile.SkeletalHyenaHeadEntity;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.CubeListBuilder;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.model.geom.builders.MeshDefinition;
-import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 
 public class SkeletalHyenaHeadModel extends HierarchicalModel<SkeletalHyenaHeadEntity> {
-
-    private final ModelPart root;
+    private final HyenaHeadParts parts;
 
     public SkeletalHyenaHeadModel(ModelPart root) {
-        this.root = root;
-    }
-
-    public static LayerDefinition createBodyLayer() {
-        MeshDefinition mesh = new MeshDefinition();
-        PartDefinition root = mesh.getRoot();
-
-        root.addOrReplaceChild(
-                "head",
-                CubeListBuilder.create()
-                        .texOffs(0, 0)
-                        .addBox(-3.0F, -6.0F, -3.0F, 6, 6, 6)
-                        .texOffs(0, 15)
-                        .addBox(-3.0F, -8.0F, 0.0F, 1, 2, 2)
-                        .texOffs(6, 15)
-                        .addBox(2.0F, -8.0F, 0.0F, 1, 2, 2),
-                PartPose.offset(0.0F, 24.0F, 0.0F));
-
-        return LayerDefinition.create(mesh, 64, 32);
+        parts = new HyenaHeadParts(root);
     }
 
     @Override
     public @NotNull ModelPart root() {
-        return root;
+        return parts.head;
     }
 
     @Override
     public void setupAnim(
-            @NotNull SkeletalHyenaHeadEntity entity,
+            SkeletalHyenaHeadEntity entity,
             float limbSwing,
             float limbSwingAmount,
             float ageInTicks,
             float netHeadYaw,
             float headPitch) {
-        // Static head - no animation needed
+        float phase = ageInTicks + (entity.getId() & 31);
+        float velocity = (float) entity.getDeltaMovement().y;
+        float open = entity.onGround()
+                ? 0.05F * (1F + Mth.sin(phase * 0.4F))
+                : 0.52F * Mth.clamp((velocity + 0.36F) / 0.45F, 0F, 1F);
+        float bite = entity.getAttackAnim(Mth.clamp(ageInTicks - entity.tickCount, 0F, 1F));
+        if (bite > 0) open = 0.57F * Mth.sin(bite * Mth.PI);
+        float pitch = entity.onGround() ? 0F : Mth.clamp(-velocity * 0.48F, -0.2F, 0.2F);
+        parts.pose(24, 0.76F, open, pitch, Mth.clamp(netHeadYaw, -30, 30) * Mth.DEG_TO_RAD);
     }
 }

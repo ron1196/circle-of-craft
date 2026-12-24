@@ -1,10 +1,9 @@
 package io.github.ron1196.circleofcraft.registry;
 
 import io.github.ron1196.circleofcraft.CircleOfCraftMod;
+import io.github.ron1196.circleofcraft.entity.HyenaAppearance;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -162,11 +161,9 @@ public class CreativeTabs {
                         output.accept(ModItems.YAM.get());
                         output.accept(ModItems.MAIZE_STALKS.get());
                         // Decorative block entities
-                        for (int hyenaType = 0; hyenaType < 4; hyenaType++) {
+                        for (HyenaAppearance appearance : HyenaAppearance.ITEM_TYPES) {
                             ItemStack head = new ItemStack(ModItems.HYENA_HEAD_ITEM.get());
-                            CompoundTag blockEntityTag = new CompoundTag();
-                            blockEntityTag.putInt("HyenaType", hyenaType);
-                            BlockItem.setBlockEntityData(head, BlockEntityTypes.HYENA_HEAD.get(), blockEntityTag);
+                            appearance.applyTo(head);
                             output.accept(head);
                         }
                         // Dyeable rugs
@@ -416,6 +413,9 @@ public class CreativeTabs {
                         output.accept(ModItems.BUG_SPAWN_EGG.get());
                         // Hostile
                         output.accept(ModItems.HYENA_SPAWN_EGG.get());
+                        output.accept(ModItems.SHENZI_SPAWN_EGG.get());
+                        output.accept(ModItems.BANZAI_SPAWN_EGG.get());
+                        output.accept(ModItems.ED_SPAWN_EGG.get());
                         output.accept(ModItems.SKELETAL_HYENA_SPAWN_EGG.get());
                         output.accept(ModItems.OUTLANDER_SPAWN_EGG.get());
                         output.accept(ModItems.VULTURE_SPAWN_EGG.get());

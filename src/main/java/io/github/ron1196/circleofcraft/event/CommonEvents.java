@@ -57,6 +57,9 @@ public class CommonEvents {
 
     private static void registerHostileAttributes(EntityAttributeCreationEvent event) {
         event.put(EntityTypes.HYENA.get(), HyenaEntity.createAttributes().build());
+        event.put(EntityTypes.SHENZI.get(), HyenaEntity.createAttributes().build());
+        event.put(EntityTypes.BANZAI.get(), HyenaEntity.createAttributes().build());
+        event.put(EntityTypes.ED.get(), HyenaEntity.createAttributes().build());
         event.put(
                 EntityTypes.SKELETAL_HYENA.get(),
                 SkeletalHyenaEntity.createAttributes().build());

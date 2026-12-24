@@ -14,6 +14,7 @@ circleofcraft:banana_planks	Made from the wood of BananaTrees.A readily avail
 circleofcraft:banana_sapling	Can be planted on dirt or grassto grow Banana Trees.
 circleofcraft:banana_slab	Half blocks made from BananaWood Planks.
 circleofcraft:banana_stairs	Stairs made from Banana WoodPlanks.
+circleofcraft:banzai_spawn_egg	Used to spawn a creature from the Lion King worlds.
 circleofcraft:birch_bug_trap	
 circleofcraft:blue_flower	A flower found on mountainsin the Pride Lands.Can be ground into Rug Dye.
 circleofcraft:bongo_drum	Hit it to make music!It can also be activated with aRhythm Staff and used to enchantitems.
@@ -63,6 +64,7 @@ circleofcraft:dried_maize	Can be crafted into Dried Maizebuilding materials.
 circleofcraft:dried_maize_block	A building block made from driedstalks of maize.Can be crafted into stairs andslabs.
 circleofcraft:dried_maize_slab	Half blocks made from DriedMaize blocks.
 circleofcraft:dried_maize_stairs	Stairs made from Dried Maizeblocks.
+circleofcraft:ed_spawn_egg	Used to spawn a creature from the Lion King worlds.
 circleofcraft:elephant_spawn_egg	Used to spawn a creature fromthe Lion King worlds.
 circleofcraft:experience_grub	Obtained from Timon and Pumbaa.Can be eaten to gain a moderateamount of experience.
 circleofcraft:feather_black	Dropped by Vultures.Can be crafted into OutlandishDarts, or ground into Rug Dye.
@@ -256,6 +258,7 @@ circleofcraft:rug_white
 circleofcraft:rug_yellow	
 circleofcraft:scar_rug	Dropped by Scar.A unique reward which can beobtained only once.
 circleofcraft:scar_spawn_egg	Used to spawn a creature fromthe Lion King worlds.
+circleofcraft:shenzi_spawn_egg	Used to spawn a creature from the Lion King worlds.
 circleofcraft:silver_axe	Used to harvest wood-typeblocks more quickly.
 circleofcraft:silver_block	Made from silver ingots.Used for storage anddecoration.
 circleofcraft:silver_boots	Can be equipped to giveprotection against mostforms of damage.
