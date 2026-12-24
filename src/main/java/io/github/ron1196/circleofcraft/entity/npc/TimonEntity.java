@@ -105,7 +105,7 @@ public class TimonEntity extends PathfinderMob implements TimonGesture {
     }
 
     @Override
-    protected void jumpFromGround() {
+    public void jumpFromGround() {
         super.jumpFromGround();
         if (!level().isClientSide() && !isInWater()) {
             triggerGesture(TimonGesture.JUMP);
