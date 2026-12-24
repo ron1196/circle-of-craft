@@ -34,7 +34,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
-public class PumbaaEntity extends PathfinderMob {
+public class PumbaaEntity extends PathfinderMob implements PumbaaGesture {
 
     public static final String REGISTRY_NAME = "pumbaa";
 
@@ -48,6 +48,38 @@ public class PumbaaEntity extends PathfinderMob {
     private final NpcBehavior questBehavior = new NpcBehavior(this, 30, null);
     private boolean cookingBox = false;
     private int cookingTimer = 0;
+    private boolean napping = false;
+    private byte gesture;
+    private int gestureTick;
+
+    @Override
+    public void handleEntityEvent(byte event) {
+        if (event >= PumbaaGesture.ATTACK && event <= PumbaaGesture.WAKE) {
+            gesture = event;
+            gestureTick = tickCount;
+        } else {
+            super.handleEntityEvent(event);
+        }
+    }
+
+    @Override
+    public byte pumbaaGesture() {
+        return gesture;
+    }
+
+    @Override
+    public int pumbaaGestureTick() {
+        return gestureTick;
+    }
+
+    private void playGesture(byte cue) {
+        if (!level().isClientSide()) {
+            if (cue != PumbaaGesture.SLEEP) {
+                napping = false;
+            }
+            level().broadcastEntityEvent(this, cue);
+        }
+    }
 
     public PumbaaEntity(EntityType<? extends PumbaaEntity> type, Level level) {
         super(type, level);
@@ -70,7 +102,17 @@ public class PumbaaEntity extends PathfinderMob {
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new PumbaaFollowTimonGoal(this));
-        this.goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 1.0D));
+        this.goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 1.0D) {
+            @Override
+            public boolean canUse() {
+                return !napping && super.canUse();
+            }
+
+            @Override
+            public boolean canContinueToUse() {
+                return !napping && super.canContinueToUse();
+            }
+        });
         this.goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(6, new RandomLookAroundGoal(this));
     }
@@ -85,8 +127,25 @@ public class PumbaaEntity extends PathfinderMob {
         super.tick();
         questBehavior.tick();
 
-        if (!level().isClientSide() && random.nextInt(1200) == 0) {
-            fart();
+        if (!level().isClientSide()) {
+            if (napping) {
+                if (!level().isNight() || cookingBox || !getNavigation().isDone() || !onGround()) {
+                    playGesture(PumbaaGesture.WAKE);
+                }
+            } else if (level().isNight()
+                    && onGround()
+                    && !cookingBox
+                    && !questBehavior.isOnCooldown()
+                    && getNavigation().isDone()
+                    && random.nextInt(200) == 0) {
+                napping = true;
+                playGesture(PumbaaGesture.SLEEP);
+            }
+
+            if (!napping && random.nextInt(1200) == 0) {
+                if (!cookingBox) playGesture(PumbaaGesture.FART);
+                fart();
+            }
         }
 
         if (cookingBox) {
@@ -151,6 +210,10 @@ public class PumbaaEntity extends PathfinderMob {
         if (ctx == null) return InteractionResult.SUCCESS;
         if (questBehavior.isOnCooldown()) return InteractionResult.SUCCESS;
 
+        if (napping) {
+            playGesture(PumbaaGesture.WAKE);
+        }
+
         // RALLY_PUMBAA — haven't talked to Timon yet
         RafikiQuestline.Stage rafikiStage = ctx.stage(RafikiQuestline.QUEST_ID, RafikiQuestline.Stage.class);
         if (rafikiStage == RafikiQuestline.Stage.RALLY_PUMBAA) {
@@ -177,6 +240,7 @@ public class PumbaaEntity extends PathfinderMob {
                 questBehavior.startCooldown(TALK_COOLDOWN_TICKS);
                 if (ctx.quests().tryAdvance(OutlandsQuestline.QUEST_ID, ctx.serverPlayer(), QuestTrigger.PUMBAA_TALK)) {
                     ChatHelper.sendNpcMessage(player, "Pumbaa", "Stand back! This is gonna be a big one!");
+                    playGesture(PumbaaGesture.COOK_BOX);
                     cookingBox = true;
                     cookingTimer = 0;
                 } else {
@@ -191,6 +255,7 @@ public class PumbaaEntity extends PathfinderMob {
                         consumeBoxIngredients(player);
                         ChatHelper.sendNpcMessage(
                                 player, "Pumbaa", "Stand back! Here comes another one! I've been savin' this!");
+                        playGesture(PumbaaGesture.COOK_BOX);
                         cookingBox = true;
                         cookingTimer = 0;
                     } else {
@@ -231,6 +296,7 @@ public class PumbaaEntity extends PathfinderMob {
 
         if (talkIndex < INTRO_DIALOGUE.length) {
             ChatHelper.sendNpcMessage(player, INTRO_DIALOGUE[talkIndex][0], INTRO_DIALOGUE[talkIndex][1]);
+            if ("Pumbaa".equals(INTRO_DIALOGUE[talkIndex][0])) playGesture(PumbaaGesture.TALK);
             ctx.worldData().incrementPumbaaTalkCount();
         }
 
@@ -291,6 +357,7 @@ public class PumbaaEntity extends PathfinderMob {
         };
         int index = random.nextInt(speeches.length);
         String speaker = index % 2 == 0 ? "Pumbaa" : "Timon";
+        if ("Pumbaa".equals(speaker)) playGesture(PumbaaGesture.TALK);
         ChatHelper.sendNpcMessage(player, speaker, speeches[index]);
     }
 
@@ -305,7 +372,15 @@ public class PumbaaEntity extends PathfinderMob {
             "Hakuna Matata! It's our problem-free philosophy!",
             "You know, kid, in times of danger, you just gotta look beyond what you see."
         };
-        ChatHelper.sendNpcMessage(player, "Pumbaa", speeches[random.nextInt(speeches.length)]);
+        int quote = random.nextInt(speeches.length);
+        byte cue =
+                switch (quote) {
+                    case 0 -> PumbaaGesture.ATTACK;
+                    case 1, 6 -> PumbaaGesture.LAUGH;
+                    default -> PumbaaGesture.TALK;
+                };
+        playGesture(cue);
+        ChatHelper.sendNpcMessage(player, "Pumbaa", speeches[quote]);
     }
 
     // ── Rafiki quest: RALLY_PUMBAA ────────────────────────────────────────
@@ -313,9 +388,12 @@ public class PumbaaEntity extends PathfinderMob {
     private void handleCollectBugs(@NotNull Player player, @NotNull NpcInteraction ctx) {
         // tryAdvance checks for 4 bugs in inventory and consumes them
         if (!ctx.quests().tryAdvance(RafikiQuestline.QUEST_ID, ctx.serverPlayer(), QuestTrigger.PUMBAA_TALK)) {
+            playGesture(PumbaaGesture.TALK);
             CharacterSpeech.sendSpeech(player, CharacterSpeech.PUMBAA_NEED_BUGS);
             return;
         }
+
+        playGesture(PumbaaGesture.EAT_BUGS);
 
         // Eating sounds
         for (int i = 0; i < 3; i++) {
