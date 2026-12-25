@@ -420,6 +420,7 @@ public class CreativeTabs {
                 output.accept(ModItems.CROCODILE_SPAWN_EGG.get());
                 output.accept(ModItems.TERMITE_SPAWN_EGG.get());
                 // NPCs
+                output.accept(ModItems.MUFASA_SPAWN_EGG.get());
                 output.accept(ModItems.RAFIKI_SPAWN_EGG.get());
                 output.accept(ModItems.SIMBA_SPAWN_EGG.get());
                 output.accept(ModItems.TIMON_SPAWN_EGG.get());

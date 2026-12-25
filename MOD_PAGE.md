@@ -94,7 +94,22 @@ CurseForge and Modrinth will prompt for these when you install Circle of Craft t
 
 ## Screenshots
 
-*Coming soon.*
+### Mufasa
+![Mufasa in the Pride Lands](assets/ingame_screenshots/mufasa.png)
+
+### Timon & Pumbaa
+![Timon and Pumbaa laughing together](assets/ingame_screenshots/timon-and-pumbaa.png)
+
+### Hyenas & Shenzi, Banzai, and Ed
+![Hyenas and the trio lineup](assets/ingame_screenshots/hyenas.png)
+
+### Skeletal Hyenas
+![Skeletal Hyena variants](assets/ingame_screenshots/skeletal-hyenas.png)
+
+### Pride Lands & Characters
+![Rafiki's Tree](assets/ingame_screenshots/rafiki-tree.png)
+![Scar](assets/ingame_screenshots/scar.png)
+![Ticket Lion](assets/ingame_screenshots/ticket-lion.png)
 
 ## Credits
 

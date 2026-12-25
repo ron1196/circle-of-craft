@@ -78,6 +78,7 @@ public class CommonEvents {
     }
 
     private static void registerNpcAttributes(EntityAttributeCreationEvent event) {
+        event.put(EntityTypes.MUFASA.get(), MufasaEntity.createAttributes().build());
         event.put(EntityTypes.RAFIKI.get(), RafikiEntity.createAttributes().build());
         event.put(EntityTypes.SIMBA.get(), SimbaEntity.createAttributes().build());
         event.put(EntityTypes.TIMON.get(), TimonEntity.createAttributes().build());

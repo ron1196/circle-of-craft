@@ -148,6 +148,8 @@ public class EntityTypes {
             registerCreature("ticket_lion", TicketLionEntity::new, 1.3F, 1.6F);
     public static final RegistryObject<EntityType<RafikiEntity>> RAFIKI =
             registerCreature(RafikiEntity.REGISTRY_NAME, RafikiEntity::new, 0.7F, 1.6F);
+    public static final RegistryObject<EntityType<MufasaEntity>> MUFASA =
+            registerCreature(MufasaEntity.REGISTRY_NAME, MufasaEntity::new, 1.3F, 1.7F);
     public static final RegistryObject<EntityType<SimbaEntity>> SIMBA =
             registerCreature(SimbaEntity.REGISTRY_NAME, SimbaEntity::new, 0.9F, 1.6F);
     public static final RegistryObject<EntityType<TimonEntity>> TIMON =

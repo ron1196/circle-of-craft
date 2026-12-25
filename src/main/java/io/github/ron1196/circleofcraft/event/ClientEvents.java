@@ -299,6 +299,7 @@ public class ClientEvents {
         event.registerEntityRenderer(EntityTypes.TERMITE_QUEEN.get(), TermiteQueenRenderer::new);
 
         // NPCs — proper models ported from original mod (shadow, scale from old code)
+        event.registerEntityRenderer(EntityTypes.MUFASA.get(), MufasaRenderer::new);
         event.registerEntityRenderer(EntityTypes.RAFIKI.get(), RafikiRenderer::new);
         event.registerEntityRenderer(EntityTypes.SIMBA.get(), SimbaRenderer::new);
         event.registerEntityRenderer(

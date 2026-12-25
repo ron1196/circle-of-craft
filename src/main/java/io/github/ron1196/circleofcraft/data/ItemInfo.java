@@ -1082,6 +1082,7 @@ public final class ItemInfo {
             ModItems.TERMITE_SPAWN_EGG,
             ModItems.TERMITE_QUEEN_SPAWN_EGG,
             ModItems.TICKET_LION_SPAWN_EGG,
+            ModItems.MUFASA_SPAWN_EGG,
             ModItems.RAFIKI_SPAWN_EGG,
             ModItems.SIMBA_SPAWN_EGG,
             ModItems.TIMON_SPAWN_EGG,
