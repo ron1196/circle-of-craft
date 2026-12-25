@@ -538,6 +538,7 @@ public class ModItems {
 
     // ========== Spawn Eggs - NPCs ==========
     public static final RegistryObject<Item> RAFIKI_SPAWN_EGG = spawnEgg(EntityTypes.RAFIKI, 0x8B4513, 0xFFD700);
+    public static final RegistryObject<Item> MUFASA_SPAWN_EGG = spawnEgg(EntityTypes.MUFASA, 0xD4922A, 0x6E2C10);
     public static final RegistryObject<Item> SIMBA_SPAWN_EGG = spawnEgg(EntityTypes.SIMBA, 0xD4A030, 0xFFD700);
     public static final RegistryObject<Item> TIMON_SPAWN_EGG = spawnEgg(EntityTypes.TIMON, 0xB8860B, 0xFFE4B5);
     public static final RegistryObject<Item> PUMBAA_SPAWN_EGG = spawnEgg(EntityTypes.PUMBAA, 0x8B4513, 0x654321);
