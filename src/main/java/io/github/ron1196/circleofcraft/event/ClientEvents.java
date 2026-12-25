@@ -309,6 +309,7 @@ public class ClientEvents {
         // NPCs — proper models ported from original mod (shadow, scale from old code)
         event.registerEntityRenderer(EntityTypes.RAFIKI.get(), RafikiRenderer::new);
         event.registerEntityRenderer(EntityTypes.SIMBA.get(), SimbaRenderer::new);
+        event.registerEntityRenderer(EntityTypes.MUFASA.get(), MufasaRenderer::new);
         event.registerEntityRenderer(
                 EntityTypes.TIMON.get(),
                 ctx -> new NpcRenderer(

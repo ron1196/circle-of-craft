@@ -140,6 +140,7 @@ circleofcraft:meerkat_spawn_egg	Used to spawn a creature fromthe Lion King worl
 circleofcraft:mossy_corrupt_pride_brick	Formed from Pridestone Brick asa result of the destructiveeffects of Pumbaa Flatulence.
 circleofcraft:mossy_pride_brick	A decorative block found indungeons in the Pride Lands.
 circleofcraft:mounted_shooter	A Dart Shooter that can beplaced in the world.It holds up to one stack of dartsand will fire when powered.
+circleofcraft:mufasa_spawn_egg	Used to spawn a creature fromthe Lion King worlds.
 circleofcraft:note_a	Dropped from creatures killedwith a Rhythm Staff.Can be placed in a Bongo Drumto increase its enchanting power.Rarer notes have higher values.
 circleofcraft:note_b	Dropped from creatures killedwith a Rhythm Staff.Can be placed in a Bongo Drumto increase its enchanting power.Rarer notes have higher values.
 circleofcraft:note_c	Dropped from creatures killedwith a Rhythm Staff.Can be placed in a Bongo Drumto increase its enchanting power.Rarer notes have higher values.

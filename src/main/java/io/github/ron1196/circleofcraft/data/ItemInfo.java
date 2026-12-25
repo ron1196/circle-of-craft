@@ -1071,6 +1071,7 @@ public final class ItemInfo {
             ModItems.TOUCAN_SPAWN_EGG,
             ModItems.WARTHOG_SPAWN_EGG,
             ModItems.BUG_SPAWN_EGG,
+            ModItems.MUFASA_SPAWN_EGG,
             ModItems.HYENA_SPAWN_EGG,
             ModItems.SHENZI_SPAWN_EGG,
             ModItems.BANZAI_SPAWN_EGG,

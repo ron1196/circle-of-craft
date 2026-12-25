@@ -589,6 +589,7 @@ public class ModItems {
     public static final DeferredItem<Item> BUG_SPAWN_EGG = spawnEgg(EntityTypes.BUG, 0x4B3621, 0x2E1F0F);
 
     // ========== Spawn Eggs - Hostile ==========
+    public static final DeferredItem<Item> MUFASA_SPAWN_EGG = spawnEgg(EntityTypes.MUFASA, 0xD4922A, 0x6E2C10);
     public static final DeferredItem<Item> HYENA_SPAWN_EGG = spawnEgg(EntityTypes.HYENA, 0x8B7355, 0x4A3B2A);
     public static final DeferredItem<Item> SHENZI_SPAWN_EGG = spawnEgg(EntityTypes.SHENZI, 0x52525A, 0x1E1C22);
     public static final DeferredItem<Item> BANZAI_SPAWN_EGG = spawnEgg(EntityTypes.BANZAI, 0x6E645C, 0x2E2824);

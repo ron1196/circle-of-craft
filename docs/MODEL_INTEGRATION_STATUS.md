@@ -1,22 +1,12 @@
 # Circle of Craft — Model & Animation Integration Status
 
-> **Last updated:** 2026-12-24
+> **Last updated:** 2026-12-25
 > **Target branches:** `mc/1.20.1` (Forge) & `mc/1.21.1` (NeoForge)
 > Keep this file updated whenever a new model/animation pack is exported or merged into the mod.
 
 ---
 
 ## 1. Ready to Integrate (Exported Assets Not Yet In-Game)
-
-### Mufasa (`mufasa/`) — **Highest Readiness (Model + 26 Animations)**
-- **Source:** `mufasa/generations/002_muzzle/` + `mufasa/animations/collection/Mufasa-Animation-Kit.zip`
-- **Assets:** Full model + 26 clips (`idle`, `walk`, `run`, `swipe_right`, `swipe_left`, `roar`, `bite`, `hurt`, `death`, `sit`, `lie_down`, `lie`, `sleep`, `look_around`, `mane_shake`, `nuzzle`, `intimidate`, `jump`, `fall`, `land`, `swim`, `stand_to_sit`, `sit_to_stand`, `doze`, `wake`, `rise`)
-- **What's left:**
-  - [ ] Decide entity role & spawning (spawn-egg only at first vs. quest/spirit/NPC)
-  - [ ] Register `MufasaEntity` + `EntityTypes.MUFASA` + spawn egg + loot table + lang + `ItemInfo`
-  - [ ] Wire all 26 animations into model/renderer & entity state machine
-  - [ ] Capture in-game demo (screenshots + video)
-  - [ ] Open & merge paired PRs (`mc/1.20.1` & `mc/1.21.1`)
 
 ### Nala — Adult & Cub (`nala-adult/`, `nala-cub/`) — **New Character (Models Ready, Animations Needed)**
 - **Source (Adult):** `nala-adult/generations/001_blockout/Nala-001.zip` (`nala.geo.json`, `nala.png`, empty `nala.animation.json`)
@@ -34,6 +24,7 @@
 
 | Character | Current Status | Remaining Work | Tracker |
 |---|---|---|---|
+| **Mufasa** | GeckoLib model, 3-frame eyelid blink, 26 animations, defensive AI, and spawn egg in PR (`mc/1.20.1` & `mc/1.21.1`) | Natural/quest spawning, custom dialogue, and loot tuning | [#192](https://github.com/ron1196/circle-of-craft/issues/192) |
 | **Shenzi, Banzai, Ed** | Models, textures, entities, hitboxes (`1.0 × 1.25`), loot tables, and spawn eggs merged on `mc/1.20.1` (#184) & `mc/1.21.1` (#185) | Natural/quest spawning, custom stats/AI/dialogue, keyframed animations (currently procedural walk/look), and optional unique trophy heads | [#183](https://github.com/ron1196/circle-of-craft/issues/183) |
 
 ---
@@ -51,7 +42,8 @@
 
 | Character / Asset | Folder | Model | Animations | Merged PRs |
 |---|---|---|---|---|
-| **Pumbaa** | `pumbaa/` | Java (`PumbaaModel`, `128×128`) | 11 clips (`PumbaaMotion` / `PumbaaGesture`: idle, walk, run, attack, jump, eat bugs, fart, cook box, talk, laugh, sleep) | In PR (`mc/1.20.1` & `mc/1.21.1`) |
+| **Mufasa** | `mufasa/` | GeckoLib (`mufasa.geo.json` + 3-frame blink) | Full 26-clip state machine + head tracking | In PR (`mc/1.20.1` & `mc/1.21.1`) |
+| **Pumbaa** | `pumbaa/` | Java (`PumbaaModel`, `128×128`) | 11 clips (`PumbaaMotion` / `PumbaaGesture`: idle, walk, run, attack, jump, eat bugs, fart, cook box, talk, laugh, sleep) | #190, #191 |
 | **Timon** | `timon/` | Java (`TimonModel`, gen `003`) | 15 clips (`TimonMotion` / `TimonGesture`: idle, walk, run, talk, trade, look around, eat bug, dig, scared, laugh, shrug, swim, jump, fall/land, sit) | #188, #189 |
 | **Generic Hyenas (12 coats/faces)** | `generic-hyena/` | Java (`GenericHyenaModel`) | 6 clips (`idle`, `walk`, `run`, `attack`, `laugh`, `growl`) | #184, #185 |
 | **Skeletal Hyenas (4 variants)** | `skeletal-hyena/` | Java (`SkeletalHyenaLayer`) | Shared 6 clips (`ivory`, `ochre`, `frost`, `cinder`) | #184, #185 |
