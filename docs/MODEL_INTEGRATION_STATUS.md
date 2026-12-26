@@ -43,7 +43,7 @@
 | Character / Asset | Folder | Model | Animations | Merged PRs |
 |---|---|---|---|---|
 | **Mufasa** | `mufasa/` | GeckoLib (`mufasa.geo.json` + 3-frame blink) | Full 26-clip state machine + head tracking | #193, #194 |
-| **Pumbaa** | `pumbaa/` | Java (`PumbaaModel`, gen `014_snout`, `512×384` + `pumbaa.mesh.gz`) | 11 clips (`PumbaaMotion` / `PumbaaGesture`: idle, walk, run, attack, jump, eat bugs, fart, cook box, talk, laugh, sleep) | #190, #191 (gen 14 update in PR) |
+| **Pumbaa** | `pumbaa/` | Java (`PumbaaModel`, gen `015_cuboid_style`, 49 native cuboids, `128×128`) | 11 clips (`PumbaaMotion` / `PumbaaGesture`: idle, walk, run, attack, jump, eat bugs, fart, cook box, talk, laugh, sleep) | #190, #191, #195, #196 (gen 15 in PR) |
 | **Timon** | `timon/` | Java (`TimonModel`, gen `003`) | 15 clips (`TimonMotion` / `TimonGesture`: idle, walk, run, talk, trade, look around, eat bug, dig, scared, laugh, shrug, swim, jump, fall/land, sit) | #188, #189 |
 | **Generic Hyenas (12 coats/faces)** | `generic-hyena/` | Java (`GenericHyenaModel`) | 6 clips (`idle`, `walk`, `run`, `attack`, `laugh`, `growl`) | #184, #185 |
 | **Skeletal Hyenas (4 variants)** | `skeletal-hyena/` | Java (`SkeletalHyenaLayer`) | Shared 6 clips (`ivory`, `ochre`, `frost`, `cinder`) | #184, #185 |
