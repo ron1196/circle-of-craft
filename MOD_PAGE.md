@@ -24,6 +24,10 @@
   <a href="https://discord.gg/r6xs7HS8ce">Join the Discord</a>
 </p>
 
+<p align="center">
+  <a href="https://ko-fi.com/circleofcraft"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support Circle of Craft on Ko-fi" height="36" /></a>
+</p>
+
 ---
 
 ## About
