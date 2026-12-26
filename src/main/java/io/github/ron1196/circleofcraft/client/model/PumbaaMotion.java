@@ -190,6 +190,22 @@ final class PumbaaMotion {
         };
     }
 
+    // The client may still report a newly tracked, stationary mob as airborne.
+    // Test a thin slice under its feet so idle and gait animation can start
+    // before the next ground-state packet. Ignore walls and nearby entities.
+    private static boolean airborne(Mob mob) {
+        if (mob == null || mob.onGround() || mob.isInWater() || mob.isPassenger()) return false;
+        var box = mob.getBoundingBox();
+        var feet = new net.minecraft.world.phys.AABB(
+                box.minX + .001D,
+                box.minY - .02D,
+                box.minZ + .001D,
+                box.maxX - .001D,
+                box.minY + .001D,
+                box.maxZ - .001D);
+        return !mob.level().getBlockCollisions(mob, feet).iterator().hasNext();
+    }
+
     void play(Mob mob, float swing, float amount, float ticks, float yaw, float pitch) {
         State state = states.computeIfAbsent(mob, key -> new State());
         float dt = Mth.clamp(ticks - state.lastTick, 0F, 5F);
@@ -205,7 +221,7 @@ final class PumbaaMotion {
             elapsed = (ticks - actor.pumbaaGestureTick()) * FRAME_RATE;
         }
         boolean sleeping = mob != null && (mob.isSleeping() || cue == PumbaaGesture.SLEEP);
-        boolean air = mob != null && !mob.onGround() && !mob.isInWater() && !mob.isPassenger();
+        boolean air = airborne(mob);
         boolean swinging = mob != null && mob.swinging;
         if (swinging && !state.swinging) state.attackStart = ticks;
         if (air && !state.airborne) state.jumpStart = ticks;

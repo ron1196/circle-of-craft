@@ -19,111 +19,94 @@ public class PumbaaModel extends EntityModel<Mob> {
     public PumbaaModel(ModelPart bakedRoot) {
         root = bakedRoot.getChild("root");
         motion = new PumbaaMotion(root);
+        joints = new ModelPart[] {
+            root,
+            root.getChild("body"),
+            root.getChild("body").getChild("head"),
+            root.getChild("body").getChild("head").getChild("pinna_l"),
+            root.getChild("body").getChild("head").getChild("lid_l"),
+            root.getChild("body").getChild("head").getChild("pinna_r"),
+            root.getChild("body").getChild("head").getChild("lid_r"),
+            root.getChild("body").getChild("head").getChild("mandible"),
+            root.getChild("body").getChild("head").getChild("lining"),
+            root.getChild("body").getChild("head").getChild("mane"),
+            root.getChild("body").getChild("tail"),
+            root.getChild("body").getChild("tail").getChild("brush"),
+            root.getChild("body").getChild("forel"),
+            root.getChild("body").getChild("forel").getChild("forelKnee"),
+            root.getChild("body").getChild("forel").getChild("forelKnee").getChild("forelFoot"),
+            root.getChild("body").getChild("hindl"),
+            root.getChild("body").getChild("hindl").getChild("hindlKnee"),
+            root.getChild("body").getChild("hindl").getChild("hindlKnee").getChild("hindlFoot"),
+            root.getChild("body").getChild("forer"),
+            root.getChild("body").getChild("forer").getChild("forerKnee"),
+            root.getChild("body").getChild("forer").getChild("forerKnee").getChild("forerFoot"),
+            root.getChild("body").getChild("hindr"),
+            root.getChild("body").getChild("hindr").getChild("hindrKnee"),
+            root.getChild("body").getChild("hindr").getChild("hindrKnee").getChild("hindrFoot")
+        };
     }
 
     private static PartDefinition joint(PartDefinition parent, String name, float x, float y, float z) {
         return parent.addOrReplaceChild(name, CubeListBuilder.create(), PartPose.offset(x, y, z));
     }
 
-    private static void box(
-            PartDefinition parent,
-            String name,
-            int u,
-            int v,
-            float x,
-            float y,
-            float z,
-            int width,
-            int height,
-            int depth,
-            float pitch,
-            float yaw,
-            float roll) {
-        CubeListBuilder shape = CubeListBuilder.create()
-                .texOffs(u, v)
-                .addBox(-width / 2.0F, -height / 2.0F, -depth / 2.0F, width, height, depth);
-        parent.addOrReplaceChild(name, shape, PartPose.offsetAndRotation(x, y, z, pitch, yaw, roll));
+    // Geometry is stored in joint-local block units, in depth-first joint order.
+    private static final int[] DEPTH = {0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 2, 3, 2, 3, 4, 2, 3, 4, 2, 3, 4, 2, 3, 4};
+    private static final float[][] SURFACES = readSurfaces();
+    private final ModelPart[] joints;
+    private final org.joml.Vector3f point = new org.joml.Vector3f();
+    private final org.joml.Vector3f normal = new org.joml.Vector3f();
+
+    private static float[][] readSurfaces() {
+        var source = PumbaaModel.class.getResourceAsStream("/assets/circleofcraft/models/entity/pumbaa.mesh.gz");
+        if (source == null) throw new IllegalStateException("Pumbaa mesh missing");
+        try (source;
+                var in = new java.io.DataInputStream(new java.util.zip.GZIPInputStream(source))) {
+            if (in.readInt() != 0x50554D33 || in.readInt() != DEPTH.length) {
+                throw new java.io.IOException("Invalid Pumbaa mesh header");
+            }
+            var vertices = new float[DEPTH.length][];
+            for (int i = 0; i < vertices.length; i++) {
+                int count = in.readInt();
+                if (count < 0 || count > 32768 || count % 4 != 0) throw new java.io.IOException("Invalid quad count");
+                vertices[i] = new float[count * 8];
+                for (int j = 0; j < vertices[i].length; j++) vertices[i][j] = in.readFloat();
+            }
+            if (in.read() != -1) throw new java.io.IOException("Trailing mesh data");
+            return vertices;
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
     }
 
     public static LayerDefinition createBodyLayer() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = joint(mesh.getRoot(), "root", 0F, 24F, 0F);
         PartDefinition body = joint(root, "body", 0F, -11F, 1F);
-        box(body, "ribcage", 1, 1, 0F, -0.55F, 0.95F, 13, 11, 16, 0F, 0F, 0F);
-        box(body, "brisket", 61, 1, 0F, -0.85F, -5.45F, 12, 12, 9, -0.12217305F, 0F, 0F);
-        box(body, "croup", 51, 30, 0F, -0.46F, 8.1F, 12, 10, 6, 0.08726646F, 0F, 0F);
-        box(body, "belly", 1, 30, 0F, 4.05F, 0.1F, 11, 4, 13, 0F, 0F, 0F);
-        box(body, "withers", 23, 78, 0F, -6.7F, -1.9F, 4, 3, 6, 0.2443461F, 0F, 0F);
-        box(body, "back_lock", 27, 89, 0F, -6.13F, 1.98F, 3, 2, 5, 0.15707963F, 0F, 0F);
         PartDefinition head = joint(body, "head", 0F, -3F, -6.3F);
-        box(head, "throat", 89, 30, 0F, 1F, -2.1F, 10, 8, 8, -0.13962634F, 0F, 0F);
-        box(head, "forehead", 1, 49, 0F, -3.45F, -2.75F, 11, 7, 7, 0F, 0F, 0F);
-        box(head, "bridge", 39, 49, 0.04F, -1.06F, -6.95F, 7, 4, 7, -0.17453293F, 0F, 0F);
-        box(head, "nose", 69, 78, 0F, -0.82F, -10.7F, 9, 4, 3, -0.10471976F, 0F, 0F);
-        box(head, "nose_ridge", 101, 89, 0F, -2.49F, -10.56F, 7, 2, 3, -0.10471976F, 0F, 0F);
-        box(head, "cheek_l", 55, 65, 4.05F, -0.05F, -5.25F, 3, 4, 6, -0.08726646F, -0.13962634F, 0.08726646F);
-        box(head, "wart_l", 1, 98, 5.21F, -2.69F, -4.35F, 2, 2, 3, -0.12217305F, -0.26179939F, -0.20943951F);
-        box(head, "tusk_root_l", 29, 98, 5.42F, 0.37F, -7.4F, 4, 2, 3, 0F, 0.08726646F, -0.06981317F);
-        box(head, "tusk_bend_l", 45, 98, 7.09F, -0.52F, -7.62F, 2, 3, 2, 0F, 0F, 0.2443461F);
-        box(head, "tusk_tip_l", 39, 105, 7.2F, -2.63F, -7.77F, 1, 3, 1, -0.13962634F, 0F, -0.26179939F);
-        box(head, "cheek_r", 75, 65, -4.05F, -0.05F, -5.25F, 3, 4, 6, -0.08726646F, 0.13962634F, -0.08726646F);
-        box(head, "wart_r", 83, 98, -5.21F, -2.69F, -4.35F, 2, 2, 3, -0.12217305F, 0.26179939F, 0.20943951F);
-        box(head, "tusk_root_r", 111, 98, -5.42F, 0.37F, -7.4F, 4, 2, 3, 0F, -0.08726646F, 0.06981317F);
-        box(head, "tusk_bend_r", 1, 105, -7.09F, -0.52F, -7.62F, 2, 3, 2, 0F, 0F, -0.2443461F);
-        box(head, "tusk_tip_r", 45, 105, -7.2F, -2.63F, -7.77F, 1, 3, 1, -0.13962634F, 0F, 0.26179939F);
-        box(head, "poll", 45, 78, 0F, -6.9F, -1.31F, 5, 2, 6, -0.10471976F, 0F, 0F);
-        box(head, "ruff", 1, 78, -0.04F, -5.54F, 1.6F, 5, 4, 5, 0.33161256F, 0F, 0F);
         PartDefinition tail = joint(body, "tail", 0F, -2F, 9.4F);
-        box(tail, "tail_base", 45, 89, 0.065F, -1.35F, 1.245F, 2, 5, 2, 0.55083672F, 0F, -3.10337598F);
-        box(tail, "tail_stem", 83, 89, 0.28F, -4.985F, 2.46F, 1, 5, 1, 0.09559193F, 0F, -3.07305031F);
-        box(tail, "tail_hook", 51, 105, 0.49F, -7.525F, 3.5F, 1, 3, 1, 1.05782662F, 0F, -3.01594232F);
         PartDefinition forel = joint(body, "forel", 4.1F, 2.4F, -5.47F);
-        box(forel, "forel_thigh", 69, 49, 0F, 1F, 0F, 4, 6, 5, -0.10471976F, 0F, 0F);
         PartDefinition hindl = joint(body, "hindl", 4.33F, 2.4F, 7.13F);
-        box(hindl, "hindl_thigh", 89, 49, 0F, 1F, 0F, 4, 6, 5, 0.17453293F, 0F, 0F);
-        PartDefinition forer = joint(body, "forer", -4.1F, 2.4F, -5.47F);
-        box(forer, "forer_thigh", 109, 49, 0F, 1F, 0F, 4, 6, 5, -0.10471976F, 0F, 0F);
-        PartDefinition hindr = joint(body, "hindr", -4.33F, 2.4F, 7.13F);
-        box(hindr, "hindr_thigh", 1, 65, 0F, 1F, 0F, 4, 6, 5, 0.17453293F, 0F, 0F);
         PartDefinition pinna_l = joint(head, "pinna_l", 4.9F, -5.55F, -1.3F);
-        box(pinna_l, "ear_l", 13, 98, 1.68F, -0.72F, 0.38F, 5, 3, 2, 0F, -0.2443461F, -0.45378561F);
-        box(pinna_l, "ear_tip_l", 65, 105, 3.52F, -1.99F, 0.84F, 3, 2, 1, 0F, -0.2443461F, -0.59341195F);
         PartDefinition lid_l = joint(head, "lid_l", 3F, -4.45F, -5.56F);
-        box(lid_l, "blink_l", 68, 105, 0F, 0F, 0F, 3, 3, 1, 0F, 0F, 0F);
+        PartDefinition forer = joint(body, "forer", -4.1F, 2.4F, -5.47F);
+        PartDefinition hindr = joint(body, "hindr", -4.33F, 2.4F, 7.13F);
         PartDefinition pinna_r = joint(head, "pinna_r", -4.9F, -5.55F, -1.3F);
-        box(pinna_r, "ear_r", 95, 98, -1.68F, -0.72F, 0.38F, 5, 3, 2, 0F, 0.2443461F, 0.45378561F);
-        box(pinna_r, "ear_tip_r", 75, 105, -3.52F, -1.99F, 0.84F, 3, 2, 1, 0F, 0.2443461F, 0.59341195F);
         PartDefinition lid_r = joint(head, "lid_r", -3F, -4.45F, -5.56F);
-        box(lid_r, "blink_r", 68, 105, 0F, 0F, 0F, 3, 3, 1, 0F, 0F, 0F);
         PartDefinition mandible = joint(head, "mandible", 0F, 1.6F, -3.68F);
-        box(mandible, "jaw", 21, 65, 0F, 1.11F, -3.32F, 8, 2, 8, 0.06981317F, 0F, 0F);
-        box(mandible, "incisor", 85, 105, -1.76F, 0.22F, -6.41F, 1, 1, 1, 0F, 0F, 0F);
         PartDefinition lining = joint(head, "lining", 0F, 1.3F, -4.05F);
-        box(lining, "mouth", 95, 65, 0F, 0.49F, -2.92F, 7, 2, 7, 0.06981317F, 0F, 0F);
         PartDefinition mane = joint(head, "mane", 0F, -6.4F, -1.95F);
-        box(mane, "crest_centre", 11, 89, -0.18F, -1.65F, 0.59F, 2, 2, 5, -0.33161256F, 0.08726646F, 0F);
-        box(mane, "crest_right", 55, 89, -1.67F, -1.32F, 1.25F, 2, 2, 4, -0.2268928F, -0.17453293F, 0F);
-        box(mane, "crest_left", 69, 89, 1.5F, -1.21F, 1.55F, 2, 2, 4, -0.26179939F, 0.20943951F, 0F);
         PartDefinition brush = joint(tail, "brush", 0.46F, -7.65F, 3.76F);
-        box(brush, "tail_brush", 89, 89, 0.09F, 0.4F, 0.88F, 2, 3, 3, 0.27925268F, 0F, 0.08726646F);
-        box(brush, "tail_point", 57, 105, 0.27F, 1.85F, 1.31F, 1, 2, 2, 0.13962634F, 0F, 0.13962634F);
         PartDefinition forelKnee = joint(forel, "forelKnee", 0F, 2.95F, 0F);
-        box(forelKnee, "forel_shank", 95, 78, 0F, 1.82F, 0.07F, 2, 5, 2, 0.06981317F, 0F, 0F);
         PartDefinition forelFoot = joint(forelKnee, "forelFoot", 0F, 4.65F, -0.36F);
-        box(forelFoot, "forel_hoof", 55, 98, 0F, 0F, 0F, 3, 2, 3, 0F, 0F, 0F);
         PartDefinition hindrKnee = joint(hindr, "hindrKnee", 0F, 2.95F, 0F);
-        box(hindrKnee, "hindr_shank", 1, 89, 0F, 1.82F, 0.35F, 2, 5, 2, -0.15707963F, 0F, 0F);
         PartDefinition hindrFoot = joint(hindrKnee, "hindrFoot", 0F, 4.65F, -0.36F);
-        box(hindrFoot, "hindr_hoof", 25, 105, 0F, 0F, 0F, 3, 2, 3, 0F, 0F, 0F);
         PartDefinition forerKnee = joint(forer, "forerKnee", 0F, 2.95F, 0F);
-        box(forerKnee, "forer_shank", 115, 78, 0F, 1.82F, 0.07F, 2, 5, 2, 0.06981317F, 0F, 0F);
         PartDefinition forerFoot = joint(forerKnee, "forerFoot", 0F, 4.65F, -0.36F);
-        box(forerFoot, "forer_hoof", 11, 105, 0F, 0F, 0F, 3, 2, 3, 0F, 0F, 0F);
         PartDefinition hindlKnee = joint(hindl, "hindlKnee", 0F, 2.95F, 0F);
-        box(hindlKnee, "hindl_shank", 105, 78, 0F, 1.82F, 0.35F, 2, 5, 2, -0.15707963F, 0F, 0F);
         PartDefinition hindlFoot = joint(hindlKnee, "hindlFoot", 0F, 4.65F, -0.36F);
-        box(hindlFoot, "hindl_hoof", 69, 98, 0F, 0F, 0F, 3, 2, 3, 0F, 0F, 0F);
-        return LayerDefinition.create(mesh, 128, 128);
+        return LayerDefinition.create(mesh, 128, 96);
     }
 
     @Override
@@ -144,6 +127,61 @@ public class PumbaaModel extends EntityModel<Mob> {
             int packedLight,
             int packedOverlay,
             int color) {
-        root.render(poseStack, buffer, packedLight, packedOverlay, color);
+        int depth = 0;
+        int hidden = Integer.MAX_VALUE;
+        for (int j = 0; j < joints.length; j++) {
+            while (depth > DEPTH[j]) {
+                poseStack.popPose();
+                depth--;
+            }
+            if (DEPTH[j] <= hidden) hidden = Integer.MAX_VALUE;
+            var part = joints[j];
+            poseStack.pushPose();
+            depth++;
+            if (!part.visible) hidden = Math.min(hidden, DEPTH[j]);
+            if (hidden != Integer.MAX_VALUE) continue;
+            // Reach forward for the last part of the downward head pitch.
+            // Compensate for torso pitch so this adds no ground penetration.
+            if (j == 2) {
+                float reach = Math.max(0F, Math.min(3F, (part.xRot - 0.4537856F) * 9.6F));
+                poseStack.translate(
+                        0F,
+                        -reach * (float) Math.sin(joints[1].xRot) / 16F,
+                        -reach * (float) Math.cos(joints[1].xRot) / 16F);
+            }
+            part.translateAndRotate(poseStack);
+            if (part.skipDraw) continue;
+            // Keep the deep two-piece belly above the ground when folded
+            // asleep. Recess a compressed shin into its upper mount. These
+            // mesh-only offsets never alter the children's pivots or poses.
+            float inset = j == 1 ? Math.max(0F, part.y + 7.24F) : 0F;
+            if (j == 13 || j == 16 || j == 19 || j == 22) inset = Math.max(0F, 4.65F - joints[j + 1].y) * 0.77F;
+            if (inset > 0F) {
+                poseStack.pushPose();
+                poseStack.translate(0F, -inset / 16F, 0F);
+            }
+            var pose = poseStack.last();
+            float[] data = SURFACES[j];
+            for (int k = 0; k < data.length; k += 8) {
+                pose.pose().transformPosition(data[k], data[k + 1], data[k + 2], point);
+                normal.set(data[k + 5], data[k + 6], data[k + 7])
+                        .mul(pose.normal())
+                        .normalize();
+                buffer.addVertex(
+                        point.x,
+                        point.y,
+                        point.z,
+                        color,
+                        data[k + 3],
+                        data[k + 4],
+                        packedOverlay,
+                        packedLight,
+                        normal.x,
+                        normal.y,
+                        normal.z);
+            }
+            if (inset > 0F) poseStack.popPose();
+        }
+        while (depth-- > 0) poseStack.popPose();
     }
 }
