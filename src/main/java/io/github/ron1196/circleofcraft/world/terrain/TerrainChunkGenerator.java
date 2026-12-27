@@ -60,10 +60,16 @@ public class TerrainChunkGenerator extends NoiseBasedChunkGenerator {
     private static final BlockState GRASS = Blocks.GRASS_BLOCK.defaultBlockState();
     private static final BlockState DIRT = Blocks.DIRT.defaultBlockState();
     private static final BlockState SAND = Blocks.SAND.defaultBlockState();
+    private static final BlockState GRAVEL = Blocks.GRAVEL.defaultBlockState();
+    private static final BlockState ASH = Blocks.LIGHT_GRAY_CONCRETE_POWDER.defaultBlockState();
+    private static final BlockState TUFF = Blocks.TUFF.defaultBlockState();
     private static final BlockState SANDSTONE = Blocks.SANDSTONE.defaultBlockState();
     private static final BlockState WATER = Blocks.WATER.defaultBlockState();
     private static final BlockState LAVA = Blocks.LAVA.defaultBlockState();
     private static final Aquifer.FluidStatus DRY = new Aquifer.FluidStatus(Integer.MIN_VALUE, AIR);
+
+    private static final double TUFF_PATCH_NOISE = 2.0D;
+    private static final double GRAVEL_PATCH_NOISE = -1.0D;
 
     private final TerrainLayout layout;
     private final ThreadLocal<ChunkCache> cache = ThreadLocal.withInitial(ChunkCache::new);
@@ -348,10 +354,11 @@ public class TerrainChunkGenerator extends NoiseBasedChunkGenerator {
                 BlockState[] blocks = new BlockState[height];
                 columns[column] = blocks;
                 Arrays.fill(blocks, AIR);
-                int depth = (int) (stoneNoise[x * 16 + z] / 3.0D + 3.0D + random.nextDouble() * 0.25D);
+                double patchNoise = stoneNoise[x * 16 + z];
+                int depth = (int) (patchNoise / 3.0D + 3.0D + random.nextDouble() * 0.25D);
                 int remaining = -1;
-                BlockState top = topBlock(biomeId);
-                BlockState filler = fillerBlock(biomeId);
+                BlockState top = topBlock(biomeId, patchNoise);
+                BlockState filler = fillerBlock(biomeId, patchNoise);
                 for (int y = TerrainNoise.SURFACE_HEIGHT - 1; y >= 0; y--) {
                     if (y <= random.nextInt(5)) {
                         blocks[y] = stone;
@@ -372,8 +379,8 @@ public class TerrainChunkGenerator extends NoiseBasedChunkGenerator {
                             top = AIR;
                             filler = stone;
                         } else if (y >= TerrainNoise.SEA_LEVEL - 4 && y <= TerrainNoise.SEA_LEVEL + 1) {
-                            top = topBlock(biomeId);
-                            filler = fillerBlock(biomeId);
+                            top = topBlock(biomeId, patchNoise);
+                            filler = fillerBlock(biomeId, patchNoise);
                         }
                         if (y < TerrainNoise.SEA_LEVEL && top == AIR) {
                             top = this.layout == TerrainLayout.OUTLANDS ? stone : fluid;
@@ -451,7 +458,13 @@ public class TerrainChunkGenerator extends NoiseBasedChunkGenerator {
         }
     }
 
-    private BlockState topBlock(int biomeId) {
+    private BlockState topBlock(int biomeId, double patchNoise) {
+        if (biomeId == TerrainBiomes.ELEPHANT_GRAVEYARD) {
+            if (patchNoise > TUFF_PATCH_NOISE) {
+                return TUFF;
+            }
+            return patchNoise > GRAVEL_PATCH_NOISE ? GRAVEL : ASH;
+        }
         if (this.layout == TerrainLayout.OUTLANDS) {
             return SAND;
         }
@@ -461,7 +474,10 @@ public class TerrainChunkGenerator extends NoiseBasedChunkGenerator {
         return GRASS;
     }
 
-    private BlockState fillerBlock(int biomeId) {
+    private BlockState fillerBlock(int biomeId, double patchNoise) {
+        if (biomeId == TerrainBiomes.ELEPHANT_GRAVEYARD) {
+            return patchNoise > TUFF_PATCH_NOISE ? TUFF : GRAVEL;
+        }
         if (this.layout == TerrainLayout.OUTLANDS || biomeId == TerrainBiomes.DESERT) {
             return SAND;
         }

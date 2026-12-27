@@ -3,9 +3,13 @@ package io.github.ron1196.circleofcraft.registry;
 import com.mojang.serialization.Codec;
 import io.github.ron1196.circleofcraft.CircleOfCraftMod;
 import io.github.ron1196.circleofcraft.world.feature.BananaTreeFeature;
+import io.github.ron1196.circleofcraft.world.feature.BonePileFeature;
 import io.github.ron1196.circleofcraft.world.feature.DeadTreeFeature;
 import io.github.ron1196.circleofcraft.world.feature.DungeonFeature;
+import io.github.ron1196.circleofcraft.world.feature.ElephantSkeletonFeature;
 import io.github.ron1196.circleofcraft.world.feature.FallenLogFeature;
+import io.github.ron1196.circleofcraft.world.feature.GiantElephantSkullFeature;
+import io.github.ron1196.circleofcraft.world.feature.GiantRibcageFeature;
 import io.github.ron1196.circleofcraft.world.feature.LilyPadFeature;
 import io.github.ron1196.circleofcraft.world.feature.MangoTreeFeature;
 import io.github.ron1196.circleofcraft.world.feature.PassionTreeFeature;
@@ -73,6 +77,14 @@ public class Features {
             register("lily_pad", LilyPadFeature::new);
     public static final RegistryObject<Feature<NoneFeatureConfiguration>> DUNGEON =
             register("dungeon", DungeonFeature::new);
+    public static final RegistryObject<Feature<NoneFeatureConfiguration>> GIANT_RIBCAGE =
+            register("giant_ribcage", GiantRibcageFeature::new);
+    public static final RegistryObject<Feature<NoneFeatureConfiguration>> GIANT_ELEPHANT_SKULL =
+            register("giant_elephant_skull", GiantElephantSkullFeature::new);
+    public static final RegistryObject<Feature<NoneFeatureConfiguration>> ELEPHANT_SKELETON =
+            register("elephant_skeleton", ElephantSkeletonFeature::new);
+    public static final RegistryObject<Feature<NoneFeatureConfiguration>> BONE_PILE =
+            register("bone_pile", BonePileFeature::new);
 
     public static final RegistryObject<Feature<NoneFeatureConfiguration>> FALLEN_PRIDE_ACACIA_LOG =
             register("fallen_pride_acacia_log", c -> new FallenLogFeature(c, ModBlocks.FALLEN_PRIDE_ACACIA_LOG));

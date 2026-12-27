@@ -1,0 +1,8 @@
+{
+  "type": "circleofcraft:lk_code_structure",
+  "feature_id": "circleofcraft:giant_ribcage",
+  "biomes": "#circleofcraft:has_graveyard_landmark",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}
