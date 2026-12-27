@@ -263,6 +263,21 @@ Or:
 
 Working directory is `run-gametest/` (separate from the manual `runServer`'s `run/` so playtest worlds aren't disturbed). Crash reports land in `run-gametest/crash-reports/` and the full server log is at `run-gametest/logs/latest.log`.
 
+Every `runGameTestServer` run deletes `run-gametest/world` and rewrites `run-gametest/server.properties`, so tests always start on a fresh flat world without structures. Change those settings in `build.gradle`, not in the generated file.
+
+### Keeping tests independent
+
+Tests in one batch run at the same time, about 9 blocks apart, and finished tests leave their entities alive. If a test depends on what a mob sees around it (food, prey, a mate), give it a batch of its own and clear leftovers first:
+
+```java
+@BeforeBatch(batch = "vulture_perch")
+public static void isolatePerch(ServerLevel level) {
+    GameTestIsolation.discardLeftoverEntities(level);
+}
+```
+
+Remove any mock player you add to the player list when the test is done with it. Mobs more than 128 blocks from the nearest player despawn at once, unless they were spawned through `GameTestHelper.spawn`.
+
 ---
 
 ## When the same feature needs both

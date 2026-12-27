@@ -126,6 +126,21 @@ test {
     useJUnitPlatform()
 }
 
+tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+    doFirst {
+        def gameDirectory = file('run-gametest')
+        // A saved world keeps its old terrain and the blocks and mobs of the previous run.
+        delete new File(gameDirectory, 'world')
+        gameDirectory.mkdirs()
+        // The defaults carve the test arenas out of random terrain, where water, gravel and caves reach the mobs.
+        new File(gameDirectory, 'server.properties').text = '''\
+            level-type=minecraft\\:flat
+            level-seed=0
+            generate-structures=false
+        '''.stripIndent()
+    }
+}
+
 jar {
     from('LICENSE') {
         into 'META-INF'

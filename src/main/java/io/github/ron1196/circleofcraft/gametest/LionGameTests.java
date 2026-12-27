@@ -5,8 +5,10 @@ import io.github.ron1196.circleofcraft.entity.animal.Gender;
 import io.github.ron1196.circleofcraft.entity.animal.LionEntity;
 import io.github.ron1196.circleofcraft.registry.EntityTypes;
 import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.BeforeBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.gametest.GameTestHolder;
@@ -90,7 +92,12 @@ public class LionGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY, timeoutTicks = 200)
+    @BeforeBatch(batch = "lion_breeding")
+    public static void isolateLionBreeding(ServerLevel level) {
+        GameTestIsolation.discardLeftoverEntities(level);
+    }
+
+    @GameTest(batch = "lion_breeding", template = EMPTY, timeoutTicks = 200)
     public void sameGenderDoesNotBreed(GameTestHelper helper) {
         LionEntity a = helper.spawn(EntityTypes.LION.get(), SPAWN_A);
         a.setBaby(false);
