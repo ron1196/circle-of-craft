@@ -93,7 +93,8 @@ public class TerrainBiomeSource extends BiomeSource {
         }
         synchronized (this) {
             if (this.layer == null || this.layerSeed != seed) {
-                this.layer = TerrainLayers.create(this.layout, seed);
+                this.layer =
+                        TerrainLayers.create(this.layout, seed, this.byId[TerrainBiomes.ELEPHANT_GRAVEYARD] != null);
                 this.layerSeed = seed;
             }
             return this.layer;

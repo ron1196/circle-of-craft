@@ -7,12 +7,18 @@ import io.github.ron1196.circleofcraft.entity.npc.*;
 import io.github.ron1196.circleofcraft.registry.EntityTypes;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -26,6 +32,8 @@ public class CommonEvents {
     private static final int FLAMINGO_WATER_SEARCH_RADIUS = 8;
     private static final int DIKDIK_MIN_LIGHT = 8;
     private static final int VULTURE_MIN_Y = 60;
+    public static final ResourceKey<Biome> ELEPHANT_GRAVEYARD =
+            ResourceKey.create(Registries.BIOME, CircleOfCraftMod.id("elephant_graveyard"));
 
     @SubscribeEvent
     public static void registerAttributes(EntityAttributeCreationEvent event) {
@@ -57,9 +65,9 @@ public class CommonEvents {
 
     private static void registerHostileAttributes(EntityAttributeCreationEvent event) {
         event.put(EntityTypes.HYENA.get(), HyenaEntity.createAttributes().build());
-        event.put(EntityTypes.SHENZI.get(), HyenaEntity.createAttributes().build());
-        event.put(EntityTypes.BANZAI.get(), HyenaEntity.createAttributes().build());
-        event.put(EntityTypes.ED.get(), HyenaEntity.createAttributes().build());
+        event.put(EntityTypes.SHENZI.get(), HyenaEntity.createTrioAttributes().build());
+        event.put(EntityTypes.BANZAI.get(), HyenaEntity.createTrioAttributes().build());
+        event.put(EntityTypes.ED.get(), HyenaEntity.createTrioAttributes().build());
         event.put(
                 EntityTypes.SKELETAL_HYENA.get(),
                 SkeletalHyenaEntity.createAttributes().build());
@@ -161,7 +169,7 @@ public class CommonEvents {
                     type.get(),
                     SpawnPlacementTypes.ON_GROUND,
                     Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                    Monster::checkMonsterSpawnRules,
+                    CommonEvents::checkHyenaSpawnRules,
                     RegisterSpawnPlacementsEvent.Operation.AND);
         }
 
@@ -196,6 +204,18 @@ public class CommonEvents {
                         Monster.checkMonsterSpawnRules(type, level, spawnType, pos, random)
                                 && (pos.getY() >= VULTURE_MIN_Y || random.nextInt(3) == 0),
                 RegisterSpawnPlacementsEvent.Operation.AND);
+    }
+
+    /** Hyenas own the Elephant Graveyard, so daylight is no protection there. */
+    public static boolean checkHyenaSpawnRules(
+            EntityType<? extends Monster> type,
+            ServerLevelAccessor level,
+            MobSpawnType spawnType,
+            BlockPos pos,
+            RandomSource random) {
+        return level.getBiome(pos).is(ELEPHANT_GRAVEYARD)
+                ? Monster.checkAnyLightMonsterSpawnRules(type, level, spawnType, pos, random)
+                : Monster.checkMonsterSpawnRules(type, level, spawnType, pos, random);
     }
 
     private static boolean hasWaterNearby(ServerLevelAccessor level, BlockPos pos, int radius) {
