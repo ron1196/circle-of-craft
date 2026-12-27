@@ -4,9 +4,11 @@ import io.github.ron1196.circleofcraft.CircleOfCraftMod;
 import io.github.ron1196.circleofcraft.entity.hostile.VultureEntity;
 import io.github.ron1196.circleofcraft.registry.EntityTypes;
 import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.BeforeBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -22,7 +24,22 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class VultureGameTests {
 
-    @GameTest(batch = "vultures", template = "empty", timeoutTicks = 260)
+    @BeforeBatch(batch = "vulture_ground_food")
+    public static void isolateGroundFood(ServerLevel level) {
+        GameTestIsolation.discardLeftoverEntities(level);
+    }
+
+    @BeforeBatch(batch = "vulture_ledge_food")
+    public static void isolateLedgeFood(ServerLevel level) {
+        GameTestIsolation.discardLeftoverEntities(level);
+    }
+
+    @BeforeBatch(batch = "vulture_perch")
+    public static void isolatePerch(ServerLevel level) {
+        GameTestIsolation.discardLeftoverEntities(level);
+    }
+
+    @GameTest(batch = "vulture_ground_food", template = "empty", timeoutTicks = 260)
     public void vultureWalksToMeatAndEatsOnePiece(GameTestHelper helper) {
         buildFloor(helper);
         VultureEntity vulture = helper.spawn(EntityTypes.VULTURE.get(), new BlockPos(0, 2, 2));
@@ -64,7 +81,7 @@ public class VultureGameTests {
         helper.succeed();
     }
 
-    @GameTest(batch = "vultures", template = "empty", timeoutTicks = 360)
+    @GameTest(batch = "vulture_ledge_food", template = "empty", timeoutTicks = 360)
     public void vultureFliesToRaisedFoodAndLandsBeforeEating(GameTestHelper helper) {
         buildFloor(helper);
         helper.setBlock(4, 2, 2, Blocks.STONE);
@@ -93,7 +110,7 @@ public class VultureGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(batch = "vultures", template = "empty", timeoutTicks = 320)
+    @GameTest(batch = "vulture_perch", template = "empty", timeoutTicks = 320)
     public void vulturePerchesAndLandsWhenThePerchIsRemoved(GameTestHelper helper) {
         buildFloor(helper);
         BlockPos support = new BlockPos(4, 3, 2);

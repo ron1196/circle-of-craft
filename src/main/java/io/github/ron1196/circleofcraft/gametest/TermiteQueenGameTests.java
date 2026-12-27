@@ -8,9 +8,11 @@ import io.github.ron1196.circleofcraft.entity.npc.ZiraEntity;
 import io.github.ron1196.circleofcraft.registry.EntityTypes;
 import io.github.ron1196.circleofcraft.registry.ModSoundEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.BeforeBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -50,6 +52,21 @@ public class TermiteQueenGameTests {
                 ModSoundEvents.TERMITE_QUEEN_SUMMON_RELEASE.isPresent(), "summon_release sound must be registered");
         helper.assertTrue(ModSoundEvents.TERMITE_QUEEN_ENRAGED.isPresent(), "enraged sound must be registered");
         helper.succeed();
+    }
+
+    @BeforeBatch(batch = "tq_damage")
+    public static void isolateQueenDamage(ServerLevel level) {
+        GameTestIsolation.discardLeftoverEntities(level);
+    }
+
+    @BeforeBatch(batch = "tq_summon")
+    public static void isolateQueenSummon(ServerLevel level) {
+        GameTestIsolation.discardLeftoverEntities(level);
+    }
+
+    @BeforeBatch(batch = "tq_enraged")
+    public static void isolateQueenEnraged(ServerLevel level) {
+        GameTestIsolation.discardLeftoverEntities(level);
     }
 
     @GameTest(template = EMPTY, batch = "tq_damage", timeoutTicks = 40)

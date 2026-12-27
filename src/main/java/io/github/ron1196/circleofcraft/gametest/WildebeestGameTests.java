@@ -5,8 +5,10 @@ import io.github.ron1196.circleofcraft.entity.animal.LionEntity;
 import io.github.ron1196.circleofcraft.entity.animal.WildebeestEntity;
 import io.github.ron1196.circleofcraft.registry.EntityTypes;
 import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.BeforeBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.gametest.GameTestHolder;
@@ -16,7 +18,12 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class WildebeestGameTests {
 
-    @GameTest(template = "empty", timeoutTicks = 40)
+    @BeforeBatch(batch = "lion_hunting")
+    public static void isolateLionHunting(ServerLevel level) {
+        GameTestIsolation.discardLeftoverEntities(level);
+    }
+
+    @GameTest(batch = "lion_hunting", template = "empty", timeoutTicks = 40)
     public void wildLionTargetsWildebeest(GameTestHelper helper) {
         for (int x = 0; x < 5; x++) {
             helper.setBlock(x, 1, 2, Blocks.STONE);
