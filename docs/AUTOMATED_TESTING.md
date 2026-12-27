@@ -263,6 +263,12 @@ Or:
 
 Working directory is `run-gametest/` (separate from the manual `runServer`'s `run/` so playtest worlds aren't disturbed). Crash reports land in `run-gametest/crash-reports/` and the full server log is at `run-gametest/logs/latest.log`.
 
+### Keeping tests independent
+
+Tests in one batch run at the same time, about 10 blocks apart. Barriers keep mobs inside their arena, but mobs still see food, prey and enemies in the next one. If a test depends on what a mob sees around it, give it a batch of its own, for example `@GameTest(batch = "vulture_perch", ...)`.
+
+Remove any mock player you add to the player list when the test is done with it. Mobs more than 128 blocks from the nearest player despawn at once, unless they were spawned through `GameTestHelper.spawn`.
+
 ---
 
 ## When the same feature needs both
