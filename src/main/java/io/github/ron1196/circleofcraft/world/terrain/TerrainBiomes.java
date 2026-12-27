@@ -20,8 +20,9 @@ public final class TerrainBiomes {
     public static final int OUTLANDS_MOUNTAINS = 12;
     public static final int OUTLANDS_RIVER = 13;
     public static final int UPENDI = 14;
+    public static final int PRIDE_ROCK = 15;
 
-    public static final int COUNT = 15;
+    public static final int COUNT = 16;
 
     private static final float[] DEPTH = new float[COUNT];
     private static final float[] SCALE = new float[COUNT];
@@ -32,6 +33,7 @@ public final class TerrainBiomes {
         set(MOUNTAINS, 0.7F, 1.1F);
         set(WOODED_SAVANNAH, 0.2F, 0.4F);
         set(RAINFOREST_HILLS, 0.6F, 1.6F);
+        set(PRIDE_ROCK, 0.1F, 0.1F);
         set(RIVER, -0.5F, 0.0F);
         set(ARID_SAVANNAH, 0.08F, 0.13F);
         set(DESERT, 0.2F, 0.4F);
@@ -64,6 +66,7 @@ public final class TerrainBiomes {
 
     public static int idForPath(String path) {
         return switch (path) {
+            case "pride_rock" -> PRIDE_ROCK;
             case "savannah" -> SAVANNAH;
             case "rainforest" -> RAINFOREST;
             case "pride_mountains" -> MOUNTAINS;
