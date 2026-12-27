@@ -22,7 +22,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class VultureGameTests {
 
-    @GameTest(batch = "vultures", template = "empty", timeoutTicks = 260)
+    @GameTest(batch = "vulture_ground_food", template = "empty", timeoutTicks = 260)
     public void vultureWalksToMeatAndEatsOnePiece(GameTestHelper helper) {
         buildFloor(helper);
         VultureEntity vulture = helper.spawn(EntityTypes.VULTURE.get(), new BlockPos(0, 2, 2));
@@ -64,7 +64,7 @@ public class VultureGameTests {
         helper.succeed();
     }
 
-    @GameTest(batch = "vultures", template = "empty", timeoutTicks = 360)
+    @GameTest(batch = "vulture_ledge_food", template = "empty", timeoutTicks = 360)
     public void vultureFliesToRaisedFoodAndLandsBeforeEating(GameTestHelper helper) {
         buildFloor(helper);
         helper.setBlock(4, 2, 2, Blocks.STONE);
@@ -93,7 +93,7 @@ public class VultureGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(batch = "vultures", template = "empty", timeoutTicks = 320)
+    @GameTest(batch = "vulture_perch", template = "empty", timeoutTicks = 320)
     public void vulturePerchesAndLandsWhenThePerchIsRemoved(GameTestHelper helper) {
         buildFloor(helper);
         BlockPos support = new BlockPos(4, 3, 2);

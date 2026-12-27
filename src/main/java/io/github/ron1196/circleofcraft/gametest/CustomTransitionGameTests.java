@@ -131,6 +131,9 @@ public class CustomTransitionGameTests {
         // landing in an unloaded chunk is invisible to getEntitiesOfClass and the test flakes on CI.
         forceLoadAround(helper.getLevel(), origin, SCAR_SEARCH_CHUNK_RADIUS);
         handler.accept(player, manager);
+        // Mobs over 128 blocks from the nearest player despawn at once, so a player left here breaks
+        // later tests whose arenas are further away.
+        helper.getLevel().getServer().getPlayerList().remove(player);
 
         AABB sweep = new AABB(
                 origin.getX() - 80,
