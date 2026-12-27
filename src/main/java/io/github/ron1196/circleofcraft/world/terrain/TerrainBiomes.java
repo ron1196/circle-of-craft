@@ -21,8 +21,9 @@ public final class TerrainBiomes {
     public static final int OUTLANDS_RIVER = 13;
     public static final int UPENDI = 14;
     public static final int PRIDE_ROCK = 15;
+    public static final int ELEPHANT_GRAVEYARD = 16;
 
-    public static final int COUNT = 16;
+    public static final int COUNT = 17;
 
     private static final float[] DEPTH = new float[COUNT];
     private static final float[] SCALE = new float[COUNT];
@@ -43,6 +44,7 @@ public final class TerrainBiomes {
         set(OUTLANDS_MOUNTAINS, 0.8F, 2.0F);
         set(OUTLANDS_RIVER, -0.5F, 0.0F);
         set(UPENDI, -0.05F, 2.0F);
+        set(ELEPHANT_GRAVEYARD, 0.2F, 0.35F);
     }
 
     private TerrainBiomes() {}
@@ -81,10 +83,15 @@ public final class TerrainBiomes {
             case "outlands_mountains" -> OUTLANDS_MOUNTAINS;
             case "outlands_river" -> OUTLANDS_RIVER;
             case "upendi" -> UPENDI;
+            case "elephant_graveyard" -> ELEPHANT_GRAVEYARD;
             default -> -1;
         };
     }
 
+    /**
+     * PRIDE_ROCK and ELEPHANT_GRAVEYARD are left out: worlds saved before they existed store a biome list
+     * without them, and a missing required id stops such a world from loading.
+     */
     public static int[] requiredIds(TerrainLayout layout) {
         return switch (layout) {
             case PRIDE_LANDS -> new int[] {

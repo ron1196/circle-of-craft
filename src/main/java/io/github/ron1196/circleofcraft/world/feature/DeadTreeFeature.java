@@ -1,6 +1,7 @@
 package io.github.ron1196.circleofcraft.world.feature;
 
 import com.mojang.serialization.Codec;
+import io.github.ron1196.circleofcraft.registry.ModBlockTags;
 import io.github.ron1196.circleofcraft.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -23,9 +24,10 @@ public class DeadTreeFeature extends Feature<NoneFeatureConfiguration> {
         BlockPos pos = context.origin();
         RandomSource random = context.random();
 
-        // Only grow on sand or outsand
         BlockState below = level.getBlockState(pos.below());
-        if (!below.is(net.minecraft.world.level.block.Blocks.SAND) && !below.is(ModBlocks.OUTSAND.get())) {
+        if (!below.is(net.minecraft.world.level.block.Blocks.SAND)
+                && !below.is(ModBlockTags.GRAVEYARD_GROUND)
+                && !below.is(ModBlocks.OUTSAND.get())) {
             return false;
         }
 

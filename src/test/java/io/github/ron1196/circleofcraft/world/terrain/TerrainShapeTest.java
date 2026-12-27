@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.ron1196.circleofcraft.world.terrain.layer.GraveyardLayer;
 import io.github.ron1196.circleofcraft.world.terrain.layer.Layer;
 import io.github.ron1196.circleofcraft.world.terrain.layer.TerrainLayers;
 import java.util.Arrays;
@@ -182,7 +183,7 @@ class TerrainShapeTest {
 
     @Test
     void prideLandsRiversStayNarrow() {
-        Layer layer = TerrainLayers.create(TerrainLayout.PRIDE_LANDS, 12345L);
+        Layer layer = TerrainLayers.create(TerrainLayout.PRIDE_LANDS, 12345L, true);
         int[] ids = layer.sample(0, 0, 256, 256);
         int rivers = 0;
         boolean sawLand = false;
@@ -198,7 +199,7 @@ class TerrainShapeTest {
         double fraction = rivers / (double) ids.length;
         assertTrue(fraction > 0.005 && fraction < 0.15, "river fraction was " + fraction);
         assertEquals(
-                ids[0], TerrainLayers.create(TerrainLayout.PRIDE_LANDS, 12345L).sample(0, 0, 1, 1)[0]);
+                ids[0], TerrainLayers.create(TerrainLayout.PRIDE_LANDS, 12345L, true).sample(0, 0, 1, 1)[0]);
     }
 
     @Test
@@ -231,7 +232,7 @@ class TerrainShapeTest {
 
     @Test
     void prideLandsIncludesDesertAndOutlandsIncludesMountains() {
-        Layer pride = TerrainLayers.create(TerrainLayout.PRIDE_LANDS, 98765L);
+        Layer pride = TerrainLayers.create(TerrainLayout.PRIDE_LANDS, 98765L, true);
         int[] prideIds = pride.sample(-128, -128, 256, 256);
         boolean sawDesert = false;
         for (int id : prideIds) {
@@ -242,7 +243,7 @@ class TerrainShapeTest {
         }
         assertTrue(sawDesert, "Pride Lands layer should emit pride_desert");
 
-        Layer outlands = TerrainLayers.create(TerrainLayout.OUTLANDS, 111L);
+        Layer outlands = TerrainLayers.create(TerrainLayout.OUTLANDS, 111L, true);
         int[] outlandIds = outlands.sample(-128, -128, 256, 256);
         boolean sawOutlandsMountains = false;
         for (int id : outlandIds) {
@@ -252,6 +253,75 @@ class TerrainShapeTest {
             }
         }
         assertTrue(sawOutlandsMountains, "Outlands layer should emit outlands_mountains");
+    }
+
+    @Test
+    void graveyardOnlyReplacesDryCells() {
+        int[] source = new int[64 * 64];
+        for (int i = 0; i < source.length; i++) {
+            source[i] = 1 + i % TerrainBiomes.BANANA_FOREST;
+        }
+        Layer layer = new GraveyardLayer(300L, new FixedLayer(source));
+        layer.initWorldGenSeed(7L);
+        int[] ids = layer.sample(0, 0, 64, 64);
+        int graves = 0;
+        for (int i = 0; i < ids.length; i++) {
+            if (ids[i] == TerrainBiomes.ELEPHANT_GRAVEYARD) {
+                graves++;
+                assertTrue(
+                        source[i] == TerrainBiomes.ARID_SAVANNAH || source[i] == TerrainBiomes.DESERT,
+                        "graveyard replaced biome " + source[i]);
+            } else {
+                assertEquals(source[i], ids[i]);
+            }
+        }
+        assertTrue(graves > 0);
+    }
+
+    @Test
+    void graveyardIsRareInPrideLandsAndAbsentFromOutlands() {
+        double pride = graveyardFraction(TerrainLayout.PRIDE_LANDS);
+        assertTrue(pride > 0.01 && pride < 0.1, "graveyard fraction was " + pride);
+        assertEquals(0.0, graveyardFraction(TerrainLayout.OUTLANDS));
+    }
+
+    @Test
+    void graveyardStaysMostlyDry() {
+        TerrainNoise noise = new TerrainNoise(99L);
+        int above = 0;
+        int samples = 64;
+        for (int i = 0; i < samples; i++) {
+            int y = noise.surfaceY(i * 32, i * 17, TerrainShapeTest::graveyard, false);
+            if (y >= TerrainNoise.SEA_LEVEL) {
+                above++;
+            }
+        }
+        assertTrue(above >= samples * 0.8, "only " + above + " of " + samples + " graveyard columns were dry");
+    }
+
+    private static double graveyardFraction(TerrainLayout layout) {
+        int[] ids = TerrainLayers.create(layout, 12345L, true).sample(-1024, -1024, 2048, 2048);
+        return Arrays.stream(ids).filter(id -> id == TerrainBiomes.ELEPHANT_GRAVEYARD).count() / (double) ids.length;
+    }
+
+    private static final class FixedLayer extends Layer {
+        private final int[] ids;
+
+        FixedLayer(int[] ids) {
+            super(1L);
+            this.ids = ids;
+        }
+
+        @Override
+        public int[] getInts(int x, int z, int width, int height) {
+            return this.ids;
+        }
+    }
+
+    private static int[] graveyard(int x, int z, int width, int height) {
+        int[] ids = new int[width * height];
+        Arrays.fill(ids, TerrainBiomes.ELEPHANT_GRAVEYARD);
+        return ids;
     }
 
     private static int[] savannah(int x, int z, int width, int height) {
