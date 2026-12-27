@@ -5,12 +5,17 @@ import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -95,6 +100,17 @@ public final class FeatureHelper {
     public static void placeBlock(WorldGenLevel level, int x, int y, int z, BlockState state) {
         if (!ModStructurePiece.isInCurrentChunk(x, y, z)) return;
         level.setBlock(new BlockPos(x, y, z), state, 2);
+    }
+
+    /**
+     * Places a chest that rolls its loot table when first opened, clipped to the current chunk like
+     * {@link #placeBlock}.
+     */
+    public static void placeLootChest(
+            WorldGenLevel level, BlockPos pos, Direction facing, ResourceLocation lootTable, RandomSource random) {
+        if (!ModStructurePiece.isInCurrentChunk(pos)) return;
+        level.setBlock(pos, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, facing), 2);
+        RandomizableContainerBlockEntity.setLootTable(level, random, pos, lootTable);
     }
 
     /**

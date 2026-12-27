@@ -161,6 +161,13 @@ public class HyenaEntity extends Monster {
                 .add(Attributes.FOLLOW_RANGE, 16.0);
     }
 
+    public static AttributeSupplier.Builder createTrioAttributes() {
+        return createAttributes()
+                .add(Attributes.MAX_HEALTH, 40.0)
+                .add(Attributes.ATTACK_DAMAGE, 5.0)
+                .add(Attributes.FOLLOW_RANGE, 24.0);
+    }
+
     @Override
     protected @NotNull SoundEvent getAmbientSound() {
         return SoundEvents.WOLF_GROWL;

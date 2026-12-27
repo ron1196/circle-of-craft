@@ -45,6 +45,8 @@ public class ModStructurePiece extends StructurePiece {
     public static final String TICKET_BOOTH_ID = "ticket_booth";
     public static final String TIMON_PUMBAA_LODGE_ID = "timon_pumbaa_lodge";
     public static final String TREASURE_MOUND_ID = "treasure_mound";
+    public static final String GIANT_RIBCAGE_ID = "giant_ribcage";
+    public static final String GIANT_ELEPHANT_SKULL_ID = "giant_elephant_skull";
 
     private static final StructureConfig DEFAULT_CONFIG = new StructureConfig(16, 0, 32, () -> null);
 
@@ -53,7 +55,9 @@ public class ModStructurePiece extends StructurePiece {
             ZIRA_MOUND_ID, new StructureConfig(40, -50, 55, Features.ZIRA_MOUND),
             TICKET_BOOTH_ID, new StructureConfig(16, 0, 32, Features.TICKET_BOOTH),
             TIMON_PUMBAA_LODGE_ID, new StructureConfig(16, 0, 32, Features.TIMON_PUMBAA_LODGE),
-            TREASURE_MOUND_ID, new StructureConfig(16, 0, 32, Features.TREASURE_MOUND));
+            TREASURE_MOUND_ID, new StructureConfig(16, 0, 32, Features.TREASURE_MOUND),
+            GIANT_RIBCAGE_ID, new StructureConfig(16, 0, 20, Features.GIANT_RIBCAGE),
+            GIANT_ELEPHANT_SKULL_ID, new StructureConfig(28, 0, 22, Features.GIANT_ELEPHANT_SKULL));
 
     private static StructureConfig configFor(String path) {
         return CONFIGS.getOrDefault(path, DEFAULT_CONFIG);

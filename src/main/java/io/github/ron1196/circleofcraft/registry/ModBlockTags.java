@@ -8,6 +8,7 @@ import net.minecraft.world.level.block.Block;
 public final class ModBlockTags {
 
     public static final TagKey<Block> BUG_TRAPS = tag("bug_traps");
+    public static final TagKey<Block> GRAVEYARD_GROUND = tag("graveyard_ground");
 
     private ModBlockTags() {}
 

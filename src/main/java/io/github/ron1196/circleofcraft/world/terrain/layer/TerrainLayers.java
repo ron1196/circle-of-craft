@@ -18,10 +18,10 @@ public final class TerrainLayers {
 
     private TerrainLayers() {}
 
-    public static Layer create(TerrainLayout layout, long seed) {
+    public static Layer create(TerrainLayout layout, long seed, boolean withGraveyards) {
         Layer layer =
                 switch (layout) {
-                    case PRIDE_LANDS -> prideLands();
+                    case PRIDE_LANDS -> prideLands(withGraveyards);
                     case OUTLANDS -> outlands();
                     case UPENDI -> new BiomePickLayer(1L, new int[] {TerrainBiomes.UPENDI});
                 };
@@ -29,16 +29,16 @@ public final class TerrainLayers {
         return layer;
     }
 
-    private static Layer prideLands() {
-        return landWithRivers(new BiomePickLayer(200L, PRIDE_BIOMES), TerrainBiomes.RIVER);
+    private static Layer prideLands(boolean withGraveyards) {
+        return landWithRivers(new BiomePickLayer(200L, PRIDE_BIOMES), TerrainBiomes.RIVER, withGraveyards);
     }
 
     private static Layer outlands() {
         return landWithRivers(
-                new BiomePickLayer(200L, new int[] {TerrainBiomes.OUTLANDS}), TerrainBiomes.OUTLANDS_RIVER);
+                new BiomePickLayer(200L, new int[] {TerrainBiomes.OUTLANDS}), TerrainBiomes.OUTLANDS_RIVER, false);
     }
 
-    private static Layer landWithRivers(Layer scattered, int riverId) {
+    private static Layer landWithRivers(Layer scattered, int riverId, boolean withGraveyards) {
         int scale = 4;
         Layer layer = scattered;
         layer = new FuzzyZoomLayer(2000L, layer);
@@ -54,6 +54,9 @@ public final class TerrainLayers {
 
         Layer biomes = ZoomLayer.magnify(1000L, layer, 0);
         biomes = new BiomePickLayer(200L, biomes, scatteredBiomes(scattered));
+        if (withGraveyards) {
+            biomes = new GraveyardLayer(300L, biomes);
+        }
         biomes = ZoomLayer.magnify(1000L, biomes, 2);
         layer = new HillsLayer(1000L, biomes);
         layer = ZoomLayer.magnify(1000L, layer, scale);
