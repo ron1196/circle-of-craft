@@ -6,11 +6,11 @@ import io.github.ron1196.circleofcraft.event.CommonEvents;
 import io.github.ron1196.circleofcraft.registry.EntityTypes;
 import io.github.ron1196.circleofcraft.registry.Features;
 import io.github.ron1196.circleofcraft.registry.ModBlockTags;
-import io.github.ron1196.circleofcraft.world.dimension.Dimensions;
 import io.github.ron1196.circleofcraft.world.feature.ElephantSkeletonFeature;
 import io.github.ron1196.circleofcraft.world.feature.GiantRibcageFeature;
 import io.github.ron1196.circleofcraft.world.terrain.TerrainBiomeSource;
 import io.github.ron1196.circleofcraft.world.terrain.TerrainBiomes;
+import io.github.ron1196.circleofcraft.world.terrain.TerrainChunkGenerator;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -22,6 +22,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.commands.FillBiomeCommand;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.MobSpawnType;
@@ -31,6 +32,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -50,6 +52,7 @@ public class ElephantGraveyardGameTests {
     private static final int GIANT_RIBCAGE_OFFSET = 2000;
     private static final int SKELETON_OFFSET = 3000;
     private static final int SKULL_OFFSET = 4000;
+    private static final int DAYLIGHT_OFFSET = 5000;
     private static final int PLATFORM_Y = 200;
 
     @GameTest(batch = "elephant_graveyard", template = "empty")
@@ -120,11 +123,8 @@ public class ElephantGraveyardGameTests {
 
     @GameTest(batch = "elephant_graveyard", template = "empty")
     public void worldsSavedWithoutTheGraveyardLoadAndNeverGenerateIt(GameTestHelper helper) {
-        var biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
-        List<Holder<Biome>> savedBiomes = biomes.holders()
-                .filter(biome -> biome.key().location().getNamespace().equals(CircleOfCraftMod.MOD_ID))
+        List<Holder<Biome>> savedBiomes = prideLandsBiomes(helper.getLevel()).stream()
                 .filter(biome -> !biome.is(CommonEvents.ELEPHANT_GRAVEYARD))
-                .<Holder<Biome>>map(biome -> biome)
                 .toList();
         int[] ids = new TerrainBiomeSource("pride_lands", savedBiomes).sampleIds(-1024, -1024, 2048, 2048);
         helper.assertTrue(
@@ -150,40 +150,74 @@ public class ElephantGraveyardGameTests {
         helper.succeed();
     }
 
-    @GameTest(batch = "elephant_graveyard", template = "empty", timeoutTicks = 400)
-    public void generatedGraveyardIsAshenAndDangerousByDay(GameTestHelper helper) {
-        ServerLevel prideLands = helper.getLevel().getServer().getLevel(Dimensions.PRIDE_LANDS_LEVEL);
-        helper.assertTrue(prideLands != null, "The Pride Lands should be loaded");
-        var found = prideLands.findClosestBiome3d(
-                biome -> biome.is(CommonEvents.ELEPHANT_GRAVEYARD), BlockPos.ZERO, 6400, 32, 64);
-        helper.assertTrue(found != null, "A graveyard should exist within 6400 blocks");
+    // The test server has no Pride Lands, so this asks their terrain generator directly.
+    @GameTest(batch = "elephant_graveyard", template = "empty")
+    public void graveyardGroundIsAshen(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        TerrainBiomeSource biomes = new TerrainBiomeSource("pride_lands", prideLandsBiomes(level));
+        var settings = level.registryAccess()
+                .registryOrThrow(Registries.NOISE_SETTINGS)
+                .getHolderOrThrow(ResourceKey.create(Registries.NOISE_SETTINGS, CircleOfCraftMod.id("pride_lands")));
+        TerrainChunkGenerator generator = new TerrainChunkGenerator(biomes, settings, "pride_lands");
+        RandomState randomState = level.getChunkSource().randomState();
 
-        // The nearest graveyard block can sit on a thin edge, so judge the share of ground around it.
-        ChunkPos chunk = new ChunkPos(found.getFirst());
         int graveyardColumns = 0;
         int ashenColumns = 0;
-        for (int x = chunk.getMinBlockX() - 16; x <= chunk.getMaxBlockX() + 16; x++) {
-            for (int z = chunk.getMinBlockZ() - 16; z <= chunk.getMaxBlockZ() + 16; z++) {
-                prideLands.getChunk(x >> 4, z >> 4);
-                BlockPos pos = prideLands.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, new BlockPos(x, 0, z));
-                if (!prideLands.isEmptyBlock(pos) || !prideLands.getBiome(pos).is(CommonEvents.ELEPHANT_GRAVEYARD)) {
+        for (int x = -4096; x < 4096; x += 128) {
+            for (int z = -4096; z < 4096; z += 128) {
+                if (biomes.sampleIds(x >> 2, z >> 2, 1, 1)[0] != TerrainBiomes.ELEPHANT_GRAVEYARD) {
                     continue;
                 }
                 graveyardColumns++;
-                if (!prideLands.getBlockState(pos.below()).is(ModBlockTags.GRAVEYARD_GROUND)) {
-                    continue;
+                int top = generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, randomState) - 1;
+                if (generator
+                        .getBaseColumn(x, z, level, randomState)
+                        .getBlock(top)
+                        .is(ModBlockTags.GRAVEYARD_GROUND)) {
+                    ashenColumns++;
                 }
-                ashenColumns++;
-                helper.assertTrue(
-                        CommonEvents.checkHyenaSpawnRules(
-                                EntityTypes.HYENA.get(), prideLands, MobSpawnType.NATURAL, pos, prideLands.getRandom()),
-                        "Hyenas should be able to spawn in the open at " + pos);
             }
         }
+        helper.assertTrue(graveyardColumns >= 20, "Only " + graveyardColumns + " graveyard columns were found");
         helper.assertTrue(
                 ashenColumns * 2 > graveyardColumns,
                 "Only " + ashenColumns + " of " + graveyardColumns + " columns had graveyard ground");
         helper.succeed();
+    }
+
+    @GameTest(batch = "elephant_graveyard", template = "empty")
+    public void hyenasSpawnByDayOnlyInTheGraveyard(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ChunkPos chunk = new ChunkPos(helper.absolutePos(BlockPos.ZERO).offset(DAYLIGHT_OFFSET, 0, DAYLIGHT_OFFSET));
+        level.getChunk(chunk.x, chunk.z);
+        BlockPos pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, chunk.getMiddleBlockPosition(0));
+        helper.assertTrue(level.getMaxLocalRawBrightness(pos) > 7, "The spot should be in daylight");
+        helper.assertTrue(!canHyenaSpawn(level, pos), "Hyenas should not spawn by day in other biomes");
+
+        var filled = FillBiomeCommand.fill(
+                level,
+                chunk.getBlockAt(0, level.getMinBuildHeight(), 0),
+                chunk.getBlockAt(15, pos.getY() + 4, 15),
+                level.registryAccess()
+                        .registryOrThrow(Registries.BIOME)
+                        .getHolderOrThrow(CommonEvents.ELEPHANT_GRAVEYARD));
+        helper.assertTrue(filled.left().isPresent(), "The chunk should become graveyard");
+        helper.assertTrue(canHyenaSpawn(level, pos), "Hyenas should spawn by day in the graveyard");
+        helper.succeed();
+    }
+
+    private static boolean canHyenaSpawn(ServerLevel level, BlockPos pos) {
+        return CommonEvents.checkHyenaSpawnRules(
+                EntityTypes.HYENA.get(), level, MobSpawnType.NATURAL, pos, level.getRandom());
+    }
+
+    private static List<Holder<Biome>> prideLandsBiomes(ServerLevel level) {
+        return level.registryAccess()
+                .registryOrThrow(Registries.BIOME)
+                .holders()
+                .filter(biome -> biome.key().location().getNamespace().equals(CircleOfCraftMod.MOD_ID))
+                .<Holder<Biome>>map(biome -> biome)
+                .toList();
     }
 
     /** Lays a graveyard floor high above the other tests and returns the first air block over its centre. */
