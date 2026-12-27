@@ -166,7 +166,7 @@ public class TerrainChunkGenerator extends NoiseBasedChunkGenerator {
             int x, int z, Heightmap.Types type, LevelHeightAccessor heightAccessor, RandomState randomState) {
         BlockState[] column = column(x, z);
         Predicate<BlockState> opaque = type.isOpaque();
-        for (int y = TerrainNoise.SURFACE_HEIGHT - 1; y >= 0; y--) {
+        for (int y = column.length - 1; y >= 0; y--) {
             BlockState state = column[y];
             if (state != null && opaque.test(state)) {
                 return y + 1;
@@ -189,7 +189,7 @@ public class TerrainChunkGenerator extends NoiseBasedChunkGenerator {
         for (int y = 0; y < height; y++) {
             int worldY = minY + y;
             BlockState state = AIR;
-            if (worldY >= 0 && worldY < TerrainNoise.SURFACE_HEIGHT) {
+            if (worldY >= 0 && worldY < surface.length) {
                 state = surface[worldY];
             } else if (worldY < 0) {
                 state = stone;
@@ -267,9 +267,10 @@ public class TerrainChunkGenerator extends NoiseBasedChunkGenerator {
                 int bedrockTop = minY + bedrock.nextInt(5);
                 int worldX = pos.getMinBlockX() + x;
                 int worldZ = pos.getMinBlockZ() + z;
+                BlockState[] column = columns[x * 16 + z];
                 int colTop = TerrainNoise.SEA_LEVEL;
-                for (int sy = TerrainNoise.SURFACE_HEIGHT - 1; sy >= 0; sy--) {
-                    BlockState s = columns[x * 16 + z][sy];
+                for (int sy = column.length - 1; sy >= 0; sy--) {
+                    BlockState s = column[sy];
                     if (s != null && s != AIR) {
                         colTop = sy;
                         break;
@@ -278,8 +279,8 @@ public class TerrainChunkGenerator extends NoiseBasedChunkGenerator {
                 int maxDeepY = Math.min(DEEP_CAVE_MAX_Y - 1, colTop - 12);
                 for (int y = chunk.getMaxBuildHeight() - 1; y >= minY; y--) {
                     BlockState state = AIR;
-                    if (y >= 0 && y < TerrainNoise.SURFACE_HEIGHT) {
-                        state = columns[x * 16 + z][y];
+                    if (y >= 0 && y < column.length) {
+                        state = column[y];
                     } else if (y < 0) {
                         state = stone;
                     }
@@ -334,12 +335,15 @@ public class TerrainChunkGenerator extends NoiseBasedChunkGenerator {
         Random random = new Random(chunkX * 341873128712L + chunkZ * 132897987541L);
         BlockState stone = baseStone();
         BlockState fluid = this.layout == TerrainLayout.OUTLANDS ? LAVA : WATER;
-        BlockState[][] columns = new BlockState[256][TerrainNoise.SURFACE_HEIGHT];
+        BlockState[][] columns = new BlockState[256][];
         for (int z = 0; z < 16; z++) {
             for (int x = 0; x < 16; x++) {
                 int column = x * 16 + z;
                 int biomeId = biomeIds[(x >> 2) + (z >> 2) * 4];
-                BlockState[] blocks = columns[column];
+                // Only the landmark rises above the 128-block noise field.
+                int height = biomeId == TerrainBiomes.PRIDE_ROCK ? PrideRock.HEIGHT : TerrainNoise.SURFACE_HEIGHT;
+                BlockState[] blocks = new BlockState[height];
+                columns[column] = blocks;
                 Arrays.fill(blocks, AIR);
                 int depth = (int) (stoneNoise[x * 16 + z] / 3.0D + 3.0D + random.nextDouble() * 0.25D);
                 int remaining = -1;
@@ -381,6 +385,9 @@ public class TerrainChunkGenerator extends NoiseBasedChunkGenerator {
                             filler = SANDSTONE;
                         }
                     }
+                }
+                if (biomeId == TerrainBiomes.PRIDE_ROCK) {
+                    PrideRock.paint(blocks, chunkX * 16 + x, chunkZ * 16 + z, stone, GRASS, DIRT, AIR);
                 }
                 if (this.layout == TerrainLayout.UPENDI) {
                     for (int y = 44; y < 66; y++) {

@@ -54,7 +54,12 @@ public class TerrainBiomeSource extends BiomeSource {
     }
 
     public int[] sampleIds(int x, int z, int width, int height) {
-        return layer().sample(x, z, width, height);
+        int[] ids = layer().sample(x, z, width, height);
+        // Older saved dimension definitions may lack the optional biome.
+        if (layout == TerrainLayout.PRIDE_LANDS && byId[TerrainBiomes.PRIDE_ROCK] != null) {
+            PrideRock.overlay(ids, x, z, width, height);
+        }
+        return ids;
     }
 
     @Override
