@@ -734,6 +734,7 @@ public class ModItems {
     public static final DeferredItem<Item> ANCESTORS_SIGHT =
             registerItem("ancestors_sight", AncestorsSightItem::new, itemProps(1));
     public static final DeferredItem<Item> PRIDE_COMPASS = registerItem("pride_compass", PrideCompassItem::new);
+    public static final DeferredItem<Item> KINGS_HORN = registerItem("kings_horn", KingsHornItem::new);
 
     // ========== Phase 12: Missing Block Items ==========
     public static final DeferredItem<BlockItem> BANANA_CAKE_ITEM =

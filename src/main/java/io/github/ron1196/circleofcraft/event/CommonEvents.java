@@ -5,6 +5,7 @@ import io.github.ron1196.circleofcraft.entity.animal.*;
 import io.github.ron1196.circleofcraft.entity.hostile.*;
 import io.github.ron1196.circleofcraft.entity.npc.*;
 import io.github.ron1196.circleofcraft.registry.EntityTypes;
+import io.github.ron1196.circleofcraft.world.terrain.PrideRockLandmark;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -34,6 +35,8 @@ public class CommonEvents {
     private static final int VULTURE_MIN_Y = 60;
     public static final ResourceKey<Biome> ELEPHANT_GRAVEYARD =
             ResourceKey.create(Registries.BIOME, CircleOfCraftMod.id("elephant_graveyard"));
+    public static final ResourceKey<Biome> PRIDE_ROCK =
+            ResourceKey.create(Registries.BIOME, CircleOfCraftMod.id("pride_rock"));
 
     @SubscribeEvent
     public static void registerAttributes(EntityAttributeCreationEvent event) {
@@ -207,13 +210,21 @@ public class CommonEvents {
                 RegisterSpawnPlacementsEvent.Operation.AND);
     }
 
-    /** Hyenas own the Elephant Graveyard, so daylight is no protection there. */
+    /**
+     * Hyenas own the Elephant Graveyard (daylight is no protection there), while Pride Rock's
+     * royal den and promontory terrace are a safe sanctuary against natural monster spawns.
+     */
     public static boolean checkHyenaSpawnRules(
             EntityType<? extends Monster> type,
             ServerLevelAccessor level,
             MobSpawnType spawnType,
             BlockPos pos,
             RandomSource random) {
+        if (spawnType == MobSpawnType.NATURAL
+                && level.getBiome(pos).is(PRIDE_ROCK)
+                && PrideRockLandmark.isInsideSanctuary(pos.getX(), pos.getY(), pos.getZ())) {
+            return false;
+        }
         return level.getBiome(pos).is(ELEPHANT_GRAVEYARD)
                 ? Monster.checkAnyLightMonsterSpawnRules(type, level, spawnType, pos, random)
                 : Monster.checkMonsterSpawnRules(type, level, spawnType, pos, random);

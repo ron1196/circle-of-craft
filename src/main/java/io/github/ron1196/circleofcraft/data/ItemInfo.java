@@ -114,6 +114,14 @@ public final class ItemInfo {
                 "place of gunpowder to craft TNT.");
         put(ModItems.ANCESTORS_SIGHT, "Rafiki's gourd brew. Drink to reveal Scar through the world for a short time.");
         put(
+                ModItems.KINGS_HORN,
+                "Awarded by Mufasa atop Pride Rock",
+                "after defending the kopje.",
+                "",
+                "Sound it to repel hyenas and rally",
+                "nearby allies, or sneak-use it to",
+                "sense the bearing to Pride Rock.");
+        put(
                 ModItems.RAFIKI_DUST,
                 "Obtained from Rafiki in exchange",
                 "for one Ground Mango and one",

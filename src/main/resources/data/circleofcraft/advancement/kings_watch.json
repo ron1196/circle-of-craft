@@ -1,0 +1,17 @@
+{
+  "parent": "circleofcraft:enter_elephant_graveyard",
+  "display": {
+    "icon": { "id": "circleofcraft:kings_horn" },
+    "title": { "translate": "advancement.circleofcraft.kings_watch.title" },
+    "description": { "translate": "advancement.circleofcraft.kings_watch.description" },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "requirement": {
+      "trigger": "circleofcraft:complete_pride_rock_quest",
+      "conditions": {}
+    }
+  }
+}

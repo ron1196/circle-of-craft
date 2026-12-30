@@ -106,6 +106,7 @@ circleofcraft:jar_lava	A Pridestone Jar filled with lava.
 circleofcraft:jar_milk	A Pridestone Jar filled with milk.Can be fed to angry Lions andLionesses to calm them down,and is used in the making ofsome Pride Lands dishes.
 circleofcraft:jar_water	A Pridestone Jar filled with water.Can be crafted with variousplants to make a decorative vase.
 circleofcraft:jungle_bug_trap	
+circleofcraft:kings_horn	Awarded by Mufasa atop Pride Rockafter defending the kopje.Sound it to repel hyenas and rallynearby allies, or sneak-use it tosense the bearing to Pride Rock.
 circleofcraft:kivulite	Made by smelting Kivulite Ore ina furnace.Used to make tools with specialfire-based abilities.
 circleofcraft:kivulite_axe	Used to harvest wood-typeblocks more quickly.Smeltable blocks harvested by aKivulite tool are automaticallysmelted.
 circleofcraft:kivulite_block	Made from Kivulite.Used for storage anddecoration.

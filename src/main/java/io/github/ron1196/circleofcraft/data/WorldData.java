@@ -24,6 +24,20 @@ public class WorldData extends SavedData {
 
     private boolean questBookPillar;
 
+    /** Bitmask of Elephant Graveyard hyena trio defeated during Pride Rock quest (Shenzi=1, Banzai=2, Ed=4). */
+    public static final int TRIO_SHENZI_BIT = 1;
+
+    public static final int TRIO_BANZAI_BIT = 1 << 1;
+    public static final int TRIO_ED_BIT = 1 << 2;
+    public static final int TRIO_ALL_BITS = TRIO_SHENZI_BIT | TRIO_BANZAI_BIT | TRIO_ED_BIT;
+
+    private int defeatedHyenaTrioMask = 0;
+    private int prideRockRaidWave = 0;
+    private boolean foothillScoutsSpawned = false;
+    private boolean prideRockDenFurnished = false;
+    private boolean nightChallengeActive = false;
+    private long lastDawnRoarDay = -1L;
+
     public WorldData() {}
 
     public QuestlineManager getQuestManager() {
@@ -98,6 +112,96 @@ public class WorldData extends SavedData {
         setDirty();
     }
 
+    public int getDefeatedHyenaTrioMask() {
+        return defeatedHyenaTrioMask;
+    }
+
+    /** Records a trio member kill bit. Returns true if the bit was newly set. */
+    public boolean recordHyenaTrioKill(int bit) {
+        int masked = bit & TRIO_ALL_BITS;
+        if (masked == 0 || (defeatedHyenaTrioMask & masked) == masked) {
+            return false;
+        }
+        defeatedHyenaTrioMask |= masked;
+        setDirty();
+        return true;
+    }
+
+    public boolean isHyenaTrioDefeated() {
+        return (defeatedHyenaTrioMask & TRIO_ALL_BITS) == TRIO_ALL_BITS;
+    }
+
+    public void resetDefeatedHyenaTrioMask() {
+        if (defeatedHyenaTrioMask != 0) {
+            defeatedHyenaTrioMask = 0;
+            setDirty();
+        }
+    }
+
+    public boolean isPrideRockRaidSpawned() {
+        return prideRockRaidWave > 0;
+    }
+
+    public void setPrideRockRaidSpawned(boolean spawned) {
+        setPrideRockRaidWave(spawned ? Math.max(1, prideRockRaidWave) : 0);
+    }
+
+    public int getPrideRockRaidWave() {
+        return prideRockRaidWave;
+    }
+
+    public void setPrideRockRaidWave(int wave) {
+        int clamped = Math.max(0, wave);
+        if (this.prideRockRaidWave != clamped) {
+            this.prideRockRaidWave = clamped;
+            setDirty();
+        }
+    }
+
+    public boolean areFoothillScoutsSpawned() {
+        return foothillScoutsSpawned;
+    }
+
+    public void setFoothillScoutsSpawned(boolean spawned) {
+        if (this.foothillScoutsSpawned != spawned) {
+            this.foothillScoutsSpawned = spawned;
+            setDirty();
+        }
+    }
+
+    public boolean isPrideRockDenFurnished() {
+        return prideRockDenFurnished;
+    }
+
+    public void markPrideRockDenFurnished() {
+        if (!this.prideRockDenFurnished) {
+            this.prideRockDenFurnished = true;
+            setDirty();
+        }
+    }
+
+    public boolean isNightChallengeActive() {
+        return nightChallengeActive;
+    }
+
+    public void setNightChallengeActive(boolean active) {
+        if (this.nightChallengeActive != active) {
+            this.nightChallengeActive = active;
+            setDirty();
+        }
+    }
+
+    public long getLastDawnRoarDay() {
+        return lastDawnRoarDay;
+    }
+
+    public void setLastDawnRoarDay(long day) {
+        if (this.lastDawnRoarDay != day) {
+            this.lastDawnRoarDay = day;
+            setDirty();
+        }
+    }
+
     @SuppressWarnings("resource") // ServerLevel is managed by the server, never closed manually
     public static WorldData get(ServerLevel level) {
         // Always use overworld data storage so quest state is shared across all dimensions
@@ -115,6 +219,16 @@ public class WorldData extends SavedData {
         data.timonRafikiTalkCount = tag.getInt("TimonRafikiTalkCount");
         data.rafikiCeremonyTick = tag.getInt("RafikiCeremonyTick");
         data.questBookPillar = tag.getBoolean("QuestBookPillar");
+        data.defeatedHyenaTrioMask = tag.getInt("DefeatedHyenaTrioMask") & TRIO_ALL_BITS;
+        if (tag.contains("PrideRockRaidWave")) {
+            data.prideRockRaidWave = Math.max(0, tag.getInt("PrideRockRaidWave"));
+        } else if (tag.getBoolean("PrideRockRaidSpawned")) {
+            data.prideRockRaidWave = 1;
+        }
+        data.foothillScoutsSpawned = tag.getBoolean("FoothillScoutsSpawned");
+        data.prideRockDenFurnished = tag.getBoolean("PrideRockDenFurnished");
+        data.nightChallengeActive = tag.getBoolean("NightChallengeActive");
+        data.lastDawnRoarDay = tag.contains("LastDawnRoarDay") ? tag.getLong("LastDawnRoarDay") : -1L;
         return data;
     }
 
@@ -126,6 +240,13 @@ public class WorldData extends SavedData {
         tag.putInt("TimonRafikiTalkCount", timonRafikiTalkCount);
         tag.putInt("RafikiCeremonyTick", rafikiCeremonyTick);
         tag.putBoolean("QuestBookPillar", questBookPillar);
+        tag.putInt("DefeatedHyenaTrioMask", defeatedHyenaTrioMask);
+        tag.putInt("PrideRockRaidWave", prideRockRaidWave);
+        tag.putBoolean("PrideRockRaidSpawned", prideRockRaidWave > 0);
+        tag.putBoolean("FoothillScoutsSpawned", foothillScoutsSpawned);
+        tag.putBoolean("PrideRockDenFurnished", prideRockDenFurnished);
+        tag.putBoolean("NightChallengeActive", nightChallengeActive);
+        tag.putLong("LastDawnRoarDay", lastDawnRoarDay);
         return tag;
     }
 }

@@ -29,6 +29,11 @@ public class ModCriteriaTriggers {
     public static final PlayerTrigger SPEAK_TO_ZAZU = new PlayerTrigger();
     public static final PlayerTrigger SIMBA_IN_WATER = new PlayerTrigger();
 
+    public static final PlayerTrigger MEET_MUFASA = new PlayerTrigger();
+    public static final PlayerTrigger ENTER_ELEPHANT_GRAVEYARD = new PlayerTrigger();
+    public static final PlayerTrigger COMPLETE_PRIDE_ROCK_QUEST = new PlayerTrigger();
+    public static final PlayerTrigger PRESENT_SIMBA = new PlayerTrigger();
+
     @SubscribeEvent
     static void register(RegisterEvent event) {
         event.register(Registries.TRIGGER_TYPE, helper -> {
@@ -50,6 +55,10 @@ public class ModCriteriaTriggers {
             helper.register(CircleOfCraftMod.id("use_rhino_horn"), USE_RHINO_HORN);
             helper.register(CircleOfCraftMod.id("speak_to_zazu"), SPEAK_TO_ZAZU);
             helper.register(CircleOfCraftMod.id("simba_in_water"), SIMBA_IN_WATER);
+            helper.register(CircleOfCraftMod.id("meet_mufasa"), MEET_MUFASA);
+            helper.register(CircleOfCraftMod.id("enter_elephant_graveyard"), ENTER_ELEPHANT_GRAVEYARD);
+            helper.register(CircleOfCraftMod.id("complete_pride_rock_quest"), COMPLETE_PRIDE_ROCK_QUEST);
+            helper.register(CircleOfCraftMod.id("present_simba"), PRESENT_SIMBA);
         });
     }
 }

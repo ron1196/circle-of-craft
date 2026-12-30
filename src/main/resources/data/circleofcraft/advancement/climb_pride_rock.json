@@ -1,0 +1,17 @@
+{
+  "parent": "circleofcraft:enter_pride_lands",
+  "display": {
+    "icon": { "id": "circleofcraft:lion_fur" },
+    "title": { "translate": "advancement.circleofcraft.climb_pride_rock.title" },
+    "description": { "translate": "advancement.circleofcraft.climb_pride_rock.description" },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "requirement": {
+      "trigger": "circleofcraft:meet_mufasa",
+      "conditions": {}
+    }
+  }
+}

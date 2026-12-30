@@ -20,6 +20,7 @@ public class RafikiModel extends DefaultedEntityGeoModel<RafikiEntity> {
     @Override
     public void setCustomAnimations(
             @NotNull RafikiEntity animatable, long instanceId, @NotNull AnimationState<RafikiEntity> animationState) {
+        if (animatable.presentationTick(0) >= 0) return;
         GeoBone head = getAnimationProcessor().getBone(headBone);
         if (head != null) {
             EntityModelData entityData = animationState.getData(DataTickets.ENTITY_MODEL_DATA);
