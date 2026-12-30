@@ -1,15 +1,30 @@
 package io.github.ron1196.circleofcraft.entity.npc;
 
+import io.github.ron1196.circleofcraft.data.ModCriteriaTriggers;
+import io.github.ron1196.circleofcraft.data.WorldData;
 import io.github.ron1196.circleofcraft.entity.MufasaMotion;
 import io.github.ron1196.circleofcraft.entity.hostile.HyenaEntity;
 import io.github.ron1196.circleofcraft.entity.hostile.SkeletalHyenaEntity;
+import io.github.ron1196.circleofcraft.item.QuestBookItem;
+import io.github.ron1196.circleofcraft.quest.CharacterSpeech;
+import io.github.ron1196.circleofcraft.quest.NpcInteraction;
+import io.github.ron1196.circleofcraft.quest.ZazuScouting;
+import io.github.ron1196.circleofcraft.quest.actions.PrideRockQuestActions;
+import io.github.ron1196.circleofcraft.quest.questline.PrideRockQuestline;
+import io.github.ron1196.circleofcraft.quest.stage.QuestTrigger;
 import io.github.ron1196.circleofcraft.registry.ModSoundEvents;
+import io.github.ron1196.circleofcraft.util.ChatHelper;
+import io.github.ron1196.circleofcraft.world.dimension.Dimensions;
+import io.github.ron1196.circleofcraft.world.terrain.PrideRockLandmark;
 import java.util.EnumSet;
 import java.util.List;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -47,6 +62,10 @@ import software.bernie.geckolib.util.GeckoLibUtil;
  * contact-synced melee attacks against hostile threats.
  */
 public class MufasaEntity extends PathfinderMob implements GeoEntity, MufasaMotion {
+    @Override
+    public boolean isEffectiveAi() {
+        return super.isEffectiveAi() && !PrideRockQuestActions.isStaging(this);
+    }
 
     public static final String REGISTRY_NAME = "mufasa";
 
@@ -88,9 +107,42 @@ public class MufasaEntity extends PathfinderMob implements GeoEntity, MufasaMoti
 
     private boolean wasAirborne = false;
     private int airTicks = 0;
+    private boolean prideRockKing = false;
+    private int talkCooldown = 0;
+    private int scheduleCheckTicks = 0;
+    private long terraceUntil;
+
+    public void returnToTerrace() {
+        standForCeremony();
+        // Allow time for the walk and a brief rest before resuming the daytime lookout.
+        terraceUntil = level().getGameTime() + 20 * 90;
+    }
+
+    private int questCheckTicks = 0;
 
     public MufasaEntity(EntityType<? extends MufasaEntity> type, Level level) {
         super(type, level);
+    }
+
+    public boolean isPrideRockKing() {
+        return prideRockKing;
+    }
+
+    public void setPrideRockKing(boolean king) {
+        this.prideRockKing = king;
+        if (king && !hasCustomName()) {
+            setCustomName(Component.literal("Mufasa"));
+        }
+    }
+
+    /** Stands Mufasa upright immediately in a proud ceremonial pose facing out over the savannah. */
+    public void standForCeremony() {
+        posture = Posture.STANDING;
+        pendingSleep = false;
+        pendingWakeToStand = false;
+        actionTicksRemaining = 0;
+        getNavigation().stop();
+        setLoopClip(Clip.IDLE);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -116,8 +168,28 @@ public class MufasaEntity extends PathfinderMob implements GeoEntity, MufasaMoti
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new MufasaMeleeAttackGoal(this, 1.35D));
         this.goalSelector.addGoal(2, new MufasaStrollGoal(this, 0.55D));
-        this.goalSelector.addGoal(3, new LookAtPlayerGoal(this, Player.class, 10.0F));
-        this.goalSelector.addGoal(4, new RandomLookAroundGoal(this));
+        this.goalSelector.addGoal(3, new LookAtPlayerGoal(this, Player.class, 10.0F) {
+            @Override
+            public boolean canUse() {
+                if (PrideRockQuestActions.isCeremonyActive()) {
+                    return false;
+                }
+                // While scouting from the cliff edge, keep facing out over the savannah unless a player is very close
+                if (MufasaEntity.this.isHoldingCliffWatch()) {
+                    Player nearest = MufasaEntity.this.level().getNearestPlayer(MufasaEntity.this, 4.5D);
+                    return nearest != null && super.canUse();
+                }
+                return super.canUse();
+            }
+        });
+        this.goalSelector.addGoal(4, new RandomLookAroundGoal(this) {
+            @Override
+            public boolean canUse() {
+                return !PrideRockQuestActions.isCeremonyActive()
+                        && !MufasaEntity.this.isHoldingCliffWatch()
+                        && super.canUse();
+            }
+        });
 
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
         this.targetSelector.addGoal(
@@ -246,10 +318,112 @@ public class MufasaEntity extends PathfinderMob implements GeoEntity, MufasaMoti
         if (attackCooldown > 0) {
             attackCooldown--;
         }
+        if (talkCooldown > 0) {
+            talkCooldown--;
+        }
+
+        if (prideRockKing && level() instanceof ServerLevel serverLevel) {
+            tickPrideRockCourt(serverLevel);
+        }
 
         tickPendingAttack();
         tickTargetAcquisition();
         tickAnimationStateMachine();
+    }
+
+    private void tickPrideRockCourt(@NotNull ServerLevel serverLevel) {
+        if (getTarget() == null && tickCount % 40 == 0 && getHealth() < getMaxHealth()) {
+            heal(1.0F);
+        }
+
+        if (++questCheckTicks >= 100) {
+            questCheckTicks = 0;
+            PrideRockQuestline.Stage stage = WorldData.get(serverLevel)
+                    .getQuestManager()
+                    .getStage(PrideRockQuestline.QUEST_ID, PrideRockQuestline.Stage.class);
+            PrideRockQuestActions.ensureWorldState(serverLevel, stage);
+        }
+
+        if (serverLevel.dimension() != Dimensions.PRIDE_LANDS_LEVEL) {
+            return;
+        }
+        if (PrideRockQuestActions.isCeremonyActive() || PrideRockQuestActions.isStaging(this)) {
+            return;
+        }
+        if (++scheduleCheckTicks < 40) {
+            return;
+        }
+        scheduleCheckTicks = 0;
+
+        WorldData worldData = WorldData.get(serverLevel);
+        PrideRockQuestline.Stage stage =
+                worldData.getQuestManager().getStage(PrideRockQuestline.QUEST_ID, PrideRockQuestline.Stage.class);
+        boolean raidActive = stage == PrideRockQuestline.Stage.DEFEND_PRIDE_ROCK || worldData.isNightChallengeActive();
+        boolean ceremonyReady =
+                stage == PrideRockQuestline.Stage.SUNRISE_LESSON || stage == PrideRockQuestline.Stage.DAWN_CEREMONY;
+        BlockPos desiredPost = PrideRockLandmark.mufasaPost(serverLevel.getDayTime(), raidActive, ceremonyReady);
+
+        if (!raidActive
+                && !ceremonyReady
+                && desiredPost.equals(PrideRockLandmark.PROMONTORY_OVERLOOK)
+                && serverLevel.getGameTime() < terraceUntil) {
+            desiredPost = PrideRockLandmark.NORTH_TERRACE;
+        }
+
+        // Keep Mufasa anchored to Pride Rock if knocked far away or off the cliff
+        double centerDistSq = blockPosition().distSqr(PrideRockLandmark.DEN_HEART);
+        boolean wanderedTooFar =
+                centerDistSq > (double) PrideRockLandmark.KING_LEASH_RADIUS * PrideRockLandmark.KING_LEASH_RADIUS;
+        boolean fellOffCliff = !raidActive && getY() < PrideRockLandmark.DEN_FLOOR_Y - 14;
+        if (wanderedTooFar || (fellOffCliff && getTarget() == null)) {
+            BlockPos safe = raidActive ? PrideRockLandmark.SOUTH_PATH_TOP : PrideRockLandmark.DEN_MOUTH;
+            moveTo(safe.getX() + 0.5D, safe.getY(), safe.getZ() + 0.5D, -90.0F, 0.0F);
+            getNavigation().stop();
+            return;
+        }
+
+        if (getTarget() != null && getTarget().isAlive()) {
+            return;
+        }
+
+        double postDistSq = blockPosition().distSqr(desiredPost);
+        boolean onCliffWatch = desiredPost.equals(PrideRockLandmark.PROMONTORY_OVERLOOK);
+        double maxDriftSq = onCliffWatch ? 12.25D : 36.0D;
+
+        if (postDistSq > maxDriftSq) {
+            if (posture != Posture.STANDING) {
+                requestStandUp(true);
+            } else if (!isMovementLocked()) {
+                getNavigation().moveTo(desiredPost.getX() + 0.5D, desiredPost.getY(), desiredPost.getZ() + 0.5D, 0.7D);
+            }
+        } else if (onCliffWatch) {
+            // Scout east out over the Pride Lands savannah from the edge of the cliff
+            if (posture == Posture.STANDING || posture == Posture.SITTING) {
+                getLookControl().setLookAt(getX() + 24.0D, getEyeY() - 1.5D, getZ(), 20.0F, 20.0F);
+                yBodyRot = Mth.approachDegrees(yBodyRot, -90.0F, 25.0F);
+            }
+        }
+    }
+
+    /** Cleanly stands from any resting posture, faces east over the Pride Lands, and plays a ceremonial roar. */
+    public void performCeremonialRoar() {
+        this.posture = Posture.STANDING;
+        this.pendingSleep = false;
+        this.pendingWakeToStand = false;
+        this.getNavigation().stop();
+        this.setYRot(-90.0F);
+        this.yBodyRot = -90.0F;
+        this.setYHeadRot(-90.0F);
+        this.getLookControl().setLookAt(getX() + 24.0D, getEyeY(), getZ(), 90.0F, 30.0F);
+        playClip(Clip.ROAR);
+    }
+
+    /** True when this Mufasa is currently holding his daytime cliff-edge overlook post. */
+    boolean isHoldingCliffWatch() {
+        if (!prideRockKing || level().dimension() != Dimensions.PRIDE_LANDS_LEVEL || getTarget() != null) {
+            return false;
+        }
+        return !isNightTime() && blockPosition().distSqr(PrideRockLandmark.PROMONTORY_OVERLOOK) <= 20.0D;
     }
 
     private void tickPendingAttack() {
@@ -343,6 +517,10 @@ public class MufasaEntity extends PathfinderMob implements GeoEntity, MufasaMoti
             return;
         }
 
+        if (PrideRockQuestActions.isStaging(this)) {
+            setLoopClip(PrideRockQuestActions.isWalkingToMark(this) ? Clip.WALK : Clip.IDLE);
+            return;
+        }
         // Handle airborne sequence: jump -> fall -> land
         if (!onGround() && !isNoAi()) {
             airTicks++;
@@ -477,7 +655,7 @@ public class MufasaEntity extends PathfinderMob implements GeoEntity, MufasaMoti
     }
 
     private void tickIdleAmbient() {
-        if (getTarget() != null) {
+        if (getTarget() != null || PrideRockQuestActions.isCeremonyActive()) {
             return;
         }
         if (ambientCooldown > 0) {
@@ -501,10 +679,35 @@ public class MufasaEntity extends PathfinderMob implements GeoEntity, MufasaMoti
             return;
         }
 
-        // Rest & sleep at night
+        // Rest & sleep at night (court Mufasa only sleeps once back inside the Royal Den)
         if (isNightTime()) {
-            pendingSleep = true;
-            playClip(Clip.LIE_DOWN);
+            if (!prideRockKing || blockPosition().distSqr(PrideRockLandmark.ROYAL_SHELF) <= 36.0D) {
+                pendingSleep = true;
+                playClip(Clip.LIE_DOWN);
+            }
+            return;
+        }
+
+        // On the cliff edge by day: strongly favor sitting & scouting the realm, looking around, or roaring
+        if (isHoldingCliffWatch()) {
+            getLookControl().setLookAt(getX() + 24.0D, getEyeY() - 1.5D, getZ(), 30.0F, 30.0F);
+            int cliffRoll = random.nextInt(100);
+            if (cliffRoll < 50) {
+                playClip(Clip.STAND_TO_SIT);
+            } else if (cliffRoll < 72) {
+                playClip(Clip.LOOK_AROUND);
+            } else if (cliffRoll < 86) {
+                playClip(Clip.MANE_SHAKE);
+            } else {
+                playClip(Clip.ROAR);
+                level().playSound(
+                                null,
+                                blockPosition(),
+                                ModSoundEvents.LION_ROAR.get(),
+                                SoundSource.NEUTRAL,
+                                1.6F,
+                                0.85F + random.nextFloat() * 0.12F);
+            }
             return;
         }
 
@@ -550,26 +753,196 @@ public class MufasaEntity extends PathfinderMob implements GeoEntity, MufasaMoti
         if (hand != InteractionHand.MAIN_HAND) {
             return super.mobInteract(player, hand);
         }
-        if (!level().isClientSide() && !isDeadOrDying()) {
-            if (posture != Posture.STANDING) {
-                requestStandUp(true);
-            } else if (getTarget() == null && actionTicksRemaining <= 0) {
-                getLookControl().setLookAt(player, 30.0F, 30.0F);
-                playClip(Clip.NUZZLE);
-                level().playSound(
-                                null,
-                                blockPosition(),
-                                ModSoundEvents.LION_AMBIENT.get(),
-                                SoundSource.NEUTRAL,
-                                0.85F,
-                                0.9F + random.nextFloat() * 0.1F);
+        NpcInteraction ctx = NpcInteraction.tryCreate(player);
+        if (ctx == null) {
+            return InteractionResult.SUCCESS;
+        }
+        if (isDeadOrDying() || talkCooldown > 0) {
+            return InteractionResult.SUCCESS;
+        }
+        talkCooldown = 30;
+
+        if (posture != Posture.STANDING) {
+            requestStandUp(true);
+        }
+        getLookControl().setLookAt(player, 30.0F, 30.0F);
+
+        QuestBookItem.giveFirstCopy(ctx.serverPlayer());
+        ModCriteriaTriggers.MEET_MUFASA.trigger(ctx.serverPlayer());
+
+        PrideRockQuestline.Stage stage = ctx.stage(PrideRockQuestline.QUEST_ID, PrideRockQuestline.Stage.class);
+
+        // Allow completing the Sunrise Lesson or Dawn Ceremony by speaking with Mufasa at dawn
+        if (PrideRockLandmark.isDawnTime(ctx.serverLevel().getDayTime())) {
+            if (stage == PrideRockQuestline.Stage.SUNRISE_LESSON
+                    && ctx.quests()
+                            .tryAdvance(
+                                    PrideRockQuestline.QUEST_ID,
+                                    ctx.serverPlayer(),
+                                    QuestTrigger.PRIDE_ROCK_SUNRISE_LESSON)) {
+                ctx.syncPlayerData();
+                return InteractionResult.SUCCESS;
+            }
+            if (stage == PrideRockQuestline.Stage.DAWN_CEREMONY
+                    && ctx.quests()
+                            .tryAdvance(
+                                    PrideRockQuestline.QUEST_ID,
+                                    ctx.serverPlayer(),
+                                    QuestTrigger.PRIDE_ROCK_DAWN_CEREMONY)) {
+                ctx.syncPlayerData();
+                return InteractionResult.SUCCESS;
             }
         }
-        return InteractionResult.sidedSuccess(level().isClientSide());
+
+        // Standard claim-then-advance quest path (MEET_MUFASA, REPORT_TO_MUFASA, PREPARE_ROYAL_FEAST, reward claims)
+        if (ctx.tryClaimOrAdvance(
+                PrideRockQuestline.QUEST_ID,
+                PrideRockQuestline.Stage.class,
+                QuestTrigger.MUFASA_TALK,
+                s -> {
+                    playClip(Clip.NUZZLE);
+                    ChatHelper.sendNpcMessage(
+                            player,
+                            "Mufasa",
+                            "You stood with the Pride when it mattered most. Take the King's Horn — may its roar guard you across the lands.");
+                },
+                newStage -> sendStageDialogue(player, newStage))) {
+            return InteractionResult.SUCCESS;
+        }
+
+        // Repeatable post-quest hyena bone bounty (8 Hyena Bones -> Royal gifts + Pride's Blessing)
+        if (stage == PrideRockQuestline.Stage.COMPLETE
+                && PrideRockQuestActions.tryMufasaBoneBounty(ctx.serverPlayer())) {
+            playClip(Clip.ROAR);
+            return InteractionResult.SUCCESS;
+        }
+
+        // Contextual dialogue based on current Pride Rock quest stage
+        sendContextualDialogue(player, ctx, stage);
+        return InteractionResult.SUCCESS;
+    }
+
+    private void sendStageDialogue(@NotNull Player player, @NotNull PrideRockQuestline.Stage newStage) {
+        if (newStage == PrideRockQuestline.Stage.SUNRISE_LESSON) {
+            playClip(Clip.ROAR);
+            level().playSound(null, blockPosition(), ModSoundEvents.LION_ROAR.get(), SoundSource.NEUTRAL, 1.4F, 0.88F);
+            ChatHelper.sendNpcMessage(
+                    player,
+                    "Mufasa",
+                    "Welcome to Pride Rock, traveler. Come stand beside me at the cliff's edge when the morning sun rises — I would show you the kingdom we guard.");
+        } else if (newStage == PrideRockQuestline.Stage.SEEK_RAFIKIS_BLESSING) {
+            playClip(Clip.INTIMIDATE);
+            ChatHelper.sendNpcMessage(
+                    player,
+                    "Mufasa",
+                    "Scouts already probing our foothills... then Shenzi, Banzai, and Ed are rallying inside the Elephant Graveyard. Visit Rafiki at his great baobab tree first — ask for his ancestral blessing before you cross into those shadows.");
+        }
+    }
+
+    private void sendContextualDialogue(
+            @NotNull Player player, @NotNull NpcInteraction ctx, @NotNull PrideRockQuestline.Stage stage) {
+        if (getTarget() == null && actionTicksRemaining <= 0) {
+            playClip(Clip.NUZZLE);
+            level().playSound(
+                            null,
+                            blockPosition(),
+                            ModSoundEvents.LION_AMBIENT.get(),
+                            SoundSource.NEUTRAL,
+                            0.85F,
+                            0.9F + random.nextFloat() * 0.1F);
+        }
+
+        boolean isDawn = PrideRockLandmark.isDawnTime(ctx.serverLevel().getDayTime());
+        switch (stage) {
+            case SUNRISE_LESSON -> ChatHelper.sendNpcMessage(
+                    player,
+                    "Mufasa",
+                    isDawn
+                            ? "The golden light is here — step out onto the tip of Pride Rock beside me!"
+                            : "Rest in our Royal Den below until sunrise, then stand with me at the edge of Pride Rock as the sun touches the plains.");
+            case MORNING_WATCH -> ChatHelper.sendNpcMessage(
+                    player,
+                    "Mufasa",
+                    isDawn
+                            ? "The sun is up! Speak with Zazu out on the promontory ledge for his Morning Report."
+                            : "Meet Zazu out on the promontory at sunrise. He keeps watch over our borders — and never misses a Morning Report.");
+            case CLEAR_FOOTHILL_SCOUTS -> ChatHelper.sendNpcMessage(
+                    player,
+                    "Mufasa",
+                    "Zazu spotted hyena scouts prowling our western foothills. Drive them away from Pride Rock before they learn our paths!");
+            case REPORT_TO_MUFASA -> ChatHelper.sendNpcMessage(
+                    player,
+                    "Mufasa",
+                    "You drove the scouts off — speak with me so we may plan our next step against the Graveyard.");
+            case SEEK_RAFIKIS_BLESSING -> ChatHelper.sendNpcMessage(
+                    player,
+                    "Mufasa",
+                    "Seek Rafiki at his baobab tree before entering the Elephant Graveyard. His ancestral blessing will guard you in the shadows.");
+            case ENTER_GRAVEYARD -> ChatHelper.sendNpcMessage(
+                    player,
+                    "Mufasa",
+                    "With Rafiki's ward upon you, cross into the shadowy Elephant Graveyard. Zazu's Morning Report can always point your way.");
+            case DEFEAT_HYENA_TRIO -> {
+                int mask = ctx.worldData().getDefeatedHyenaTrioMask();
+                String remaining = ZazuScouting.formatRemainingTrio(mask);
+                ChatHelper.sendNpcMessage(
+                        player,
+                        "Mufasa",
+                        "Hyena leaders still stir in the Elephant Graveyard: "
+                                + remaining
+                                + " remain. Break their hold at the Giant Ribcage.");
+            }
+            case DEFEND_PRIDE_ROCK -> ChatHelper.sendNpcMessage(
+                    player,
+                    "Mufasa",
+                    "Hyenas are swarming up the south path! Stand with me and break both waves before they reach the den!");
+            case PREPARE_ROYAL_FEAST -> ChatHelper.sendNpcMessage(
+                    player,
+                    "Mufasa",
+                    "The pride fought bravely beside you and needs its strength restored. Bring me 4 Cooked Zebra Chops so we may feast together before dawn.");
+            case DAWN_CEREMONY -> ChatHelper.sendNpcMessage(
+                    player,
+                    "Mufasa",
+                    isDawn
+                            ? "Rafiki and the herds await! Step onto the very tip of Pride Rock now!"
+                            : "Rest in our Royal Den until morning, then join Rafiki and me at the tip of Pride Rock when the golden light hits the ridge.");
+            case COMPLETE -> {
+                List<SimbaEntity> simbas = ctx.serverLevel()
+                        .getEntitiesOfClass(
+                                SimbaEntity.class,
+                                getBoundingBox().inflate(12.0D),
+                                s -> s.isAlive() && player.getUUID().equals(s.getOwnerUUID()));
+                if (!simbas.isEmpty()) {
+                    CharacterSpeech.sendSpeech(player, CharacterSpeech.MUFASA_SIMBA);
+                } else {
+                    CharacterSpeech.sendSpeech(player, CharacterSpeech.MUFASA_WISDOM);
+                }
+            }
+            default -> CharacterSpeech.sendSpeech(player, CharacterSpeech.MUFASA_WISDOM);
+        }
+    }
+
+    @Override
+    public boolean causeFallDamage(float fallDistance, float multiplier, @NotNull DamageSource source) {
+        if (prideRockKing) {
+            return false;
+        }
+        return super.causeFallDamage(fallDistance, multiplier, source);
     }
 
     @Override
     public boolean hurt(@NotNull DamageSource source, float amount) {
+        if (prideRockKing && source.getEntity() instanceof Player player) {
+            if (!level().isClientSide() && !isDeadOrDying()) {
+                if (talkCooldown <= 0) {
+                    talkCooldown = 40;
+                    playClip(Clip.INTIMIDATE);
+                    ChatHelper.sendNpcMessage(
+                            player, "Mufasa", "Easy there, friend — save your strength for the hyenas!");
+                }
+            }
+            return false;
+        }
         boolean damaged = super.hurt(source, amount);
         if (damaged && !level().isClientSide() && !isDeadOrDying()) {
             posture = Posture.STANDING;
@@ -619,11 +992,15 @@ public class MufasaEntity extends PathfinderMob implements GeoEntity, MufasaMoti
     public void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putString("Posture", posture.name());
+        tag.putBoolean("PrideRockKing", prideRockKing);
     }
 
     @Override
     public void readAdditionalSaveData(@NotNull CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        if (tag.contains("PrideRockKing")) {
+            setPrideRockKing(tag.getBoolean("PrideRockKing"));
+        }
         if (tag.contains("Posture")) {
             try {
                 posture = Posture.valueOf(tag.getString("Posture"));
@@ -665,7 +1042,28 @@ public class MufasaEntity extends PathfinderMob implements GeoEntity, MufasaMoti
 
         @Override
         public boolean canUse() {
-            return !mufasa.isMovementLocked() && super.canUse();
+            if (mufasa.isMovementLocked() || PrideRockQuestActions.isCeremonyActive()) {
+                return false;
+            }
+            if (mufasa.isHoldingCliffWatch()) {
+                // Occasionally pace 1-2 steps along the cliff rim instead of wandering back off the ledge
+                if (mufasa.random.nextInt(4) != 0) {
+                    return false;
+                }
+            }
+            return super.canUse();
+        }
+
+        @Override
+        protected @Nullable net.minecraft.world.phys.Vec3 getPosition() {
+            if (mufasa.isHoldingCliffWatch()) {
+                BlockPos overlook = PrideRockLandmark.PROMONTORY_OVERLOOK;
+                int dx = mufasa.random.nextInt(3) - 1; // localX 49..51 (right along the cliff tip)
+                int dz = mufasa.random.nextInt(5) - 2; // z -2..+2
+                return new net.minecraft.world.phys.Vec3(
+                        overlook.getX() + dx + 0.5D, overlook.getY(), overlook.getZ() + dz + 0.5D);
+            }
+            return super.getPosition();
         }
 
         @Override

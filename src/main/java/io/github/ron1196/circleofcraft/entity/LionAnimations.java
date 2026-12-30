@@ -23,7 +23,7 @@ public final class LionAnimations {
         boolean posing = lying || (baby && sitting);
         boolean altPose = useAlternateSleepPose(baby, entity.getUUID().hashCode());
         double speedSq = entity.getDeltaMovement().horizontalDistanceSqr();
-        boolean moving = speedSq > 1.0E-6D;
+        boolean moving = speedSq > 1.0E-6D || Math.hypot(entity.getX() - entity.xo, entity.getZ() - entity.zo) > 0.003;
         boolean chasing = entity instanceof Mob mob && mob.getTarget() != null;
         boolean running = moving && (chasing || entity.isSprinting());
         boolean crouching = entity.isCrouching();

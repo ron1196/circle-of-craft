@@ -5,10 +5,14 @@ import io.github.ron1196.circleofcraft.entity.LionAnimations;
 import io.github.ron1196.circleofcraft.entity.ai.LionAttackGoal;
 import io.github.ron1196.circleofcraft.entity.ai.LionRestGoal;
 import io.github.ron1196.circleofcraft.quest.CharacterSpeech;
+import io.github.ron1196.circleofcraft.quest.actions.PrideRockQuestActions;
 import io.github.ron1196.circleofcraft.registry.EntityTypes;
 import io.github.ron1196.circleofcraft.registry.ModSoundEvents;
+import io.github.ron1196.circleofcraft.world.dimension.Dimensions;
+import io.github.ron1196.circleofcraft.world.terrain.PrideRockLandmark;
 import java.util.UUID;
 import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -77,6 +81,10 @@ public class LionEntity extends ModAnimal implements GenderedAnimal, AnimatedLio
             return false;
         }
         long day = this.level().getDayTime() % 24000L;
+        if (this.getTags().contains(PrideRockQuestActions.PRIDE_RESIDENT_TAG)
+                && PrideRockLandmark.isNightTime(this.level().getDayTime())) {
+            return true;
+        }
         return day > 6000L && day < 13000L;
     }
 
@@ -94,6 +102,16 @@ public class LionEntity extends ModAnimal implements GenderedAnimal, AnimatedLio
         super.tick();
         if (this.level().isClientSide()) {
             tickLionAnimations();
+        } else if (this.tickCount % 100 == 0
+                && !PrideRockQuestActions.isStaging(this)
+                && this.getTarget() == null
+                && this.getTags().contains(PrideRockQuestActions.PRIDE_RESIDENT_TAG)
+                && this.level().dimension() == Dimensions.PRIDE_LANDS_LEVEL) {
+            double distSq = this.blockPosition().distSqr(PrideRockLandmark.DEN_HEART);
+            if (distSq > (double) PrideRockLandmark.RESIDENT_LEASH_RADIUS * PrideRockLandmark.RESIDENT_LEASH_RADIUS) {
+                BlockPos home = PrideRockLandmark.DEN_MOUTH;
+                this.getNavigation().moveTo(home.getX() + 0.5D, home.getY(), home.getZ() + 0.5D, 0.9D);
+            }
         }
     }
 
