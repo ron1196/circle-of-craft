@@ -21,7 +21,7 @@ public final class LionAnimations {
         boolean baby = entity.isBaby();
         boolean lying = resting || (!baby && sitting);
         boolean posing = lying || (baby && sitting);
-        boolean altPose = (entity.getUUID().hashCode() & 1) == 0;
+        boolean altPose = useAlternateSleepPose(baby, entity.getUUID().hashCode());
         double speedSq = entity.getDeltaMovement().horizontalDistanceSqr();
         boolean moving = speedSq > 1.0E-6D;
         boolean chasing = entity instanceof Mob mob && mob.getTarget() != null;
@@ -42,5 +42,9 @@ public final class LionAnimations {
         this.prey.animateWhen(!posing && moving && !running && crouching, entity.tickCount);
         this.walk.animateWhen(!posing && moving && !running && !crouching, entity.tickCount);
         this.idle.animateWhen(!posing && !moving, entity.tickCount);
+    }
+
+    static boolean useAlternateSleepPose(boolean baby, int uuidHash) {
+        return !baby && (uuidHash & 1) == 0;
     }
 }
