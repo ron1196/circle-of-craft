@@ -1,6 +1,6 @@
 # Circle of Craft — Model & Animation Integration Status
 
-> **Last updated:** 2026-12-26
+> **Last updated:** 2026-12-30
 > **Target branches:** `mc/1.20.1` (Forge) & `mc/1.21.1` (NeoForge)
 > Keep this file updated whenever a new model/animation pack is exported or merged into the mod.
 
@@ -24,6 +24,7 @@
 
 | Character | Current Status | Remaining Work | Tracker |
 |---|---|---|---|
+| **Sarabi** | GeckoLib model (gen `006`, 116 cuboids, 28 bones), 3-state eyelid controller (`SarabiEyes`), 28 animations, defensive & expressive AI, and spawn egg integrated on `mc/1.20.1` & `mc/1.21.1` (pending PR merge) | Natural/quest spawning, custom dialogue, and loot tuning | — |
 | **Mufasa** | GeckoLib model, 3-frame eyelid blink, 26 animations, defensive AI, and spawn egg in PR (`mc/1.20.1` & `mc/1.21.1`) | Natural/quest spawning, custom dialogue, and loot tuning | [#192](https://github.com/ron1196/circle-of-craft/issues/192) |
 | **Shenzi, Banzai, Ed** | Models, textures, entities, hitboxes (`1.0 × 1.25`), loot tables, and spawn eggs merged on `mc/1.20.1` (#184) & `mc/1.21.1` (#185) | Natural/quest spawning, custom stats/AI/dialogue, keyframed animations (currently procedural walk/look), and optional unique trophy heads | [#183](https://github.com/ron1196/circle-of-craft/issues/183) |
 
