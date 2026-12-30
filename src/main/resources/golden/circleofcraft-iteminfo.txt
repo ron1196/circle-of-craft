@@ -257,6 +257,7 @@ circleofcraft:rug_red
 circleofcraft:rug_violet	
 circleofcraft:rug_white	
 circleofcraft:rug_yellow	
+circleofcraft:sarabi_spawn_egg	Used to spawn a creature fromthe Lion King worlds.
 circleofcraft:scar_rug	Dropped by Scar.A unique reward which can beobtained only once.
 circleofcraft:scar_spawn_egg	Used to spawn a creature fromthe Lion King worlds.
 circleofcraft:shenzi_spawn_egg	Used to spawn a creature fromthe Lion King worlds.
