@@ -152,6 +152,8 @@ public class EntityTypes {
             registerCreature(SimbaEntity.REGISTRY_NAME, SimbaEntity::new, 0.9F, 1.6F);
     public static final DeferredHolder<EntityType<?>, EntityType<MufasaEntity>> MUFASA =
             registerCreature(MufasaEntity.REGISTRY_NAME, MufasaEntity::new, 1.3F, 1.7F);
+    public static final DeferredHolder<EntityType<?>, EntityType<SarabiEntity>> SARABI =
+            registerCreature(SarabiEntity.REGISTRY_NAME, SarabiEntity::new, 1.25F, 1.6F);
     public static final DeferredHolder<EntityType<?>, EntityType<TimonEntity>> TIMON =
             registerCreature(TimonEntity.REGISTRY_NAME, TimonEntity::new, 0.4F, 0.9F);
     public static final DeferredHolder<EntityType<?>, EntityType<PumbaaEntity>> PUMBAA =
