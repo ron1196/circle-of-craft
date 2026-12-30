@@ -16,11 +16,15 @@ import io.github.ron1196.circleofcraft.item.GroundRhinoHornItem;
 import io.github.ron1196.circleofcraft.item.ZebraBootsItem;
 import io.github.ron1196.circleofcraft.network.LoginSyncPacket;
 import io.github.ron1196.circleofcraft.network.Networking;
+import io.github.ron1196.circleofcraft.quest.ZazuScouting;
 import io.github.ron1196.circleofcraft.quest.actions.OutlandsQuestActions;
+import io.github.ron1196.circleofcraft.quest.actions.PrideRockQuestActions;
 import io.github.ron1196.circleofcraft.quest.questline.OutlandsQuestline;
+import io.github.ron1196.circleofcraft.quest.questline.PrideRockQuestline;
 import io.github.ron1196.circleofcraft.quest.questline.QuestlineManager;
 import io.github.ron1196.circleofcraft.quest.stage.QuestTrigger;
 import io.github.ron1196.circleofcraft.registry.*;
+import io.github.ron1196.circleofcraft.util.ChatHelper;
 import io.github.ron1196.circleofcraft.util.LevelHelper;
 import io.github.ron1196.circleofcraft.world.dimension.Dimensions;
 import io.github.ron1196.circleofcraft.world.terrain.WorldSeed;
@@ -103,6 +107,7 @@ public class ModForgeEvents {
     @SubscribeEvent
     public static void onServerStarting(ServerStartingEvent event) {
         WorldSeed.set(event.getServer().overworld().getSeed());
+        PrideRockQuestActions.resetTransientState();
     }
 
     @SubscribeEvent
@@ -270,6 +275,78 @@ public class ModForgeEvents {
         if (entity instanceof ZiraEntity && killer instanceof ServerPlayer serverPlayer) {
             ModCriteriaTriggers.KILL_ZIRA.trigger(serverPlayer);
         }
+
+        // Elephant Graveyard hyena trio tracking (Shenzi, Banzai, Ed) for The King's Watch
+        if (entity.level() instanceof ServerLevel serverLevel) {
+            int trioBit = hyenaTrioBit(entity);
+            if (trioBit != 0) {
+                handleHyenaTrioDeath(serverLevel, entity, killer, trioBit);
+            }
+        }
+    }
+
+    private static int hyenaTrioBit(LivingEntity entity) {
+        EntityType<?> type = entity.getType();
+        if (type == EntityTypes.SHENZI.get()) return WorldData.TRIO_SHENZI_BIT;
+        if (type == EntityTypes.BANZAI.get()) return WorldData.TRIO_BANZAI_BIT;
+        if (type == EntityTypes.ED.get()) return WorldData.TRIO_ED_BIT;
+        return 0;
+    }
+
+    private static String hyenaTrioName(int trioBit) {
+        if (trioBit == WorldData.TRIO_SHENZI_BIT) return "Shenzi";
+        if (trioBit == WorldData.TRIO_BANZAI_BIT) return "Banzai";
+        return "Ed";
+    }
+
+    private static void handleHyenaTrioDeath(ServerLevel level, LivingEntity entity, Entity killer, int trioBit) {
+        ServerPlayer creditedPlayer = resolveCreditedPlayer(level, entity, killer);
+        if (creditedPlayer == null) return;
+
+        WorldData data = WorldData.get(level);
+        QuestlineManager quests = data.getQuestManager();
+        PrideRockQuestline.Stage stage = quests.getStage(PrideRockQuestline.QUEST_ID, PrideRockQuestline.Stage.class);
+
+        // If the player killed a trio leader right at the Graveyard border before the tick check fired
+        if (stage == PrideRockQuestline.Stage.ENTER_GRAVEYARD) {
+            quests.tryAdvance(PrideRockQuestline.QUEST_ID, creditedPlayer, QuestTrigger.ENTER_ELEPHANT_GRAVEYARD);
+            stage = quests.getStage(PrideRockQuestline.QUEST_ID, PrideRockQuestline.Stage.class);
+        }
+        if (stage != PrideRockQuestline.Stage.DEFEAT_HYENA_TRIO) {
+            return;
+        }
+
+        if (!data.recordHyenaTrioKill(trioBit)) {
+            return;
+        }
+
+        if (data.isHyenaTrioDefeated()) {
+            quests.tryAdvance(PrideRockQuestline.QUEST_ID, creditedPlayer, QuestTrigger.HYENA_TRIO_DEFEATED);
+        } else {
+            int mask = data.getDefeatedHyenaTrioMask();
+            int count = ZazuScouting.countDefeatedTrio(mask);
+            String remaining = ZazuScouting.formatRemainingTrio(mask);
+            ChatHelper.sendNpcMessage(
+                    creditedPlayer,
+                    "Zazu",
+                    hyenaTrioName(trioBit)
+                            + " is down! ("
+                            + count
+                            + "/3 — "
+                            + remaining
+                            + " still remain in the Elephant Graveyard!)");
+        }
+    }
+
+    private static ServerPlayer resolveCreditedPlayer(ServerLevel level, LivingEntity victim, Entity killer) {
+        if (killer instanceof ServerPlayer sp) {
+            return sp;
+        }
+        if (killer instanceof TamableAnimal tamable && tamable.getOwner() instanceof ServerPlayer owner) {
+            return owner;
+        }
+        Player nearest = level.getNearestPlayer(victim, 48.0D);
+        return nearest instanceof ServerPlayer sp ? sp : null;
     }
 
     // ── Respawn redirect — dying in Outlands/Upendi respawns in Pride Lands ────
@@ -345,6 +422,18 @@ public class ModForgeEvents {
             WorldData.get(serverPlayer.serverLevel())
                     .getQuestManager()
                     .tryAdvance(OutlandsQuestline.QUEST_ID, serverPlayer, QuestTrigger.ENTER_PRIDE_LANDS);
+
+            if (serverPlayer.tickCount % 10 == 0) {
+                ServerLevel prideLevel = serverPlayer.serverLevel();
+                if (prideLevel.getBiome(serverPlayer.blockPosition()).is(CommonEvents.ELEPHANT_GRAVEYARD)) {
+                    ModCriteriaTriggers.ENTER_ELEPHANT_GRAVEYARD.trigger(serverPlayer);
+                    WorldData.get(prideLevel)
+                            .getQuestManager()
+                            .tryAdvance(
+                                    PrideRockQuestline.QUEST_ID, serverPlayer, QuestTrigger.ENTER_ELEPHANT_GRAVEYARD);
+                }
+                PrideRockQuestActions.tickPromontoryRituals(serverPlayer);
+            }
         }
     }
 
@@ -365,6 +454,11 @@ public class ModForgeEvents {
             if (data.isDirty()) {
                 data.setDirty();
             }
+        }
+
+        // Pride Lands-specific tick events (Pride Rock court, raid, dawn roar)
+        if (serverLevel.dimension() == Dimensions.PRIDE_LANDS_LEVEL) {
+            PrideRockQuestActions.tickPrideLands(serverLevel);
         }
 
         // Outlands-specific tick events

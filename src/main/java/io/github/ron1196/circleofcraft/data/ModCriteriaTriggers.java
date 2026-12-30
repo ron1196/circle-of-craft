@@ -24,6 +24,10 @@ public class ModCriteriaTriggers {
     public static final PlayerTrigger USE_RHINO_HORN = createTrigger("use_rhino_horn");
     public static final PlayerTrigger SPEAK_TO_ZAZU = createTrigger("speak_to_zazu");
     public static final PlayerTrigger SIMBA_IN_WATER = createTrigger("simba_in_water");
+    public static final PlayerTrigger MEET_MUFASA = createTrigger("meet_mufasa");
+    public static final PlayerTrigger ENTER_ELEPHANT_GRAVEYARD = createTrigger("enter_elephant_graveyard");
+    public static final PlayerTrigger COMPLETE_PRIDE_ROCK_QUEST = createTrigger("complete_pride_rock_quest");
+    public static final PlayerTrigger PRESENT_SIMBA = createTrigger("present_simba");
 
     private static PlayerTrigger createTrigger(String name) {
         return new PlayerTrigger(CircleOfCraftMod.id(name));
@@ -48,5 +52,9 @@ public class ModCriteriaTriggers {
         CriteriaTriggers.register(USE_RHINO_HORN);
         CriteriaTriggers.register(SPEAK_TO_ZAZU);
         CriteriaTriggers.register(SIMBA_IN_WATER);
+        CriteriaTriggers.register(MEET_MUFASA);
+        CriteriaTriggers.register(ENTER_ELEPHANT_GRAVEYARD);
+        CriteriaTriggers.register(COMPLETE_PRIDE_ROCK_QUEST);
+        CriteriaTriggers.register(PRESENT_SIMBA);
     }
 }

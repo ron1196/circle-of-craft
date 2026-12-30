@@ -5,8 +5,10 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import io.github.ron1196.circleofcraft.data.WorldData;
 import io.github.ron1196.circleofcraft.quest.actions.OutlandsQuestActions;
+import io.github.ron1196.circleofcraft.quest.actions.PrideRockQuestActions;
 import io.github.ron1196.circleofcraft.quest.actions.RafikiQuestActions;
 import io.github.ron1196.circleofcraft.quest.questline.OutlandsQuestline;
+import io.github.ron1196.circleofcraft.quest.questline.PrideRockQuestline;
 import io.github.ron1196.circleofcraft.quest.questline.Questline;
 import io.github.ron1196.circleofcraft.quest.questline.QuestlineManager;
 import io.github.ron1196.circleofcraft.quest.questline.QuestlineRegistry;
@@ -17,6 +19,7 @@ import io.github.ron1196.circleofcraft.util.LevelHelper;
 import io.github.ron1196.circleofcraft.world.dimension.Dimensions;
 import io.github.ron1196.circleofcraft.world.structure.ModStructurePiece;
 import io.github.ron1196.circleofcraft.world.structure.StructureSearch;
+import io.github.ron1196.circleofcraft.world.terrain.PrideRockLandmark;
 import java.util.List;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -72,6 +75,7 @@ public class ModCommands {
                                 Dimensions.OUTLANDS_LEVEL,
                                 ModStructurePiece.TREASURE_MOUND_ID,
                                 "Treasure Mound")))
+                .then(Commands.literal("tppriderock").executes(ctx -> teleportToPrideRock(ctx.getSource())))
                 .then(Commands.literal("quest")
                         .then(Commands.literal("info")
                                 .then(Commands.argument("questId", StringArgumentType.word())
@@ -193,12 +197,7 @@ public class ModCommands {
         manager.syncToAllPlayers(player.server);
 
         // Ensure world state matches the new stage
-        if (RafikiQuestline.QUEST_ID.equals(questId) && nextStage instanceof RafikiQuestline.Stage rafikiStage) {
-            RafikiQuestActions.ensureWorldState(level, rafikiStage);
-        } else if (OutlandsQuestline.QUEST_ID.equals(questId)
-                && nextStage instanceof OutlandsQuestline.Stage outlandsStage) {
-            OutlandsQuestActions.ensureWorldState(level, outlandsStage);
-        }
+        ensureQuestWorldState(level, questId, nextStage);
 
         String newStage = nextStage.name();
         source.sendSuccess(() -> Component.literal("§aAdvanced '" + questId + "' to stage: " + newStage), true);
@@ -232,12 +231,7 @@ public class ModCommands {
         manager.syncToAllPlayers(player.server);
 
         // Ensure world state matches the new stage
-        if (RafikiQuestline.QUEST_ID.equals(questId) && target instanceof RafikiQuestline.Stage rafikiStage) {
-            RafikiQuestActions.ensureWorldState(level, rafikiStage);
-        } else if (OutlandsQuestline.QUEST_ID.equals(questId)
-                && target instanceof OutlandsQuestline.Stage outlandsStage) {
-            OutlandsQuestActions.ensureWorldState(level, outlandsStage);
-        }
+        ensureQuestWorldState(level, questId, target);
 
         source.sendSuccess(() -> Component.literal("§aSet '" + questId + "' to stage: " + stageName), true);
         return 1;
@@ -263,14 +257,40 @@ public class ModCommands {
         WorldData.get(level).setDirty();
         manager.syncToAllPlayers(player.server);
 
-        if (RafikiQuestline.QUEST_ID.equals(questId) && firstStage instanceof RafikiQuestline.Stage rafikiStage) {
-            RafikiQuestActions.ensureWorldState(level, rafikiStage);
-        } else if (OutlandsQuestline.QUEST_ID.equals(questId)
-                && firstStage instanceof OutlandsQuestline.Stage outlandsStage) {
-            OutlandsQuestActions.ensureWorldState(level, outlandsStage);
-        }
+        ensureQuestWorldState(level, questId, firstStage);
 
         source.sendSuccess(() -> Component.literal("§aReset '" + questId + "' to first stage."), true);
+        return 1;
+    }
+
+    private static void ensureQuestWorldState(ServerLevel level, String questId, StageId stage) {
+        if (RafikiQuestline.QUEST_ID.equals(questId) && stage instanceof RafikiQuestline.Stage rafikiStage) {
+            RafikiQuestActions.ensureWorldState(level, rafikiStage);
+        } else if (OutlandsQuestline.QUEST_ID.equals(questId)
+                && stage instanceof OutlandsQuestline.Stage outlandsStage) {
+            OutlandsQuestActions.ensureWorldState(level, outlandsStage);
+        } else if (PrideRockQuestline.QUEST_ID.equals(questId)
+                && stage instanceof PrideRockQuestline.Stage prideRockStage) {
+            PrideRockQuestActions.ensureWorldState(level, prideRockStage);
+        }
+    }
+
+    private static int teleportToPrideRock(CommandSourceStack source) {
+        if (!(source.getEntity() instanceof ServerPlayer player)) {
+            source.sendFailure(Component.literal("Must be run by a player."));
+            return 0;
+        }
+        ServerLevel prideLands = source.getServer().getLevel(Dimensions.PRIDE_LANDS_LEVEL);
+        if (prideLands == null) {
+            source.sendFailure(Component.literal("Pride Lands dimension not found."));
+            return 0;
+        }
+        BlockPos dest = PrideRockLandmark.DEN_MOUTH;
+        player.teleportTo(prideLands, dest.getX() + 0.5D, dest.getY(), dest.getZ() + 0.5D, -90.0F, 0.0F);
+        source.sendSuccess(
+                () -> Component.literal(
+                        "Teleported to Pride Rock at " + dest.getX() + ", " + dest.getY() + ", " + dest.getZ()),
+                true);
         return 1;
     }
 

@@ -19,6 +19,8 @@ public class PlayerData {
     private boolean enteredPrideLands;
     private boolean enteredOutlands;
     private boolean enteredUpendi;
+    private long lastPrideBlessingDay = -1L;
+    private long lastSimbaPresentationDay = -1L;
     private final Set<String> claimedRewards = new HashSet<>();
 
     // ── Getters ─────────────────────────────────────────────────────────────────
@@ -53,6 +55,14 @@ public class PlayerData {
 
     public boolean hasEnteredUpendi() {
         return enteredUpendi;
+    }
+
+    public long getLastPrideBlessingDay() {
+        return lastPrideBlessingDay;
+    }
+
+    public long getLastSimbaPresentationDay() {
+        return lastSimbaPresentationDay;
     }
 
     public Set<String> getClaimedRewards() {
@@ -97,6 +107,14 @@ public class PlayerData {
         this.enteredUpendi = entered;
     }
 
+    public void setLastPrideBlessingDay(long day) {
+        this.lastPrideBlessingDay = day;
+    }
+
+    public void setLastSimbaPresentationDay(long day) {
+        this.lastSimbaPresentationDay = day;
+    }
+
     public void claimReward(String rewardKey) {
         claimedRewards.add(rewardKey);
     }
@@ -112,6 +130,8 @@ public class PlayerData {
         this.enteredPrideLands = other.enteredPrideLands;
         this.enteredOutlands = other.enteredOutlands;
         this.enteredUpendi = other.enteredUpendi;
+        this.lastPrideBlessingDay = other.lastPrideBlessingDay;
+        this.lastSimbaPresentationDay = other.lastSimbaPresentationDay;
         this.claimedRewards.clear();
         this.claimedRewards.addAll(other.claimedRewards);
     }
@@ -128,6 +148,8 @@ public class PlayerData {
         tag.putBoolean("EnteredPrideLands", enteredPrideLands);
         tag.putBoolean("EnteredOutlands", enteredOutlands);
         tag.putBoolean("EnteredUpendi", enteredUpendi);
+        tag.putLong("LastPrideBlessingDay", lastPrideBlessingDay);
+        tag.putLong("LastSimbaPresentationDay", lastSimbaPresentationDay);
         serializeClaimedRewards(tag);
         return tag;
     }
@@ -149,6 +171,9 @@ public class PlayerData {
         enteredPrideLands = tag.getBoolean("EnteredPrideLands");
         enteredOutlands = tag.getBoolean("EnteredOutlands");
         enteredUpendi = tag.getBoolean("EnteredUpendi");
+        lastPrideBlessingDay = tag.contains("LastPrideBlessingDay") ? tag.getLong("LastPrideBlessingDay") : -1L;
+        lastSimbaPresentationDay =
+                tag.contains("LastSimbaPresentationDay") ? tag.getLong("LastSimbaPresentationDay") : -1L;
         deserializeClaimedRewards(tag);
     }
 

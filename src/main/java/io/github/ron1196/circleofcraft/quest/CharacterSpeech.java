@@ -7,6 +7,8 @@ import net.minecraft.world.entity.player.Player;
 public enum CharacterSpeech {
     MORNING_REPORT("Zazu", Speech.MORNING_REPORT),
     ZAZU_SLEEPING("Zazu", Speech.ZAZU_SLEEPING),
+    MUFASA_WISDOM("Mufasa", Speech.MUFASA_WISDOM),
+    MUFASA_SIMBA("Mufasa", Speech.MUFASA_SIMBA),
     CRAFT_STICK("Rafiki", Speech.CRAFT_STICK),
     FIND_PUMBAA("Rafiki", Speech.FIND_PUMBAA),
     HYENA_BONES("Rafiki", Speech.HYENA_BONES),
@@ -96,6 +98,24 @@ public enum CharacterSpeech {
             "The owls have been complaining again, but quite honestly, I don't give a hoot about them.",
             "Pigs are losing their voices! They seem very disgruntled.",
             "You can't trust a tiger. You never know when he could be lion...",
+        };
+
+        static final String[] MUFASA_WISDOM = {
+            "Everything you see exists together in a delicate balance. Respect all the creatures, from the crawling ant to the leaping antelope.",
+            "Look at the stars when night falls. The great kings of the past look down on us from up there.",
+            "Being brave doesn't mean you go looking for trouble. Stand firm when the Pride needs you.",
+            "A king's time as ruler rises and falls like the sun. Make every sunrise count.",
+            "Stand out at the tip of Pride Rock at sunrise whenever you need the Pride's blessing for the road ahead.",
+            "The Pride Lands breathe easier with you watching over them, friend.",
+            "Sound the King's Horn when hyenas close in — or blow it at the tip of Pride Rock at night if you seek a battle challenge.",
+            "Bring me eight Hyena Bones whenever you clear a pack — the Pride always rewards its guardians.",
+            "You are always welcome to rest in the Royal Den bed beneath the ridge until sunrise."
+        };
+
+        static final String[] MUFASA_SIMBA = {
+            "Look at him growing so strong... Bring Simba out to the tip of Pride Rock so the kingdom can see its future king.",
+            "You have guarded Simba well, friend. He carries the heart of the Pride Lands.",
+            "One day, the sun will set on my time here, and will rise with Simba as the new king."
         };
 
         static final String[] FIND_PUMBAA = {

@@ -36,7 +36,7 @@ public class SimbaModel extends DefaultedEntityGeoModel<SimbaEntity> {
     @Override
     public void setCustomAnimations(
             @NotNull SimbaEntity animatable, long instanceId, @NotNull AnimationState<SimbaEntity> animationState) {
-        if (animatable.isWatchingWater() && !animatable.isInSittingPose()) {
+        if (animatable.isPresented() || (animatable.isWatchingWater() && !animatable.isInSittingPose())) {
             return;
         }
         CoreGeoBone head = getAnimationProcessor().getBone(headBone);

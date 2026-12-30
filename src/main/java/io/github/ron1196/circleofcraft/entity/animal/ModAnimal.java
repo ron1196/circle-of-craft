@@ -5,6 +5,7 @@ import io.github.ron1196.circleofcraft.entity.ai.CrossTypeBreedGoal;
 import io.github.ron1196.circleofcraft.entity.animal.favor.AnimalFavor;
 import io.github.ron1196.circleofcraft.entity.animal.favor.AnimalFavorEntry;
 import io.github.ron1196.circleofcraft.quest.CharacterSpeech;
+import io.github.ron1196.circleofcraft.quest.actions.PrideRockQuestActions;
 import io.github.ron1196.circleofcraft.registry.ModItems;
 import io.github.ron1196.circleofcraft.util.ChatHelper;
 import java.util.HashMap;
@@ -35,6 +36,10 @@ import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
 
 public abstract class ModAnimal extends Animal {
+    @Override
+    public boolean isEffectiveAi() {
+        return super.isEffectiveAi() && !PrideRockQuestActions.isStaging(this);
+    }
 
     protected static final Random QUEST_RANDOM = new Random();
     private final Map<UUID, AnimalFavorEntry> animalQuests = new HashMap<>();

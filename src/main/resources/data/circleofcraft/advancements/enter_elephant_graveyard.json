@@ -1,0 +1,17 @@
+{
+  "parent": "circleofcraft:climb_pride_rock",
+  "display": {
+    "icon": { "item": "circleofcraft:hyena_bone" },
+    "title": { "translate": "advancement.circleofcraft.enter_elephant_graveyard.title" },
+    "description": { "translate": "advancement.circleofcraft.enter_elephant_graveyard.description" },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "requirement": {
+      "trigger": "circleofcraft:enter_elephant_graveyard",
+      "conditions": {}
+    }
+  }
+}

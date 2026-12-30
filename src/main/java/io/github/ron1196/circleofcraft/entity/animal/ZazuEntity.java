@@ -1,11 +1,20 @@
 package io.github.ron1196.circleofcraft.entity.animal;
 
 import io.github.ron1196.circleofcraft.data.ModCriteriaTriggers;
+import io.github.ron1196.circleofcraft.data.WorldData;
 import io.github.ron1196.circleofcraft.entity.ai.ZazuLayEggGoal;
 import io.github.ron1196.circleofcraft.quest.CharacterSpeech;
+import io.github.ron1196.circleofcraft.quest.ZazuScouting;
+import io.github.ron1196.circleofcraft.quest.actions.PrideRockQuestActions;
+import io.github.ron1196.circleofcraft.quest.questline.PrideRockQuestline;
+import io.github.ron1196.circleofcraft.quest.questline.QuestlineManager;
+import io.github.ron1196.circleofcraft.quest.stage.QuestTrigger;
 import io.github.ron1196.circleofcraft.registry.EntityTypes;
 import io.github.ron1196.circleofcraft.registry.ModItems;
 import io.github.ron1196.circleofcraft.registry.ModSoundEvents;
+import io.github.ron1196.circleofcraft.util.ChatHelper;
+import io.github.ron1196.circleofcraft.world.dimension.Dimensions;
+import io.github.ron1196.circleofcraft.world.terrain.PrideRockLandmark;
 import java.util.EnumSet;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -72,6 +81,7 @@ public class ZazuEntity extends ModAnimal {
     private int talkPoseTicks;
     private int airborneTicks;
     private int panicPoseTicks;
+    private boolean royalMajordomo;
 
     public ZazuEntity(EntityType<? extends Animal> type, Level level) {
         super(type, level);
@@ -79,6 +89,19 @@ public class ZazuEntity extends ModAnimal {
         this.groundControl = this.getMoveControl();
         this.flightNavigation = new FlyingPathNavigation(this, level);
         this.flightControl = new FlyingMoveControl(this, 40, true);
+    }
+
+    public boolean isRoyalMajordomo() {
+        return royalMajordomo;
+    }
+
+    public void setRoyalMajordomo(boolean royal) {
+        this.royalMajordomo = royal;
+    }
+
+    @Override
+    public boolean removeWhenFarAway(double distanceToClosestPlayer) {
+        return !royalMajordomo && super.removeWhenFarAway(distanceToClosestPlayer);
     }
 
     @Override
@@ -148,6 +171,17 @@ public class ZazuEntity extends ModAnimal {
                 }
             }
             tickAnimationSounds(airborne, panicking, remainingTalk > 0);
+            if (royalMajordomo
+                    && tickCount % 80 == 0
+                    && !PrideRockQuestActions.isStaging(this)
+                    && level().dimension() == Dimensions.PRIDE_LANDS_LEVEL) {
+                BlockPos perch = PrideRockLandmark.PROMONTORY_PERCH;
+                if (blockPosition().distSqr(perch)
+                        > (double) PrideRockLandmark.ZAZU_PERCH_RADIUS * PrideRockLandmark.ZAZU_PERCH_RADIUS) {
+                    moveTo(perch.getX() + 0.5D, perch.getY(), perch.getZ() + 0.5D, -90.0F, 0.0F);
+                    getNavigation().stop();
+                }
+            }
         }
     }
 
@@ -182,12 +216,32 @@ public class ZazuEntity extends ModAnimal {
     }
 
     @Override
+    public boolean hurt(@NotNull DamageSource source, float amount) {
+        if (royalMajordomo && source.getEntity() instanceof Player player) {
+            if (!level().isClientSide() && talkTick >= 40) {
+                ChatHelper.sendNpcMessage(
+                        player, "Zazu", "How dare you! I am the King's majordomo — hands off the plumage!");
+                talkTick = 0;
+            }
+            return false;
+        }
+        return super.hurt(source, amount);
+    }
+
+    @Override
     public void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        tag.putBoolean("RoyalMajordomo", royalMajordomo);
         if (this.navigation == this.flightNavigation) {
             // A reloaded bird glides down because its flight path is transient.
             tag.remove("NoGravity");
         }
+    }
+
+    @Override
+    public void readAdditionalSaveData(@NotNull CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        this.royalMajordomo = tag.getBoolean("RoyalMajordomo");
     }
 
     @Override
@@ -199,12 +253,26 @@ public class ZazuEntity extends ModAnimal {
         if (level().isClientSide || isBaby()) {
             return super.mobInteract(player, hand);
         }
-        if (talkTick >= TALK_COOLDOWN) {
-            if (isMorning()) {
+        boolean waitingForMorningWatch = isWaitingForMorningWatch(player);
+        boolean morning = isMorning();
+        if (talkTick >= TALK_COOLDOWN || (morning && waitingForMorningWatch)) {
+            if (morning) {
                 player.sendSystemMessage(Component.literal(CharacterSpeech.giveSpeech(CharacterSpeech.MORNING_REPORT)));
-                if (player instanceof ServerPlayer serverPlayer) {
+                if (player instanceof ServerPlayer serverPlayer && level() instanceof ServerLevel serverLevel) {
                     ModCriteriaTriggers.SPEAK_TO_ZAZU.trigger(serverPlayer);
+                    QuestlineManager quests = WorldData.get(serverLevel).getQuestManager();
+                    String scouting = ZazuScouting.buildScoutingLine(serverLevel, serverPlayer, quests);
+                    quests.tryAdvance(
+                            PrideRockQuestline.QUEST_ID, serverPlayer, QuestTrigger.PRIDE_ROCK_MORNING_REPORT);
+                    if (scouting != null) {
+                        ChatHelper.sendNpcMessage(serverPlayer, "Zazu", scouting);
+                    }
                 }
+            } else if (waitingForMorningWatch) {
+                ChatHelper.sendNpcMessage(
+                        player,
+                        "Zazu",
+                        "I am OFF duty until sunrise! Come back at first light for the official Morning Report — the sun hasn't even cleared the horizon!");
             } else {
                 player.sendSystemMessage(Component.literal(CharacterSpeech.giveSpeech(CharacterSpeech.ZAZU_SLEEPING)));
             }
@@ -214,9 +282,18 @@ public class ZazuEntity extends ModAnimal {
         return InteractionResult.SUCCESS;
     }
 
+    private boolean isWaitingForMorningWatch(@NotNull Player player) {
+        if (!(level() instanceof ServerLevel serverLevel)) {
+            return false;
+        }
+        PrideRockQuestline.Stage stage = WorldData.get(serverLevel)
+                .getQuestManager()
+                .getStage(PrideRockQuestline.QUEST_ID, PrideRockQuestline.Stage.class);
+        return stage == PrideRockQuestline.Stage.MORNING_WATCH;
+    }
+
     private boolean isMorning() {
-        long time = level().getDayTime() % 24000;
-        return time > 23000L || time < 4500L;
+        return PrideRockLandmark.isDawnTime(level().getDayTime());
     }
 
     @Override
@@ -278,16 +355,21 @@ public class ZazuEntity extends ModAnimal {
 
             this.nextTakeoff = tickCount + MIN_GROUND_TICKS + random.nextInt(120);
             BlockPos origin = blockPosition();
+            BlockPos anchor = royalMajordomo && level().dimension() == Dimensions.PRIDE_LANDS_LEVEL
+                    ? PrideRockLandmark.PROMONTORY_PERCH
+                    : origin;
+            int spread = royalMajordomo ? 4 : 9;
+            int minDistSq = royalMajordomo ? 4 : 36;
             for (int attempt = 0; attempt < 8; attempt++) {
-                int dx = random.nextInt(19) - 9;
-                int dz = random.nextInt(19) - 9;
-                BlockPos column = origin.offset(dx, 0, dz);
-                if (dx * dx + dz * dz < 36 || !level().hasChunkAt(column)) {
+                int dx = random.nextInt(spread * 2 + 1) - spread;
+                int dz = random.nextInt(spread * 2 + 1) - spread;
+                BlockPos column = anchor.offset(dx, 0, dz);
+                if (column.distSqr(origin) < minDistSq || !level().hasChunkAt(column)) {
                     continue;
                 }
                 BlockPos feet = level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
                 BlockPos floor = feet.below();
-                if (Math.abs(feet.getY() - origin.getY()) > 3
+                if (Math.abs(feet.getY() - anchor.getY()) > 3
                         || !level().getBlockState(floor).isFaceSturdy(level(), floor, Direction.UP)
                         || !level().getFluidState(feet).isEmpty()) {
                     continue;

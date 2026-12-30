@@ -25,7 +25,25 @@ class PlayerDataNbtTest {
         assertFalse(reloaded.hasEnteredPrideLands());
         assertFalse(reloaded.hasEnteredOutlands());
         assertFalse(reloaded.hasEnteredUpendi());
+        assertEquals(-1L, reloaded.getLastPrideBlessingDay());
+        assertEquals(-1L, reloaded.getLastSimbaPresentationDay());
         assertTrue(reloaded.getClaimedRewards().isEmpty());
+    }
+
+    @Test
+    void prideRockRitualDaysRoundTripAndCopy() {
+        PlayerData data = new PlayerData();
+        data.setLastPrideBlessingDay(12L);
+        data.setLastSimbaPresentationDay(15L);
+
+        PlayerData reloaded = roundTrip(data);
+        assertEquals(12L, reloaded.getLastPrideBlessingDay());
+        assertEquals(15L, reloaded.getLastSimbaPresentationDay());
+
+        PlayerData copied = new PlayerData();
+        copied.copyFrom(data);
+        assertEquals(12L, copied.getLastPrideBlessingDay());
+        assertEquals(15L, copied.getLastSimbaPresentationDay());
     }
 
     @Test

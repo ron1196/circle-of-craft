@@ -10,6 +10,7 @@ import io.github.ron1196.circleofcraft.network.QuestCheckPacket;
 import io.github.ron1196.circleofcraft.quest.questline.Questline;
 import io.github.ron1196.circleofcraft.quest.questline.QuestlineRegistry;
 import io.github.ron1196.circleofcraft.quest.stage.StageId;
+import io.github.ron1196.circleofcraft.world.terrain.PrideRockLandmark;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -216,19 +217,24 @@ public class QuestBookScreen extends AbstractContainerScreen<QuestBookMenu> {
         String portal = "Portal location: " + ClientWorldState.playerHomePortalX + ", "
                 + ClientWorldState.playerHomePortalY + ", "
                 + ClientWorldState.playerHomePortalZ;
-        drawCentered(graphics, Component.literal(portal), SPINE_X, 42, PAGE_TEXT_SECONDARY);
+        drawCentered(graphics, Component.literal(portal), SPINE_X, 38, PAGE_TEXT_SECONDARY);
+
+        String prideRock = "Pride Rock: " + PrideRockLandmark.PROMONTORY_TIP.getX() + ", "
+                + PrideRockLandmark.PROMONTORY_TIP.getY() + ", "
+                + PrideRockLandmark.PROMONTORY_TIP.getZ();
+        drawCentered(graphics, Component.literal(prideRock), SPINE_X, 50, PAGE_TEXT_SECONDARY);
 
         drawCentered(
                 graphics,
                 Component.literal("If you lose this book, bring an ordinary book and some"),
                 SPINE_X,
-                63,
+                67,
                 PAGE_TEXT_SECONDARY);
         drawCentered(
                 graphics,
                 Component.literal("lion fur to Rafiki to receive another one."),
                 SPINE_X,
-                73,
+                77,
                 PAGE_TEXT_SECONDARY);
 
         ItemStack inspected = menu.getInspectedStack();
