@@ -412,6 +412,7 @@ public class CreativeTabs {
                         output.accept(ModItems.WARTHOG_SPAWN_EGG.get());
                         output.accept(ModItems.BUG_SPAWN_EGG.get());
                         output.accept(ModItems.MUFASA_SPAWN_EGG.get());
+                        output.accept(ModItems.SARABI_SPAWN_EGG.get());
                         // Hostile
                         output.accept(ModItems.HYENA_SPAWN_EGG.get());
                         output.accept(ModItems.SHENZI_SPAWN_EGG.get());

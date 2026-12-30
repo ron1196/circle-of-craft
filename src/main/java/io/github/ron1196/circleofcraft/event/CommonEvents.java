@@ -89,6 +89,7 @@ public class CommonEvents {
         event.put(EntityTypes.RAFIKI.get(), RafikiEntity.createAttributes().build());
         event.put(EntityTypes.SIMBA.get(), SimbaEntity.createAttributes().build());
         event.put(EntityTypes.MUFASA.get(), MufasaEntity.createAttributes().build());
+        event.put(EntityTypes.SARABI.get(), SarabiEntity.createAttributes().build());
         event.put(EntityTypes.TIMON.get(), TimonEntity.createAttributes().build());
         event.put(EntityTypes.PUMBAA.get(), PumbaaEntity.createAttributes().build());
         event.put(EntityTypes.SCAR.get(), ScarEntity.createAttributes().build());
