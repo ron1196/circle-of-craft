@@ -161,3 +161,22 @@ spotless {
         removeUnusedImports()
     }
 }
+
+// GameTestServer bakes only the flat preset, ignoring standalone dimension JSON.
+// Extend that preset in the test world's datapacks, outside the shipped mod.
+tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+    doFirst {
+        def presetPath = 'data/minecraft/worldgen/world_preset/flat.json'
+        def vanilla = configurations.runtimeClasspath.files.find { it.name.endsWith('-client-extra.jar') }
+        def json = new groovy.json.JsonSlurper()
+        def preset = json.parse(zipTree(vanilla).matching { include presetPath }.singleFile)
+        preset.dimensions['circleofcraft:pride_lands'] = json.parse(
+                file('src/main/resources/data/circleofcraft/dimension/pride_lands.json'))
+
+        def pack = new File(workingDir, 'world/datapacks/circleofcraft-gametests')
+        def target = new File(pack, presetPath)
+        target.parentFile.mkdirs()
+        target.text = groovy.json.JsonOutput.toJson(preset)
+        new File(pack, 'pack.mcmeta').text = '{"pack":{"pack_format":48,"description":"Pride Lands GameTests"}}'
+    }
+}

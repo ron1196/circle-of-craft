@@ -213,7 +213,8 @@ public final class OutlandsQuestActions {
         for (Player player : level.players()) {
             // Find Rafiki entities near the player — use their position for Zira spawn
             AABB searchArea = player.getBoundingBox().inflate(TREE_SEARCH_RADIUS);
-            List<RafikiEntity> rafikis = level.getEntitiesOfClass(RafikiEntity.class, searchArea);
+            List<RafikiEntity> rafikis =
+                    level.getEntitiesOfClass(RafikiEntity.class, searchArea, r -> !r.isCeremonyVisitor());
 
             // Use Rafiki's position (he stands on top of tree), or fall back to tree block scan
             BlockPos spawnPos = null;
@@ -277,7 +278,8 @@ public final class OutlandsQuestActions {
             }
 
             // Ensure Rafiki exists
-            List<RafikiEntity> rafikis = level.getEntitiesOfClass(RafikiEntity.class, searchArea);
+            List<RafikiEntity> rafikis =
+                    level.getEntitiesOfClass(RafikiEntity.class, searchArea, r -> !r.isCeremonyVisitor());
             if (rafikis.isEmpty()) {
                 if (spawnPos == null) {
                     spawnPos = findRafikiTreeTop(level, player.blockPosition());

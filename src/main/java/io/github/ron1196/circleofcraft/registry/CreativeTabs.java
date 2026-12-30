@@ -461,6 +461,7 @@ public class CreativeTabs {
                         output.accept(ModItems.RAFIKI_DUST.get());
                         output.accept(ModItems.ANCESTORS_SIGHT.get());
                         output.accept(ModItems.PRIDE_COMPASS.get());
+                        output.accept(ModItems.KINGS_HORN.get());
                     })
                     .build());
 }

@@ -4,7 +4,9 @@ import io.github.ron1196.circleofcraft.entity.SarabiEyes;
 import io.github.ron1196.circleofcraft.entity.SarabiMotion;
 import io.github.ron1196.circleofcraft.entity.hostile.HyenaEntity;
 import io.github.ron1196.circleofcraft.entity.hostile.SkeletalHyenaEntity;
+import io.github.ron1196.circleofcraft.quest.actions.PrideRockQuestActions;
 import io.github.ron1196.circleofcraft.registry.ModSoundEvents;
+import io.github.ron1196.circleofcraft.world.terrain.PrideRockLandmark;
 import java.util.EnumSet;
 import java.util.List;
 import net.minecraft.nbt.CompoundTag;
@@ -58,6 +60,8 @@ public class SarabiEntity extends PathfinderMob implements GeoEntity, SarabiMoti
     private static final EntityDataAccessor<Integer> DATA_CLIP_START_TICK =
             SynchedEntityData.defineId(SarabiEntity.class, EntityDataSerializers.INT);
 
+    private static final EntityDataAccessor<Integer> DATA_CEREMONY_CUB =
+            SynchedEntityData.defineId(SarabiEntity.class, EntityDataSerializers.INT);
     private static final Clip[] CLIPS = Clip.values();
     private static final float MAX_BODY_TURN_PER_TICK = 14.0F;
     public static final int BITE_CONTACT_TICK = 8;
@@ -111,6 +115,7 @@ public class SarabiEntity extends PathfinderMob implements GeoEntity, SarabiMoti
         builder.define(DATA_CLIP, Clip.IDLE.ordinal());
         builder.define(DATA_CLIP_SERIAL, 0);
         builder.define(DATA_CLIP_START_TICK, 0);
+        builder.define(DATA_CEREMONY_CUB, -1);
     }
 
     @Override
@@ -269,6 +274,43 @@ public class SarabiEntity extends PathfinderMob implements GeoEntity, SarabiMoti
         return animationMovement;
     }
 
+    public boolean isPrideRockQueen() {
+        return isAlive()
+                && getTags().contains(PrideRockQuestActions.PRIDE_SARABI_TAG)
+                && getTags().contains(PrideRockQuestActions.PRIDE_RESIDENT_TAG);
+    }
+
+    public void watchCeremonyCub(@Nullable SimbaEntity cub) {
+        entityData.set(DATA_CEREMONY_CUB, cub == null ? -1 : cub.getId());
+        if (cub == null && sarabiClip() == Clip.NUZZLE) playClip(Clip.IDLE);
+    }
+
+    public @Nullable SimbaEntity ceremonyCub() {
+        int id = entityData.get(DATA_CEREMONY_CUB);
+        return id >= 0 && level().getEntity(id) instanceof SimbaEntity cub && cub.isAlive() && cub.isBaby()
+                ? cub
+                : null;
+    }
+
+    public void prepareForCeremony() {
+        getNavigation().stop();
+        pendingAttackTick = -1;
+        pendingAttackTarget = null;
+        pendingSleep = false;
+        pendingWakeToStand = false;
+        if (posture == Posture.STANDING) playClip(Clip.IDLE);
+        else requestStandUp(true);
+    }
+
+    public boolean isStandingForCeremony() {
+        return posture == Posture.STANDING;
+    }
+
+    @Override
+    public boolean isEffectiveAi() {
+        return super.isEffectiveAi() && !PrideRockQuestActions.isStaging(this);
+    }
+
     @Override
     public void aiStep() {
         super.aiStep();
@@ -286,6 +328,21 @@ public class SarabiEntity extends PathfinderMob implements GeoEntity, SarabiMoti
             this.attackCooldown--;
         }
 
+        if (PrideRockQuestActions.isStaging(this)) {
+            // The ceremony clock owns the full cheek sweep, including the return to standing.
+            if (sarabiClip() == Clip.NUZZLE && ceremonyCub() != null) return;
+            if (!isStandingForCeremony()) tickAnimationStateMachine();
+            else setLoopClip(PrideRockQuestActions.isWalkingToMark(this) ? Clip.WALK : Clip.REGAL_STANCE);
+            return;
+        }
+        if (tickCount % 100 == 0
+                && isPrideRockQueen()
+                && getTarget() == null
+                && blockPosition().distSqr(PrideRockLandmark.DEN_HEART)
+                        > (double) PrideRockLandmark.RESIDENT_LEASH_RADIUS * PrideRockLandmark.RESIDENT_LEASH_RADIUS) {
+            var home = PrideRockLandmark.DEN_MOUTH;
+            getNavigation().moveTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5, 0.9);
+        }
         tickPendingAttack();
         tickTargetAcquisition();
         tickAnimationStateMachine();

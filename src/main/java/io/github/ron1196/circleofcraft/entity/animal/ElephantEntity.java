@@ -63,10 +63,15 @@ public class ElephantEntity extends ModAnimal {
                 && this.tickCount >= this.nextTrumpetTick
                 && this.getNavigation().isDone()
                 && this.getTarget() == null) {
-            this.level().broadcastEntityEvent(this, TRUMPET_EVENT);
+            raiseTrunk();
             this.playSound(ModSoundEvents.ELEPHANT_TRUMPET.get(), this.getSoundVolume(), this.getVoicePitch());
-            this.nextTrumpetTick = this.tickCount + 200 + this.random.nextInt(160);
         }
+    }
+
+    /** Animate the trunk separately so the ceremony can mix its own chorus. */
+    public void raiseTrunk() {
+        level().broadcastEntityEvent(this, TRUMPET_EVENT);
+        nextTrumpetTick = tickCount + 200 + random.nextInt(160);
     }
 
     @Override

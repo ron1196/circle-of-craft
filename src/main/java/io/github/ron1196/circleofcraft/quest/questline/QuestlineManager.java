@@ -150,6 +150,8 @@ public class QuestlineManager implements QuestStateLookup {
         if (nextStage != null && nextStage.name().equals("COMPLETE")) {
             if (RafikiQuestline.QUEST_ID.equals(questId)) {
                 ModCriteriaTriggers.COMPLETE_RAFIKI_QUEST.trigger(player);
+            } else if (PrideRockQuestline.QUEST_ID.equals(questId)) {
+                ModCriteriaTriggers.COMPLETE_PRIDE_ROCK_QUEST.trigger(player);
             }
         }
 

@@ -16,7 +16,7 @@ final class PrideRock {
     private static final int BASE = 68;
     static final int HEIGHT = BASE + 90;
     static final int TIP = 52;
-    private static final int FLOOR = 86;
+    static final int FLOOR = 86;
 
     private PrideRock() {}
 

@@ -8,9 +8,11 @@ import io.github.ron1196.circleofcraft.entity.ai.SimbaWanderGoal;
 import io.github.ron1196.circleofcraft.item.AstralCharmItem;
 import io.github.ron1196.circleofcraft.menu.SimbaInventoryMenu;
 import io.github.ron1196.circleofcraft.network.PlayerDataSyncPacket;
+import io.github.ron1196.circleofcraft.quest.actions.PrideRockQuestActions;
 import io.github.ron1196.circleofcraft.registry.ModItems;
 import io.github.ron1196.circleofcraft.registry.ModSoundEvents;
 import io.github.ron1196.circleofcraft.util.ChatHelper;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
@@ -30,6 +32,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -45,6 +48,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -71,6 +75,13 @@ public class SimbaEntity extends TamableAnimal implements GeoEntity {
     private static final EntityDataAccessor<Boolean> DATA_HAS_CHARM =
             SynchedEntityData.defineId(SimbaEntity.class, EntityDataSerializers.BOOLEAN);
 
+    private static final EntityDataAccessor<Boolean> DATA_PRESENTED =
+            SynchedEntityData.defineId(SimbaEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> DATA_PRESENTER =
+            SynchedEntityData.defineId(SimbaEntity.class, EntityDataSerializers.INT);
+    private static final RawAnimation CUB_IDLE = RawAnimation.begin().thenLoop("animation.simba_cub.idle");
+    private static final RawAnimation PRESENTED = RawAnimation.begin().thenLoop("animation.simba_cub.presented");
+
     private static final String CUB_ANIMATION_PREFIX = "animation.simba_cub.";
     private static final String ADULT_ANIMATION_PREFIX = "animation.simba_adult.";
 
@@ -81,6 +92,8 @@ public class SimbaEntity extends TamableAnimal implements GeoEntity {
     private static final double ADULT_RUN_ANIMATION_RATE = 1.65;
     private static final double CUB_RUN_ANIMATION_RATE = 1.33;
     private static final double CUB_FOLLOW_SPEED_MODIFIER = 0.79;
+    private static final double CUB_CATCH_UP_SPEED_MODIFIER = 0.92;
+    private static final double OWNER_REUNION_RANGE_SQ = 5.0 * 5.0;
     private static final EntityDataAccessor<Boolean> DATA_WATCHING_WATER =
             SynchedEntityData.defineId(SimbaEntity.class, EntityDataSerializers.BOOLEAN);
     private static final double ADULT_STROLL_SPEED_MODIFIER = 0.47;
@@ -119,6 +132,37 @@ public class SimbaEntity extends TamableAnimal implements GeoEntity {
         builder.define(DATA_GROWTH, 0.0F);
         builder.define(DATA_HAS_CHARM, false);
         builder.define(DATA_WATCHING_WATER, false);
+        builder.define(DATA_PRESENTED, false);
+        builder.define(DATA_PRESENTER, -1);
+    }
+
+    public float cubRenderScale() {
+        return Mth.lerp(growth(), 0.55F, 0.77F);
+    }
+
+    public void setPresenter(@Nullable RafikiEntity presenter, boolean lifted) {
+        entityData.set(DATA_PRESENTER, presenter == null ? -1 : presenter.getId());
+        entityData.set(DATA_PRESENTED, presenter != null && lifted);
+    }
+
+    // Face the same direction as Rafiki before his arms close around the cub.
+    private boolean hasPresenter() {
+        return isBaby() && entityData.get(DATA_PRESENTER) != -1;
+    }
+
+    public boolean isPresented() {
+        return isBaby() && entityData.get(DATA_PRESENTED);
+    }
+
+    public @Nullable RafikiEntity presenter() {
+        return hasPresenter() && level().getEntity(entityData.get(DATA_PRESENTER)) instanceof RafikiEntity rafiki
+                ? rafiki
+                : null;
+    }
+
+    @Override
+    public boolean isEffectiveAi() {
+        return super.isEffectiveAi() && !hasPresenter() && !PrideRockQuestActions.isStaging(this);
     }
 
     public boolean hasCharm() {
@@ -134,6 +178,99 @@ public class SimbaEntity extends TamableAnimal implements GeoEntity {
         return hasCharm() && !isOrderedToSit();
     }
 
+    @Nullable
+    private UUID motherId;
+
+    @Nullable
+    private Vec3 lastOwnerPosition;
+
+    private boolean ownerWasAway;
+    private boolean returningToOwner;
+
+    public void followMotherAfterCeremony(SarabiEntity mother) {
+        if (!isBaby() || !mother.isAlive() || isOrderedToSit()) return;
+        motherId = mother.getUUID();
+        // The owner is normally already at the presentation. Let the pair leave together first.
+        LivingEntity owner = getOwner();
+        lastOwnerPosition = owner == null ? null : owner.position();
+        ownerWasAway = owner == null || distanceToSqr(owner) > OWNER_REUNION_RANGE_SQ;
+        returningToOwner = false;
+        getNavigation().stop();
+    }
+
+    /** Use ordinary ground navigation, including for the short reunion with a nearby spectator owner. */
+    private final class FollowMotherGoal extends Goal {
+        private int repath;
+
+        FollowMotherGoal() {
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            return motherId != null && !isOrderedToSit() && !isPassenger() && !isLeashed();
+        }
+
+        @Override
+        public void start() {
+            repath = 0;
+        }
+
+        @Override
+        public void stop() {
+            getNavigation().stop();
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            if (motherId == null) return;
+            LivingEntity owner = getOwner();
+            // Measure the owner's movement against the cub's current position. Walking past
+            // a stationary player must not pull Simba away from Sarabi.
+            double range = owner == null || !owner.isAlive() ? Double.MAX_VALUE : distanceToSqr(owner);
+            if (range > OWNER_REUNION_RANGE_SQ) {
+                ownerWasAway = true;
+                if (range > 8 * 8) returningToOwner = false;
+            } else if (ownerWasAway
+                    && !returningToOwner
+                    && (lastOwnerPosition == null || distanceToSqr(lastOwnerPosition) > range + 0.001)) {
+                returningToOwner = true;
+                repath = 0;
+            }
+            lastOwnerPosition = owner == null ? null : owner.position();
+            LivingEntity target;
+            if (returningToOwner && owner != null && owner.isAlive()) {
+                target = owner;
+            } else if (((ServerLevel) level()).getEntity(motherId) instanceof SarabiEntity mother && mother.isAlive()) {
+                target = mother;
+            } else {
+                motherId = null;
+                getNavigation().stop();
+                return;
+            }
+            getLookControl().setLookAt(target, 20, getMaxHeadXRot());
+            double distance = distanceToSqr(target);
+            if (distance <= (target == owner ? 1.8 * 1.8 : 4.0)) {
+                getNavigation().stop();
+                repath = 0;
+                if (target == owner) motherId = null;
+            } else if (--repath <= 0
+                    && (target == owner || distance > 6.25 || !getNavigation().isDone())) {
+                repath = 5;
+                // Run a little faster on long descents so Sarabi cannot steadily pull away.
+                double speed = target != owner && distance > 2.8 * 2.8
+                        ? CUB_CATCH_UP_SPEED_MODIFIER
+                        : CUB_FOLLOW_SPEED_MODIFIER;
+                getNavigation().moveTo(target, speed);
+            }
+        }
+    }
+
     @Override
     public boolean isFood(@NotNull ItemStack stack) {
         return false;
@@ -144,7 +281,18 @@ public class SimbaEntity extends TamableAnimal implements GeoEntity {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new SitWhenOrderedToGoal(this));
         this.goalSelector.addGoal(2, new SimbaAttackGoal(this));
+        this.goalSelector.addGoal(3, new FollowMotherGoal());
         this.goalSelector.addGoal(3, new FollowOwnerGoal(this, 1.0D, 10.0F, 2.0F) {
+            @Override
+            public boolean canUse() {
+                return motherId == null && super.canUse();
+            }
+
+            @Override
+            public boolean canContinueToUse() {
+                return motherId == null && super.canContinueToUse();
+            }
+
             @Override
             public void tick() {
                 super.tick();
@@ -180,7 +328,15 @@ public class SimbaEntity extends TamableAnimal implements GeoEntity {
 
     @Override
     public void aiStep() {
+        // The long climb can outlast a cub's remaining growth time. Delay only the final
+        // age tick until the host releases the cub, keeping normal growth and the blessing.
+        if (!level().isClientSide() && (hasPresenter() || PrideRockQuestActions.isStaging(this)) && getAge() == -1)
+            setAge(-2);
+        if (motherId != null && (!isBaby() || isOrderedToSit() || isLeashed() || isPassenger())) motherId = null;
         super.aiStep();
+        if (!level().isClientSide() && hasPresenter() && presenter() == null) {
+            setPresenter(null, false);
+        }
         if (!level().isClientSide() && tickCount % 20 == 0) {
             updateGrowth();
         }
@@ -216,6 +372,10 @@ public class SimbaEntity extends TamableAnimal implements GeoEntity {
 
     @Override
     protected float tickHeadTurn(float yaw, float movement) {
+        if (hasPresenter()) {
+            yHeadRot = yBodyRot = -90.0F;
+            return 0;
+        }
         float previousBodyYaw = yBodyRot;
         float animationMovement = super.tickHeadTurn(yaw, movement);
         if (level().isClientSide()) {
@@ -239,6 +399,14 @@ public class SimbaEntity extends TamableAnimal implements GeoEntity {
     @Override
     public void registerControllers(@NotNull AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "main", 5, state -> {
+            if (hasPresenter()) {
+                state.getController().setAnimationSpeed(1.0);
+                // Blend the paws back to their planted pose over the final five ticks of descent.
+                RafikiEntity rafiki = presenter();
+                boolean landing = rafiki != null
+                        && rafiki.presentationTick(state.getPartialTick()) >= RafikiEntity.CUB_LANDING_TICK - 5;
+                return state.setAndContinue(isPresented() && !landing ? PRESENTED : CUB_IDLE);
+            }
             String prefix = clipPrefix();
             double dx = getX() - xo;
             double dz = getZ() - zo;
@@ -440,6 +608,11 @@ public class SimbaEntity extends TamableAnimal implements GeoEntity {
     @Override
     public void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        if (motherId != null) {
+            tag.putUUID("CeremonyMother", motherId);
+            tag.putBoolean("OwnerWasAway", ownerWasAway);
+            tag.putBoolean("ReturningToOwner", returningToOwner);
+        }
         tag.putBoolean("HasCharm", hasCharm());
         tag.put("Inventory", inventory.serializeNBT(this.registryAccess()));
     }
@@ -455,6 +628,9 @@ public class SimbaEntity extends TamableAnimal implements GeoEntity {
             setBaby(true);
         }
         updateGrowth();
+        motherId = tag.hasUUID("CeremonyMother") ? tag.getUUID("CeremonyMother") : null;
+        ownerWasAway = tag.getBoolean("OwnerWasAway");
+        returningToOwner = tag.getBoolean("ReturningToOwner");
         setHasCharm(tag.getBoolean("HasCharm"));
         if (tag.contains("Inventory")) inventory.deserializeNBT(this.registryAccess(), tag.getCompound("Inventory"));
     }

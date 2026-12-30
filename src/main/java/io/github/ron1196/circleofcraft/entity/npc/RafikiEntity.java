@@ -7,8 +7,10 @@ import io.github.ron1196.circleofcraft.item.QuestBookItem;
 import io.github.ron1196.circleofcraft.quest.CharacterSpeech;
 import io.github.ron1196.circleofcraft.quest.NpcInteraction;
 import io.github.ron1196.circleofcraft.quest.actions.OutlandsQuestActions;
+import io.github.ron1196.circleofcraft.quest.actions.PrideRockQuestActions;
 import io.github.ron1196.circleofcraft.quest.actions.RafikiQuestActions;
 import io.github.ron1196.circleofcraft.quest.questline.OutlandsQuestline;
+import io.github.ron1196.circleofcraft.quest.questline.PrideRockQuestline;
 import io.github.ron1196.circleofcraft.quest.questline.QuestlineManager;
 import io.github.ron1196.circleofcraft.quest.questline.QuestlineState;
 import io.github.ron1196.circleofcraft.quest.questline.RafikiQuestline;
@@ -22,10 +24,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -38,6 +44,7 @@ import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -78,6 +85,12 @@ public class RafikiEntity extends PathfinderMob implements GeoEntity {
     // Caps the vase count we bother tallying — more vases past this don't grow the heart burst further.
     private static final int HEART_VASE_TALLY_CAP = 8;
 
+    public static final float MODEL_SCALE = 0.615F;
+    private static final EntityDataAccessor<Long> DATA_PRESENTATION_START =
+            SynchedEntityData.defineId(RafikiEntity.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Boolean> DATA_CEREMONY_WALKING =
+            SynchedEntityData.defineId(RafikiEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final RawAnimation PRESENT_CUB = RawAnimation.begin().thenPlay("animation.rafiki.present_cub");
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("animation.rafiki.idle");
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("animation.rafiki.walk");
 
@@ -106,6 +119,76 @@ public class RafikiEntity extends PathfinderMob implements GeoEntity {
     }
 
     @Override
+    protected void defineSynchedData(@NotNull SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_PRESENTATION_START, -1L);
+        builder.define(DATA_CEREMONY_WALKING, false);
+    }
+
+    // The stair route uses setPos with zero velocity, so GeckoLib cannot infer this walk from motion.
+    public void setCeremonyWalking(boolean walking) {
+        entityData.set(DATA_CEREMONY_WALKING, walking);
+    }
+
+    public static final int CUB_LIFT_START_TICK = 18;
+    public static final int CUB_OVERHEAD_TICK = CUB_LIFT_START_TICK + 16;
+    // The source clip holds for five seconds. Stretch only that span so the ascent
+    // and the palms withdrawing from under the cub retain their original timing.
+    private static final int CLIP_HOLD_TICKS = 5 * 20;
+    public static final int CUB_HOLD_TICKS = 13 * 20;
+    public static final int CUB_LOWER_TICK = CUB_OVERHEAD_TICK + CUB_HOLD_TICKS;
+    public static final int CUB_LANDING_TICK = CUB_LOWER_TICK + 14;
+
+    public static double presentationClipTick(double tick) {
+        if (tick <= CUB_OVERHEAD_TICK) return tick;
+        if (tick >= CUB_LOWER_TICK) return tick - (CUB_HOLD_TICKS - CLIP_HOLD_TICKS);
+        return CUB_OVERHEAD_TICK + (tick - CUB_OVERHEAD_TICK) * CLIP_HOLD_TICKS / CUB_HOLD_TICKS;
+    }
+
+    // Start the score on the straight approach, 24 seconds before full extension.
+    public static final int SCORE_LEAD_TICKS = 24 * 20;
+
+    public void beginCubPresentation() {
+        // A large cub overlaps the visitor's hitbox at full extension. Keep the
+        // presenter planted and prevent the two actors from pushing each other off the tip.
+        setNoAi(true);
+        setNoGravity(true);
+        noPhysics = true;
+        entityData.set(DATA_PRESENTATION_START, level().getGameTime());
+    }
+
+    public void cancelCubPresentation() {
+        entityData.set(DATA_PRESENTATION_START, -1L);
+    }
+
+    public double presentationTick(double partialTick) {
+        long start = entityData.get(DATA_PRESENTATION_START);
+        return start < 0 ? -1 : level().getGameTime() - start + partialTick;
+    }
+
+    // The cradle reference is (0, 42.4, -15.7) at full extension. Both palms
+    // meet the sloped belly 1.2 pixels forward of this point, at x = +/-2.89.
+    // GeckoLib adds 0.01 in scaled model space. The pitched cub's belly at z=1.9 is y=6.605762.
+    // The outward arc and smoothstep match the baked wrist path in present_cub.
+    public @NotNull Vec3 cubPosition(double tick, float cubScale) {
+        return position().add(cubOffset(tick, cubScale));
+    }
+
+    public static @NotNull Vec3 cubOffset(double tick, float cubScale) {
+        double u = Mth.clamp(
+                Math.min(
+                        (tick - CUB_LIFT_START_TICK) / (CUB_OVERHEAD_TICK - CUB_LIFT_START_TICK),
+                        (CUB_LANDING_TICK - tick) / (CUB_LANDING_TICK - CUB_LOWER_TICK)),
+                0.0,
+                1.0);
+        double lift = u * u * (3 - 2 * u);
+        double forward = 17.7 - 2.0 * lift + 18 * lift * (1 - lift);
+        double palmHeight = MODEL_SCALE * (42.4 / 16 + 0.01);
+        double bellyHeight = cubScale * (6.605762 / 16 + 0.01);
+        return new Vec3((MODEL_SCALE * forward + cubScale * 1.9) / 16, lift * (palmHeight - bellyHeight), 0);
+    }
+
+    @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new WaterAvoidingRandomStrollGoal(this, 1.0D));
@@ -116,18 +199,55 @@ public class RafikiEntity extends PathfinderMob implements GeoEntity {
     @Override
     public void registerControllers(@NotNull AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(
-                this, "main", 5, state -> state.setAndContinue(state.isMoving() ? WALK : IDLE)));
+                this,
+                "main",
+                5,
+                state -> state.setAndContinue(
+                        (entityData.get(DATA_CEREMONY_WALKING) || state.isMoving()) ? WALK : IDLE)));
         controllers.add(new AnimationController<>(this, "gestures", 3, state -> PlayState.STOP)
                 .triggerableAnim("staff_point", RawAnimation.begin().thenPlay("animation.rafiki.staff_point"))
                 .triggerableAnim("handoff", RawAnimation.begin().thenPlay("animation.rafiki.handoff"))
                 .triggerableAnim("ceremony_lift", RawAnimation.begin().thenPlay("animation.rafiki.ceremony_lift"))
                 .triggerableAnim("ceremony_reveal", RawAnimation.begin().thenPlay("animation.rafiki.ceremony_reveal")));
+        // Use the same clock as the cub's render offset, even when a viewer starts tracking mid-lift.
+        controllers.add(
+                new AnimationController<RafikiEntity>(this, "presentation", 0, state -> {
+                    double tick = presentationClipTick(presentationTick(state.getPartialTick()));
+                    return tick >= 6 && tick < 160 ? state.setAndContinue(PRESENT_CUB) : PlayState.STOP;
+                }) {
+                    @Override
+                    protected double adjustTick(double tick) {
+                        double elapsed = super.adjustTick(tick);
+                        return getAnimationState() == State.RUNNING
+                                ? Math.max(0, presentationClipTick(presentationTick(tick - Math.floor(tick))) - 6)
+                                : elapsed;
+                    }
+                });
     }
 
     private void gesture(Player player, String name) {
         getNavigation().stop();
         getLookControl().setLookAt(player);
         triggerAnim("gestures", name);
+    }
+
+    /** Triggers a GeckoLib ceremony gesture clip (such as {@code ceremony_lift} or {@code ceremony_reveal}). */
+    public void playCeremonyGesture(@NotNull String name) {
+        getNavigation().stop();
+        triggerAnim("gestures", name);
+    }
+
+    // Turn in place before starting the walk, including when another ceremony interrupts the exit.
+    public boolean faceCeremonyDirection(float target) {
+        float yaw = Mth.wrapDegrees(Mth.approachDegrees(getYRot(), target, 15.0F));
+        setYRot(yaw);
+        yBodyRot = yaw;
+        setYHeadRot(yaw);
+        return Math.abs(Mth.wrapDegrees(target - yaw)) < 0.01F;
+    }
+
+    public boolean isCeremonyVisitor() {
+        return getTags().contains(PrideRockQuestActions.CEREMONY_RAFIKI_TAG);
     }
 
     @Override
@@ -143,6 +263,14 @@ public class RafikiEntity extends PathfinderMob implements GeoEntity {
     @Override
     public void tick() {
         super.tick();
+        if (isCeremonyVisitor()) {
+            if (level() instanceof ServerLevel serverLevel) {
+                noPhysics = true;
+                setDeltaMovement(Vec3.ZERO);
+                PrideRockQuestActions.returnCeremonyHost(serverLevel, this);
+            }
+            return;
+        }
         questBehavior.tick();
 
         if (!level().isClientSide() && level() instanceof ServerLevel serverLevel) {
@@ -233,11 +361,36 @@ public class RafikiEntity extends PathfinderMob implements GeoEntity {
     protected @NotNull InteractionResult mobInteract(@NotNull Player player, @NotNull InteractionHand hand) {
         NpcInteraction ctx = NpcInteraction.tryCreate(player);
         if (ctx == null) return InteractionResult.SUCCESS;
+        if (isCeremonyVisitor()) {
+            ChatHelper.sendNpcMessage(
+                    player,
+                    "Rafiki",
+                    PrideRockQuestActions.isCeremonyActive()
+                            ? "Shh! Watch de ceremony! De ancestors are smiling! Hehe!"
+                            : "Bring little Simba to de edge of Pride Rock, and I will present him to de kingdom!");
+            return InteractionResult.SUCCESS;
+        }
         if (questBehavior.isOnCooldown()) return InteractionResult.SUCCESS;
 
         questBehavior.startCooldown(40);
 
         QuestBookItem.giveFirstCopy(ctx.serverPlayer());
+
+        // Handle The King's Watch — SEEK_RAFIKIS_BLESSING stage (before Rafiki's own questline)
+        PrideRockQuestline.Stage prideStage = ctx.stage(PrideRockQuestline.QUEST_ID, PrideRockQuestline.Stage.class);
+        if (prideStage == PrideRockQuestline.Stage.SEEK_RAFIKIS_BLESSING) {
+            if (ctx.quests()
+                    .tryAdvance(
+                            PrideRockQuestline.QUEST_ID, ctx.serverPlayer(), QuestTrigger.RAFIKI_BLESSING_RECEIVED)) {
+                gesture(player, "ceremony_lift");
+                ChatHelper.sendNpcMessage(
+                        player,
+                        "Rafiki",
+                        "Ah! Mufasa sent you, yes? Hold still — *anoints your brow with golden dust* — de ancestors' ward is upon you, and take dis brew of Ancestors' Sight! Now go bravely into de Elephant Graveyard!");
+                ctx.syncPlayerData();
+                return InteractionResult.SUCCESS;
+            }
+        }
 
         // Handle Outlands quest — RAFIKI_RETURNS stage
         OutlandsQuestline.Stage outlandsStage = ctx.stage(OutlandsQuestline.QUEST_ID, OutlandsQuestline.Stage.class);

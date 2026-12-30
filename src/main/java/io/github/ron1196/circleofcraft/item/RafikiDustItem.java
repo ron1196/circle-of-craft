@@ -4,11 +4,14 @@ import io.github.ron1196.circleofcraft.data.PlayerData;
 import io.github.ron1196.circleofcraft.data.WorldData;
 import io.github.ron1196.circleofcraft.entity.npc.SimbaEntity;
 import io.github.ron1196.circleofcraft.entity.projectile.LightningBoltEntity;
+import io.github.ron1196.circleofcraft.quest.actions.PrideRockQuestActions;
 import io.github.ron1196.circleofcraft.quest.questline.RafikiQuestline;
 import io.github.ron1196.circleofcraft.quest.stage.QuestTrigger;
 import io.github.ron1196.circleofcraft.registry.EntityTypes;
 import io.github.ron1196.circleofcraft.registry.ModBlocks;
 import io.github.ron1196.circleofcraft.util.ChatHelper;
+import io.github.ron1196.circleofcraft.world.dimension.Dimensions;
+import io.github.ron1196.circleofcraft.world.terrain.PrideRockLandmark;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
@@ -80,11 +83,18 @@ public class RafikiDustItem extends Item {
         }
 
         // Progress Rafiki quest via star altar usage
-        if (player instanceof ServerPlayer serverPlayer) {
-            WorldData data = WorldData.get((ServerLevel) level);
+        if (player instanceof ServerPlayer serverPlayer && level instanceof ServerLevel serverLevel) {
+            WorldData data = WorldData.get(serverLevel);
             if (data.getQuestManager()
                     .tryAdvance(RafikiQuestline.QUEST_ID, serverPlayer, QuestTrigger.STAR_ALTAR_USED)) {
                 ChatHelper.broadcastNpcMessage(level, "Rafiki", "You see? He lives in you! Ohohoho!");
+            }
+            // Pride Rock Star Altar synergy: summoning Simba atop Pride Rock triggers the Circle of Life ceremony!
+            if (simba != null
+                    && serverLevel.dimension() == Dimensions.PRIDE_LANDS_LEVEL
+                    && PrideRockLandmark.isInZone((int) x, (int) z)) {
+                PrideRockQuestActions.performSimbaPresentation(
+                        serverPlayer, simba, PrideRockLandmark.dayNumber(serverLevel.getDayTime()));
             }
         }
 

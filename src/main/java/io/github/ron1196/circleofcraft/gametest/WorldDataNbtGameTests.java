@@ -98,6 +98,66 @@ public class WorldDataNbtGameTests {
         if (loaded.hasQuestBookPillar()) {
             helper.fail("QuestBookPillar should default to false on a legacy save");
         }
+        expect(helper, 0, loaded.getDefeatedHyenaTrioMask(), "DefeatedHyenaTrioMask on legacy save");
+        if (loaded.isPrideRockRaidSpawned()) {
+            helper.fail("PrideRockRaidSpawned should default to false on a legacy save");
+        }
+        expect(helper, 0, loaded.getPrideRockRaidWave(), "PrideRockRaidWave on legacy save");
+        if (loaded.areFoothillScoutsSpawned()) {
+            helper.fail("FoothillScoutsSpawned should default to false on a legacy save");
+        }
+        if (loaded.isPrideRockDenFurnished()) {
+            helper.fail("PrideRockDenFurnished should default to false on a legacy save");
+        }
+        if (loaded.isNightChallengeActive()) {
+            helper.fail("NightChallengeActive should default to false on a legacy save");
+        }
+        if (loaded.getLastDawnRoarDay() != -1L) {
+            helper.fail("LastDawnRoarDay should default to -1 on a legacy save");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 40)
+    public void prideRockWorldFieldsRoundTrip(GameTestHelper helper) {
+        WorldData data = new WorldData();
+        data.recordHyenaTrioKill(WorldData.TRIO_SHENZI_BIT);
+        data.recordHyenaTrioKill(WorldData.TRIO_ED_BIT);
+        data.setPrideRockRaidWave(2);
+        data.setFoothillScoutsSpawned(true);
+        data.markPrideRockDenFurnished();
+        data.setNightChallengeActive(true);
+        data.setLastDawnRoarDay(7L);
+
+        WorldData reloaded = roundTrip(data, helper);
+        expect(
+                helper,
+                WorldData.TRIO_SHENZI_BIT | WorldData.TRIO_ED_BIT,
+                reloaded.getDefeatedHyenaTrioMask(),
+                "DefeatedHyenaTrioMask");
+        if (reloaded.isHyenaTrioDefeated()) {
+            helper.fail("Trio should not be complete until Banzai is also defeated");
+        }
+        if (!reloaded.isPrideRockRaidSpawned()) {
+            helper.fail("PrideRockRaidSpawned should be true when wave > 0");
+        }
+        expect(helper, 2, reloaded.getPrideRockRaidWave(), "PrideRockRaidWave");
+        if (!reloaded.areFoothillScoutsSpawned()) {
+            helper.fail("FoothillScoutsSpawned should survive a save");
+        }
+        if (!reloaded.isPrideRockDenFurnished()) {
+            helper.fail("PrideRockDenFurnished should survive a save");
+        }
+        if (!reloaded.isNightChallengeActive()) {
+            helper.fail("NightChallengeActive should survive a save");
+        }
+        if (reloaded.getLastDawnRoarDay() != 7L) {
+            helper.fail("LastDawnRoarDay expected 7 but was " + reloaded.getLastDawnRoarDay());
+        }
+        reloaded.recordHyenaTrioKill(WorldData.TRIO_BANZAI_BIT);
+        if (!reloaded.isHyenaTrioDefeated()) {
+            helper.fail("Trio should be complete once all three bits are recorded");
+        }
         helper.succeed();
     }
 
