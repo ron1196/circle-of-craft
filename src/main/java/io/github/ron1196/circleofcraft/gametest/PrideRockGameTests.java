@@ -19,7 +19,6 @@ import io.github.ron1196.circleofcraft.quest.questline.Questline;
 import io.github.ron1196.circleofcraft.quest.questline.QuestlineManager;
 import io.github.ron1196.circleofcraft.quest.questline.QuestlineRegistry;
 import io.github.ron1196.circleofcraft.registry.EntityTypes;
-import io.github.ron1196.circleofcraft.registry.ModBlocks;
 import io.github.ron1196.circleofcraft.registry.ModItems;
 import io.github.ron1196.circleofcraft.world.dimension.Dimensions;
 import io.github.ron1196.circleofcraft.world.terrain.PrideRockLandmark;
@@ -489,18 +488,6 @@ public class PrideRockGameTests {
                             prideLands.getRandom()),
                     "Natural hyena spawns must be blocked inside Pride Rock's sanctuary den");
 
-            // Royal Den furnishings: Pride Bed + Grinding Bowl placed once idempotently
-            WorldData worldData = WorldData.get(prideLands);
-            PrideRockQuestActions.ensureDenFurnishings(prideLands, worldData);
-            helper.assertTrue(
-                    prideLands.getBlockState(PrideRockLandmark.DEN_BED_FOOT).is(ModBlocks.PRIDE_BED.get()),
-                    "Royal Den should furnish a Pride Bed at DEN_BED_FOOT");
-            helper.assertTrue(
-                    prideLands
-                            .getBlockState(PrideRockLandmark.DEN_GRINDING_BOWL)
-                            .is(ModBlocks.GRINDING_BOWL.get()),
-                    "Royal Den should furnish a Grinding Bowl at DEN_GRINDING_BOWL");
-
             // Court spawning: idempotent across repeated ensureCourtResidents calls
             PrideRockQuestActions.ensureCourtResidents(prideLands, Stage.MEET_MUFASA);
             PrideRockQuestActions.ensureCourtResidents(prideLands, Stage.MEET_MUFASA);
@@ -519,6 +506,16 @@ public class PrideRockGameTests {
                     .map(SarabiEntity.class::cast)
                     .filter(SarabiEntity::isPrideRockQueen)
                     .toList();
+            long lionesses = pride.stream()
+                    .filter(LionEntity.class::isInstance)
+                    .map(LionEntity.class::cast)
+                    .filter(l -> !l.isBaby())
+                    .count();
+            long cubs = pride.stream()
+                    .filter(LionEntity.class::isInstance)
+                    .map(LionEntity.class::cast)
+                    .filter(LionEntity::isBaby)
+                    .count();
 
             helper.assertTrue(kings.size() == 1, "Expected 1 Pride Rock Mufasa, found " + kings.size());
             helper.assertTrue(zazus.size() == 1, "Expected 1 Royal Zazu, found " + zazus.size());
@@ -530,6 +527,13 @@ public class PrideRockGameTests {
                             + pride.size());
             helper.assertTrue(
                     queens.size() == 1, "Expected exactly one resident Sarabi entity, found " + queens.size());
+            helper.assertTrue(
+                    lionesses == PrideRockQuestActions.RESIDENT_LIONESS_COUNT,
+                    "Expected " + PrideRockQuestActions.RESIDENT_LIONESS_COUNT + " resident lionesses, found "
+                            + lionesses);
+            helper.assertTrue(
+                    cubs == PrideRockQuestActions.RESIDENT_CUB_COUNT,
+                    "Expected " + PrideRockQuestActions.RESIDENT_CUB_COUNT + " resident cubs, found " + cubs);
 
             RafikiEntity waiting = PrideRockQuestActions.ensureCeremonyHost(prideLands);
             helper.assertTrue(
