@@ -50,12 +50,6 @@ public final class PrideRockLandmark {
     /** Raised rear shelf inside the Royal Den where Mufasa sleeps at night. */
     public static final BlockPos ROYAL_SHELF = denPos(-23, 0);
 
-    /** Cozy traveler's Pride Bed foot position tucked in the south den alcove (head extends west). */
-    public static final BlockPos DEN_BED_FOOT = denPos(-15, 5);
-
-    /** Traveler's Grinding Bowl beside the Royal Den alcove. */
-    public static final BlockPos DEN_GRINDING_BOWL = denPos(-14, 6);
-
     /** Broad sunlit landing just outside the den mouth. */
     public static final BlockPos DEN_MOUTH = ledgePos(6, 0);
 
@@ -123,10 +117,15 @@ public final class PrideRockLandmark {
 
     /** Curated resting and basking spots for the resident pride lions and cubs. */
     public static final List<BlockPos> PRIDE_LOUNGE_SPOTS = List.of(
-            denPos(-18, -8), // Raised north shelf inside the den
+            denPos(-18, -8), // Raised north shelf inside the den (Sarabi)
             denPos(-10, 5), // South den floor near warm lantern light
+            denPos(-14, -2), // Central Royal Den floor
+            denPos(-21, 3), // Rear raised shelf inside the Royal Den
             NORTH_TERRACE, // Sun-warmed north terrace outside the den
-            SOUTH_TERRACE // Sun-warmed south terrace outside the den
+            SOUTH_TERRACE, // Sun-warmed south terrace outside the den
+            denPos(-15, 5), // Cozy south den nook
+            denPos(-8, -5), // North den alcove near the entrance
+            ledgePos(14, -4) // Sunlit promontory basking ledge
             );
 
     /**

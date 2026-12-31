@@ -155,7 +155,7 @@ public final class PrideRockQuestline {
         ChatHelper.sendNpcMessage(
                 player,
                 "Mufasa",
-                "The pride feasts well tonight because of you! Rest inside our Royal Den if you wish, then meet Rafiki and me at the tip of Pride Rock at sunrise.");
+                "The pride feasts well tonight because of you! Meet Rafiki and me at the tip of Pride Rock at sunrise.");
     }
 
     private static void onDawnCeremony(ServerPlayer player, QuestlineManager manager) {

@@ -18,33 +18,40 @@ class PrideRockLandmarkTest {
         int length = PrideRockLandmark.RAFIKI_ROUTE_LENGTH;
         assertEquals(PrideRockLandmark.CEREMONY_RAFIKI_POS, BlockPos.containing(PrideRockLandmark.rafikiRoute(length)));
         Vec3 previous = PrideRockLandmark.rafikiRoute(0);
-        for (int i=1; i<=length*10; i++) {
-            Vec3 point = PrideRockLandmark.rafikiRoute(i/10.0D);
-            assertEquals(0.1D,point.subtract(previous).horizontalDistance(),1.0E-6D);
+        for (int i = 1; i <= length * 10; i++) {
+            Vec3 point = PrideRockLandmark.rafikiRoute(i / 10.0D);
+            assertEquals(0.1D, point.subtract(previous).horizontalDistance(), 1.0E-6D);
             assertTrue(point.y >= previous.y && point.y - previous.y <= 0.25D);
-            assertEquals(i/10.0D,PrideRockLandmark.rafikiProgress(point),1.0E-6D);
-            Vec3 back = PrideRockLandmark.rafikiRoute(PrideRockLandmark.rafikiProgress(point)-0.1D);
-            assertEquals(0.0D,back.distanceTo(previous),1.0E-6D);
+            assertEquals(i / 10.0D, PrideRockLandmark.rafikiProgress(point), 1.0E-6D);
+            Vec3 back = PrideRockLandmark.rafikiRoute(PrideRockLandmark.rafikiProgress(point) - 0.1D);
+            assertEquals(0.0D, back.distanceTo(previous), 1.0E-6D);
             previous = point;
         }
     }
 
     @Test
     void denLandmarksHaveWalkableHeadroom() {
-        for (BlockPos pos : new BlockPos[] {
-            PrideRockLandmark.DEN_HEART,
-            PrideRockLandmark.ROYAL_SHELF,
-            PrideRockLandmark.DEN_BED_FOOT,
-            PrideRockLandmark.DEN_BED_FOOT.west(),
-            PrideRockLandmark.DEN_GRINDING_BOWL
-        }) {
-            int localX = pos.getX() - PrideRockLandmark.CENTER_X;
-            int z = pos.getZ();
-            int floor = PrideRockDen.shelf(localX, z);
-            int clearance = PrideRockDen.clearance(localX, z);
-            assertEquals(PrideRockLandmark.DEN_FLOOR_Y + floor + 1, pos.getY());
-            assertTrue(clearance - floor >= 3, "Den spot " + pos + " lacked headroom");
+        for (BlockPos pos : new BlockPos[] {PrideRockLandmark.DEN_HEART, PrideRockLandmark.ROYAL_SHELF}) {
+            assertDenSpotWalkable(pos);
         }
+        assertTrue(PrideRockLandmark.PRIDE_LOUNGE_SPOTS.size() >= 9);
+        for (BlockPos pos : PrideRockLandmark.PRIDE_LOUNGE_SPOTS) {
+            int localX = pos.getX() - PrideRockLandmark.CENTER_X;
+            if (localX < 0) {
+                assertDenSpotWalkable(pos);
+            } else {
+                assertEquals(PrideRock.ledgeTop(localX, pos.getZ()) + 1, pos.getY());
+            }
+        }
+    }
+
+    private static void assertDenSpotWalkable(BlockPos pos) {
+        int localX = pos.getX() - PrideRockLandmark.CENTER_X;
+        int z = pos.getZ();
+        int floor = PrideRockDen.shelf(localX, z);
+        int clearance = PrideRockDen.clearance(localX, z);
+        assertEquals(PrideRockLandmark.DEN_FLOOR_Y + floor + 1, pos.getY());
+        assertTrue(clearance - floor >= 3, "Den spot " + pos + " lacked headroom");
     }
 
     @Test
