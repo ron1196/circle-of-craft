@@ -159,6 +159,12 @@ public class DikDikEntity extends ModAnimal {
         };
     }
 
+    /** Plays a celebratory ear/tail wiggle during Pride Rock ceremonies. */
+    public void playCeremonyCheer() {
+        this.entityData.set(DATA_ANIM, this.random.nextBoolean() ? ANIM_EARS : ANIM_TAIL);
+        this.entityData.set(DATA_ANIM_START, this.tickCount);
+    }
+
     @Override
     public void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);

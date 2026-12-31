@@ -1,5 +1,6 @@
 package io.github.ron1196.circleofcraft.entity.animal;
 
+import io.github.ron1196.circleofcraft.entity.HerdAnimations;
 import io.github.ron1196.circleofcraft.entity.ai.AmbientAvoidGoal;
 import io.github.ron1196.circleofcraft.entity.ai.AmbientPanicGoal;
 import io.github.ron1196.circleofcraft.registry.ModItems;
@@ -25,7 +26,12 @@ public class OstrichEntity extends ModAnimal {
     public static final float BABY_SCALE = 0.5F;
     public static final float SHADOW_RADIUS = 0.5F;
 
+    private static final byte FLAP_EVENT = 67;
+    private static final int FLAP_DURATION = 22;
+
     public final AnimationState idle = new AnimationState();
+    public final AnimationState flap = new AnimationState();
+    private int flapEndTick = -1;
 
     public OstrichEntity(EntityType<? extends Animal> type, Level level) {
         super(type, level);
@@ -44,12 +50,31 @@ public class OstrichEntity extends ModAnimal {
         return false;
     }
 
+    /** Plays the wing-flapping cheer clip (used during Pride Rock ceremonies). */
+    public void flapWings() {
+        this.level().broadcastEntityEvent(this, FLAP_EVENT);
+    }
+
+    @Override
+    public void handleEntityEvent(byte event) {
+        if (event == FLAP_EVENT) {
+            this.flap.start(this.tickCount);
+            this.flapEndTick = this.tickCount + FLAP_DURATION;
+        } else {
+            super.handleEntityEvent(event);
+        }
+    }
+
     @Override
     public void tick() {
         super.tick();
         if (this.level().isClientSide()) {
-            boolean moving = this.getDeltaMovement().horizontalDistanceSqr() > 2.5E-7;
-            this.idle.animateWhen(!moving, this.tickCount);
+            if (this.flapEndTick >= 0 && this.tickCount >= this.flapEndTick) {
+                this.flap.stop();
+                this.flapEndTick = -1;
+            }
+            boolean moving = HerdAnimations.isMovingClient(this);
+            this.idle.animateWhen(!moving && !this.flap.isStarted(), this.tickCount);
         }
     }
 
