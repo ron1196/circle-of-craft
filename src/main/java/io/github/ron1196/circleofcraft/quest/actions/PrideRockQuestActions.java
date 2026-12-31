@@ -1287,6 +1287,10 @@ public final class PrideRockQuestActions {
 
     /** Finds open grass ground near target, dodging tree trunks, canopies, water, and cliff boulders. */
     private static BlockPos resolveOpenPlainSpot(@NotNull ServerLevel level, @NotNull BlockPos target) {
+        return resolveOpenPlainSpot(level, target, PrideRockLandmark.CENTER_X + 66);
+    }
+
+    private static BlockPos resolveOpenPlainSpot(@NotNull ServerLevel level, @NotNull BlockPos target, int minX) {
         int baseX = target.getX();
         int baseZ = target.getZ();
         int maxY = baseX < PrideRockLandmark.CENTER_X + 74 ? 71 : 86;
@@ -1300,7 +1304,8 @@ public final class PrideRockQuestActions {
                     if (Math.abs(dx) != r && Math.abs(dz) != r) continue;
                     int nx = baseX + dx;
                     int nz = baseZ + dz;
-                    if (nx < PrideRockLandmark.CENTER_X + 66) continue;
+                    if (nx < minX) continue;
+                    if (!level.isPositionEntityTicking(new BlockPos(nx, 68, nz))) continue;
                     int ny = CeremonyArrival.findPlainGroundY(level, nx, nz);
                     if (ny <= maxY && CeremonyArrival.hasClearHeadroom(level, nx, ny, nz)) {
                         return new BlockPos(nx, ny, nz);
@@ -1316,6 +1321,7 @@ public final class PrideRockQuestActions {
      * visibly march in from across the plain, stepping inward only if outer chunks are not ticking.
      */
     private static BlockPos chooseFarStartPos(@NotNull ServerLevel level, @NotNull BlockPos finalSpot, int index) {
+        int minStartX = PrideRockLandmark.CENTER_X + 77;
         double dx = Math.max(10.0D, finalSpot.getX() - (PrideRockLandmark.CENTER_X + 51));
         double dz = finalSpot.getZ();
         double len = Math.hypot(dx, dz);
@@ -1323,17 +1329,19 @@ public final class PrideRockQuestActions {
         double dirZ = dz / len;
         // Stagger approach distance (28..56 blocks outward) so herds arrive in natural waves.
         int desiredOutward = 28 + (index % 5) * 7;
-        for (int outward = desiredOutward; outward >= 12; outward -= 6) {
-            int sx = Math.max(PrideRockLandmark.CENTER_X + 77, finalSpot.getX() + (int) Math.round(dirX * outward));
+        for (int outward = desiredOutward; outward >= 0; outward -= 4) {
+            int sx = Math.max(minStartX, finalSpot.getX() + (int) Math.round(dirX * outward));
             int sz = finalSpot.getZ() + (int) Math.round(dirZ * outward);
             BlockPos candidate = new BlockPos(sx, 68, sz);
             if (level.isPositionEntityTicking(candidate)) {
-                return resolveOpenPlainSpot(level, candidate);
+                return resolveOpenPlainSpot(level, candidate, minStartX);
             }
         }
-        int fallbackX = Math.max(PrideRockLandmark.CENTER_X + 77, finalSpot.getX() + 12);
-        int fallbackZ = finalSpot.getZ() + Math.round(finalSpot.getZ() * 0.25F);
-        return resolveOpenPlainSpot(level, new BlockPos(fallbackX, 68, fallbackZ));
+        BlockPos clamped = new BlockPos(Math.max(minStartX, finalSpot.getX()), 68, finalSpot.getZ());
+        if (level.isPositionEntityTicking(clamped)) {
+            return resolveOpenPlainSpot(level, clamped, minStartX);
+        }
+        return finalSpot;
     }
 
     private static void tickActiveCeremony(@NotNull ServerLevel level) {
