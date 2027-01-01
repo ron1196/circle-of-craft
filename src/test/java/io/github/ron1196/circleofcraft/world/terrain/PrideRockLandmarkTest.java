@@ -70,11 +70,11 @@ class PrideRockLandmarkTest {
             assertEquals(PrideRock.ledgeTop(localX, pos.getZ()) + 1, pos.getY());
         }
         assertTrue(PrideRockLandmark.PROMONTORY_TIP.getY() > PrideRockLandmark.DEN_MOUTH.getY());
-        assertTrue(PrideRockLandmark.CEREMONY_SPECTATOR_SPOTS.size() >= 12);
+        assertTrue(PrideRockLandmark.CEREMONY_SPECTATOR_SPOTS.size() >= 36);
         for (BlockPos spot : PrideRockLandmark.CEREMONY_SPECTATOR_SPOTS) {
             assertTrue(
-                    spot.getX() > PrideRockLandmark.CENTER_X + 58,
-                    "Spectator spot " + spot + " should stand clear east of Pride Rock's pier");
+                    spot.getX() >= PrideRockLandmark.CENTER_X + 67,
+                    "Spectator spot " + spot + " should stand clear east of Pride Rock's pier and boulders");
         }
     }
 

@@ -7,15 +7,19 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.PathNavigationRegion;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.PathFinder;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.Vec3;
 
-/** A route from a participant's current position to its mark, owned only by the live ceremony. */
+/** A route from a promontory participant's current position to its mark, owned only by the live ceremony. */
 final class CeremonyArrival {
     private final Mob actor;
     private final Deque<Vec3> steps = new ArrayDeque<>();
@@ -63,6 +67,53 @@ final class CeremonyArrival {
         }
         if (actor instanceof ZazuEntity) steps.add(mark);
         else addGroundStep(mark);
+    }
+
+    /**
+     * Finds solid terrain ground at (x, z) by scanning beneath tree logs, leaves, and grass plants
+     * so savannah animals never spawn or route onto acacia canopies.
+     */
+    static int findPlainGroundY(Level level, int x, int z) {
+        int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+        int minY = Math.max(level.getMinBuildHeight() + 2, top - 28);
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos(x, top, z);
+        for (int y = top; y >= minY; y--) {
+            cursor.setY(y - 1);
+            BlockState below = level.getBlockState(cursor);
+            if (below.isAir()
+                    || below.canBeReplaced()
+                    || isTreeBlock(below)
+                    || !below.getFluidState().isEmpty()) {
+                continue;
+            }
+            if (below.blocksMotion()) {
+                return y;
+            }
+        }
+        return top;
+    }
+
+    static boolean isTreeBlock(BlockState state) {
+        return state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES);
+    }
+
+    static boolean hasClearHeadroom(Level level, int x, int groundY, int z) {
+        BlockPos base = new BlockPos(x, groundY, z);
+        BlockState floor = level.getBlockState(base.below());
+        if (!floor.blocksMotion()
+                || isTreeBlock(floor)
+                || !floor.getFluidState().isEmpty()) {
+            return false;
+        }
+        for (int dy = 0; dy < 3; dy++) {
+            BlockState above = level.getBlockState(base.above(dy));
+            if (above.blocksMotion()
+                    || isTreeBlock(above)
+                    || !above.getFluidState().isEmpty()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private void addGroundStep(Vec3 next) {

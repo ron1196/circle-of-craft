@@ -134,6 +134,11 @@ public class RhinoEntity extends ModAnimal {
         return hit;
     }
 
+    /** Plays a celebratory horn-toss or ear-shake clip during Pride Rock ceremonies. */
+    public void playCeremonyCheer() {
+        this.startAnim(this.random.nextBoolean() ? ANIM_FLING : ANIM_EARS);
+    }
+
     private void startAnim(byte anim) {
         this.entityData.set(DATA_ANIM, anim);
         this.entityData.set(DATA_ANIM_START, this.tickCount);

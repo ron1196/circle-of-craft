@@ -129,28 +129,52 @@ public final class PrideRockLandmark {
             );
 
     /**
-     * Semicircle of horizontal offsets (world X, world Z) on the open savannah plain directly below
-     * Pride Rock's overhanging tip where ceremonial savannah animals assemble looking up at the rock.
+     * Three-tier amphitheater semicircle of horizontal offsets (world X, world Z) on the open
+     * savannah plain east of Pride Rock's boulders where ceremonial herds assemble looking up at
+     * the promontory tip. Front rows hold smaller animals; outer rows frame elephants and giraffes.
      */
     public static final List<BlockPos> CEREMONY_SPECTATOR_SPOTS = List.of(
-            // Elephants flanking the grand sunlit plain semicircle
-            new BlockPos(CENTER_X + 68, 68, -10),
-            new BlockPos(CENTER_X + 68, 68, 10),
-            // Giraffes towering in the outer arc
-            new BlockPos(CENTER_X + 73, 68, -6),
-            new BlockPos(CENTER_X + 73, 68, 6),
-            // Zebras, rhinos, wildebeests, ostriches, and gemsboks filling the sunlit plain
-            new BlockPos(CENTER_X + 64, 68, -4),
-            new BlockPos(CENTER_X + 65, 68, 0),
-            new BlockPos(CENTER_X + 64, 68, 4),
-            new BlockPos(CENTER_X + 70, 68, -15),
-            new BlockPos(CENTER_X + 70, 68, 15),
-            new BlockPos(CENTER_X + 69, 68, -3),
-            new BlockPos(CENTER_X + 69, 68, 3),
-            new BlockPos(CENTER_X + 65, 68, -8),
-            new BlockPos(CENTER_X + 65, 68, 8),
-            new BlockPos(CENTER_X + 75, 68, 0),
-            new BlockPos(CENTER_X + 74, 68, -12));
+            // Row 1 — Inner foreground arc (meerkats, dik-diks, flamingos, warthogs, zebras & foals)
+            new BlockPos(CENTER_X + 68, 68, -14),
+            new BlockPos(CENTER_X + 68, 68, -7),
+            new BlockPos(CENTER_X + 67, 68, -2),
+            new BlockPos(CENTER_X + 67, 68, 3),
+            new BlockPos(CENTER_X + 68, 68, 8),
+            new BlockPos(CENTER_X + 68, 68, 15),
+            new BlockPos(CENTER_X + 71, 68, -19),
+            new BlockPos(CENTER_X + 71, 68, -11),
+            new BlockPos(CENTER_X + 71, 68, -4),
+            new BlockPos(CENTER_X + 71, 68, 4),
+            new BlockPos(CENTER_X + 71, 68, 11),
+            new BlockPos(CENTER_X + 71, 68, 19),
+            // Row 2 — Mid grand herd arc (zebras, gemsboks, wildebeests, rhinos, ostriches, flamingos, hippos)
+            new BlockPos(CENTER_X + 75, 68, -24),
+            new BlockPos(CENTER_X + 76, 68, -16),
+            new BlockPos(CENTER_X + 76, 68, -9),
+            new BlockPos(CENTER_X + 76, 68, -2),
+            new BlockPos(CENTER_X + 76, 68, 5),
+            new BlockPos(CENTER_X + 76, 68, 12),
+            new BlockPos(CENTER_X + 76, 68, 19),
+            new BlockPos(CENTER_X + 75, 68, 25),
+            new BlockPos(CENTER_X + 81, 68, -22),
+            new BlockPos(CENTER_X + 81, 68, -13),
+            new BlockPos(CENTER_X + 81, 68, -5),
+            new BlockPos(CENTER_X + 81, 68, 3),
+            new BlockPos(CENTER_X + 81, 68, 11),
+            new BlockPos(CENTER_X + 81, 68, 20),
+            // Row 3 — Outer monumental skyline arc (elephants + calf, giraffes + calf, flanking herds)
+            new BlockPos(CENTER_X + 87, 68, -27),
+            new BlockPos(CENTER_X + 87, 68, -18),
+            new BlockPos(CENTER_X + 87, 68, -10),
+            new BlockPos(CENTER_X + 87, 68, -2),
+            new BlockPos(CENTER_X + 87, 68, 6),
+            new BlockPos(CENTER_X + 87, 68, 15),
+            new BlockPos(CENTER_X + 87, 68, 24),
+            new BlockPos(CENTER_X + 92, 68, -22),
+            new BlockPos(CENTER_X + 92, 68, -12),
+            new BlockPos(CENTER_X + 92, 68, 0),
+            new BlockPos(CENTER_X + 92, 68, 12),
+            new BlockPos(CENTER_X + 92, 68, 22));
 
     private PrideRockLandmark() {}
 
