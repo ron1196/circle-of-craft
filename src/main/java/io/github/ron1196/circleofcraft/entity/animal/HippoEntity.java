@@ -10,6 +10,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.AnimationState;
@@ -125,6 +126,11 @@ public class HippoEntity extends ModAnimal {
     @Override
     public AgeableMob getBreedOffspring(@NotNull ServerLevel level, @NotNull AgeableMob mate) {
         return EntityTypes.HIPPO.get().create(level);
+    }
+
+    /** Opens jaws in a bellowing cheer during Pride Rock ceremonies. */
+    public void playCeremonyCheer() {
+        this.swing(InteractionHand.MAIN_HAND);
     }
 
     @Override

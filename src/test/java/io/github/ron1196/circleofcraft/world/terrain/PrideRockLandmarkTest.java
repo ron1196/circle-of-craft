@@ -18,13 +18,13 @@ class PrideRockLandmarkTest {
         int length = PrideRockLandmark.RAFIKI_ROUTE_LENGTH;
         assertEquals(PrideRockLandmark.CEREMONY_RAFIKI_POS, BlockPos.containing(PrideRockLandmark.rafikiRoute(length)));
         Vec3 previous = PrideRockLandmark.rafikiRoute(0);
-        for (int i=1; i<=length*10; i++) {
-            Vec3 point = PrideRockLandmark.rafikiRoute(i/10.0D);
-            assertEquals(0.1D,point.subtract(previous).horizontalDistance(),1.0E-6D);
+        for (int i = 1; i <= length * 10; i++) {
+            Vec3 point = PrideRockLandmark.rafikiRoute(i / 10.0D);
+            assertEquals(0.1D, point.subtract(previous).horizontalDistance(), 1.0E-6D);
             assertTrue(point.y >= previous.y && point.y - previous.y <= 0.25D);
-            assertEquals(i/10.0D,PrideRockLandmark.rafikiProgress(point),1.0E-6D);
-            Vec3 back = PrideRockLandmark.rafikiRoute(PrideRockLandmark.rafikiProgress(point)-0.1D);
-            assertEquals(0.0D,back.distanceTo(previous),1.0E-6D);
+            assertEquals(i / 10.0D, PrideRockLandmark.rafikiProgress(point), 1.0E-6D);
+            Vec3 back = PrideRockLandmark.rafikiRoute(PrideRockLandmark.rafikiProgress(point) - 0.1D);
+            assertEquals(0.0D, back.distanceTo(previous), 1.0E-6D);
             previous = point;
         }
     }
@@ -63,11 +63,11 @@ class PrideRockLandmarkTest {
             assertEquals(PrideRock.ledgeTop(localX, pos.getZ()) + 1, pos.getY());
         }
         assertTrue(PrideRockLandmark.PROMONTORY_TIP.getY() > PrideRockLandmark.DEN_MOUTH.getY());
-        assertTrue(PrideRockLandmark.CEREMONY_SPECTATOR_SPOTS.size() >= 12);
+        assertTrue(PrideRockLandmark.CEREMONY_SPECTATOR_SPOTS.size() >= 36);
         for (BlockPos spot : PrideRockLandmark.CEREMONY_SPECTATOR_SPOTS) {
             assertTrue(
-                    spot.getX() > PrideRockLandmark.CENTER_X + 58,
-                    "Spectator spot " + spot + " should stand clear east of Pride Rock's pier");
+                    spot.getX() >= PrideRockLandmark.CENTER_X + 67,
+                    "Spectator spot " + spot + " should stand clear east of Pride Rock's pier and boulders");
         }
     }
 

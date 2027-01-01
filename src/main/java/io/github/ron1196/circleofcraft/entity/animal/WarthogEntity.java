@@ -71,9 +71,10 @@ public class WarthogEntity extends ModAnimal {
     public void tick() {
         super.tick();
         if (this.level().isClientSide()) {
-            double speedSq = this.getDeltaMovement().horizontalDistanceSqr();
-            boolean moving = speedSq > 1.0E-6D;
-            boolean running = moving && (this.isSprinting() || speedSq > 0.025D);
+            float walkSpeed = super.walkAnimation.speed();
+            double velSq = this.getDeltaMovement().horizontalDistanceSqr();
+            boolean moving = walkSpeed > 0.03F || velSq > 1.0E-5D;
+            boolean running = moving && (this.isSprinting() || walkSpeed > 0.72F || velSq > 0.025D);
             this.idleAnimation.animateWhen(!moving, this.tickCount);
             this.walkAnimation.animateWhen(moving && !running, this.tickCount);
             this.runAnimation.animateWhen(running, this.tickCount);

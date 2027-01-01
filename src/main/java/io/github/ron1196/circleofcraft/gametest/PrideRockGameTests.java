@@ -6,6 +6,7 @@ import io.github.ron1196.circleofcraft.CircleOfCraftMod;
 import io.github.ron1196.circleofcraft.data.WorldData;
 import io.github.ron1196.circleofcraft.entity.animal.LionEntity;
 import io.github.ron1196.circleofcraft.entity.animal.ZazuEntity;
+import io.github.ron1196.circleofcraft.entity.animal.ZebraEntity;
 import io.github.ron1196.circleofcraft.entity.hostile.HyenaEntity;
 import io.github.ron1196.circleofcraft.entity.npc.MufasaEntity;
 import io.github.ron1196.circleofcraft.entity.npc.RafikiEntity;
@@ -557,6 +558,11 @@ public class PrideRockGameTests {
             cub.moveTo(427.5, 97, 1.5, -90, 0);
             cub.setOrderedToSit(true);
             prideLands.addFreshEntity(cub);
+            // Spawn a wild zebra out on the plain to verify far wild animals get recruited and preserved.
+            ZebraEntity farWildZebra = EntityTypes.ZEBRA.get().create(prideLands);
+            helper.assertTrue(farWildZebra != null, "Expected a wild zebra");
+            farWildZebra.moveTo(PrideRockLandmark.CENTER_X + 94.5, 68, 14.5, 0, 0);
+            prideLands.addFreshEntity(farWildZebra);
             List<Mob> participants = List.of(kings.get(0), sarabi, zazus.get(0), cub);
             var startPositions = participants.stream().map(Mob::position).toList();
             PrideRockQuestActions.startChoreographedCeremony(prideLands, PrideRockLandmark.PROMONTORY_TIP, true, cub);
@@ -567,13 +573,17 @@ public class PrideRockGameTests {
                     participants.stream().allMatch(PrideRockQuestActions::isStaging),
                     "All four participants must be walking or waiting for the presentation");
             helper.assertTrue(!cub.isOrderedToSit() && !cub.isPresented(), "Simba must stand before he walks");
+            helper.assertTrue(
+                    farWildZebra.getTags().contains(PrideRockQuestActions.CEREMONY_RECRUITED_TAG)
+                            && PrideRockQuestActions.isStaging(farWildZebra),
+                    "Far wild savannah animals should be recruited to walk to the ceremony");
             List<RafikiEntity> ceremonyRafikis = prideLands.getEntitiesOfClass(
                     RafikiEntity.class,
                     courtBox,
                     r -> r.isAlive() && r.getTags().contains(PrideRockQuestActions.CEREMONY_RAFIKI_TAG));
             List<Mob> spectators = prideLands.getEntitiesOfClass(
                     Mob.class,
-                    courtBox.inflate(40.0D),
+                    courtBox.inflate(80.0D),
                     m -> m.isAlive() && m.getTags().contains(PrideRockQuestActions.CEREMONY_SPECTATOR_TAG));
             helper.assertTrue(
                     ceremonyRafikis.size() == 1,
@@ -592,6 +602,13 @@ public class PrideRockGameTests {
             helper.assertTrue(
                     participants.stream().noneMatch(PrideRockQuestActions::isStaging),
                     "Interrupting the approach must restore control");
+            helper.assertTrue(
+                    farWildZebra.isAlive()
+                            && !PrideRockQuestActions.isStaging(farWildZebra)
+                            && !farWildZebra.getTags().contains(PrideRockQuestActions.CEREMONY_RECRUITED_TAG)
+                            && farWildZebra.isEffectiveAi(),
+                    "Recruited wild animals must stay alive and return to their regular AI after the ceremony");
+            farWildZebra.discard();
             helper.assertTrue(
                     cub.position().equals(startPositions.get(3)), "An interrupted walk must not move Simba to the tip");
             cub.discard();
