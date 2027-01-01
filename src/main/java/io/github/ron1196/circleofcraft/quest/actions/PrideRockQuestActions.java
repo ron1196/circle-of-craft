@@ -6,10 +6,23 @@ import io.github.ron1196.circleofcraft.data.PlayerDataProvider;
 import io.github.ron1196.circleofcraft.data.WorldData;
 import io.github.ron1196.circleofcraft.entity.MufasaMotion;
 import io.github.ron1196.circleofcraft.entity.SarabiMotion;
+import io.github.ron1196.circleofcraft.entity.animal.BugEntity;
+import io.github.ron1196.circleofcraft.entity.animal.DikDikEntity;
 import io.github.ron1196.circleofcraft.entity.animal.ElephantEntity;
+import io.github.ron1196.circleofcraft.entity.animal.FlamingoEntity;
+import io.github.ron1196.circleofcraft.entity.animal.GemsbokEntity;
 import io.github.ron1196.circleofcraft.entity.animal.Gender;
+import io.github.ron1196.circleofcraft.entity.animal.HippoEntity;
 import io.github.ron1196.circleofcraft.entity.animal.LionEntity;
+import io.github.ron1196.circleofcraft.entity.animal.MeerkatEntity;
+import io.github.ron1196.circleofcraft.entity.animal.ModAnimal;
+import io.github.ron1196.circleofcraft.entity.animal.OstrichEntity;
+import io.github.ron1196.circleofcraft.entity.animal.RhinoEntity;
+import io.github.ron1196.circleofcraft.entity.animal.ToucanEntity;
+import io.github.ron1196.circleofcraft.entity.animal.WarthogEntity;
+import io.github.ron1196.circleofcraft.entity.animal.WildebeestEntity;
 import io.github.ron1196.circleofcraft.entity.animal.ZazuEntity;
+import io.github.ron1196.circleofcraft.entity.animal.ZebraEntity;
 import io.github.ron1196.circleofcraft.entity.hostile.HyenaEntity;
 import io.github.ron1196.circleofcraft.entity.npc.MufasaEntity;
 import io.github.ron1196.circleofcraft.entity.npc.RafikiEntity;
@@ -26,7 +39,10 @@ import io.github.ron1196.circleofcraft.registry.ModSoundEvents;
 import io.github.ron1196.circleofcraft.util.ChatHelper;
 import io.github.ron1196.circleofcraft.world.dimension.Dimensions;
 import io.github.ron1196.circleofcraft.world.terrain.PrideRockLandmark;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -40,12 +56,14 @@ import net.minecraft.network.protocol.game.ClientboundStopSoundPacket;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -54,6 +72,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
@@ -78,6 +97,7 @@ public final class PrideRockQuestActions {
     public static final String NIGHT_CHALLENGE_TAG = "coc_pride_rock_night_challenge";
     public static final String CEREMONY_RAFIKI_TAG = "coc_pride_rock_ceremony_rafiki";
     public static final String CEREMONY_SPECTATOR_TAG = "coc_pride_rock_spectator";
+    public static final String CEREMONY_RECRUITED_TAG = "coc_pride_rock_recruited";
 
     public static final int RESIDENT_PRIDE_COUNT = 3;
     public static final int FOOTHILL_SCOUT_COUNT = 4;
@@ -151,7 +171,10 @@ public final class PrideRockQuestActions {
         final Vec3 mark;
 
         final Map<Mob, CeremonyArrival> arrivals = new LinkedHashMap<>();
-        int tick = -1; // Wait for the whole cast.
+        final Map<Mob, Vec3> spectatorTargets = new LinkedHashMap<>();
+        final Set<Mob> pendingHops = new HashSet<>();
+        boolean bowing;
+        int tick = -1; // Wait for the promontory cast; spectators walk in via native AI concurrently.
         int approachTicks;
         boolean scoreStarted;
         final int farewellTick;
@@ -212,13 +235,43 @@ public final class PrideRockQuestActions {
         return activeCeremony == null ? departures.get(mob) : activeCeremony.arrivals.get(mob);
     }
 
-    public static boolean isStaging(Mob mob) {
+    /** True only for promontory cast members driven by scripted CeremonyArrival (disables regular AI). */
+    public static boolean isPromontoryStaging(Mob mob) {
         return routeFor(mob) != null;
+    }
+
+    /** True for any active ceremony participant, including downstairs herds guided by CeremonyGatherGoal. */
+    public static boolean isStaging(Mob mob) {
+        if (mob.level().isClientSide()) return false;
+        if (routeFor(mob) != null) return true;
+        return activeCeremony != null && activeCeremony.spectatorTargets.containsKey(mob);
     }
 
     public static boolean isWalkingToMark(Mob mob) {
         CeremonyArrival route = routeFor(mob);
         return route != null && route.walking();
+    }
+
+    /** Target amphitheater spot on the savannah plain for a gathering spectator, or null if not gathering. */
+    @Nullable
+    public static Vec3 getSpectatorTarget(Mob mob) {
+        if (mob.level().isClientSide() || activeCeremony == null) return null;
+        return activeCeremony.spectatorTargets.get(mob);
+    }
+
+    /** True during the reverent post-roar bow beat of the Pride Rock ceremony. */
+    public static boolean isCongregationBowing() {
+        return activeCeremony != null && activeCeremony.bowing;
+    }
+
+    /** Consumes a queued celebratory hop for a settled spectator. */
+    public static boolean consumeSpectatorHop(Mob mob) {
+        return activeCeremony != null && activeCeremony.pendingHops.remove(mob);
+    }
+
+    /** Finds solid terrain ground at (x, z), scanning beneath acacia logs and canopies. */
+    public static int findPlainGroundY(Level level, int x, int z) {
+        return CeremonyArrival.findPlainGroundY(level, x, z);
     }
 
     // ── Public single source of truth ───────────────────────────────────────
@@ -275,13 +328,16 @@ public final class PrideRockQuestActions {
         }
 
         if (gameTime % 40 == 0) {
-            if (hasPlayerNearPrideRock(prideLands, PrideRockLandmark.COURT_ACTIVATION_RADIUS)
-                    && isPrideRockLoaded(prideLands)) {
+            boolean playerNearby = hasPlayerNearPrideRock(prideLands, PrideRockLandmark.COURT_ACTIVATION_RADIUS);
+            if (playerNearby && isPrideRockLoaded(prideLands)) {
                 ensureDenFurnishings(prideLands, worldData);
                 ensureCourtResidents(prideLands, stage);
-                if (activeCeremony == null) {
-                    clearSpectators(prideLands);
-                }
+            } else if (!playerNearby
+                    && activeCeremony == null
+                    && departures.isEmpty()
+                    && isPrideRockLoaded(prideLands)) {
+                // Only retire temporary ceremony visitors out of sight so spectators resume regular AI after the show.
+                clearSpectators(prideLands);
             }
             tickDistantDawnRoar(prideLands, worldData);
         }
@@ -1088,8 +1144,9 @@ public final class PrideRockQuestActions {
             activeCeremony.stage(simba, target);
         }
 
-        // Gather the savannah animal congregation in a semicircle below Pride Rock's overhang
+        // Gather the savannah congregation + recruit wild animals already out on the plain
         spawnCeremonySpectators(level, activeCeremony);
+        recruitFarSavannahAnimals(level, activeCeremony);
 
         if (simbaPresentation) {
             ChatHelper.broadcastNpcMessage(
@@ -1104,50 +1161,188 @@ public final class PrideRockQuestActions {
         }
     }
 
-    /** Spawns the iconic semicircle of savannah animals on the plain below Pride Rock looking up at the tip. */
+    private record SpectatorSpec(EntityType<?> type, boolean baby) {}
+
+    /**
+     * Spawns a grand 3-tier amphitheater of savannah herds marching in from far across the plain
+     * (smaller species up front, towering elephants and giraffes framing the outer arc).
+     */
     private static void spawnCeremonySpectators(@NotNull ServerLevel level, ActiveCeremony ceremony) {
         List<BlockPos> spots = PrideRockLandmark.CEREMONY_SPECTATOR_SPOTS;
-        EntityType<?>[] cast = {
-            EntityTypes.ELEPHANT.get(),
-            EntityTypes.ELEPHANT.get(),
-            EntityTypes.GIRAFFE.get(),
-            EntityTypes.GIRAFFE.get(),
-            EntityTypes.ZEBRA.get(),
-            EntityTypes.RHINO.get(),
-            EntityTypes.ZEBRA.get(),
-            EntityTypes.WILDEBEEST.get(),
-            EntityTypes.WILDEBEEST.get(),
-            EntityTypes.GEMSBOK.get(),
-            EntityTypes.GEMSBOK.get(),
-            EntityTypes.OSTRICH.get(),
-            EntityTypes.OSTRICH.get(),
-            EntityTypes.RHINO.get(),
-            EntityTypes.ZEBRA.get()
+        SpectatorSpec[] cast = {
+            // Row 1 — Inner foreground arc (12 spots)
+            new SpectatorSpec(EntityTypes.FLAMINGO.get(), false),
+            new SpectatorSpec(EntityTypes.DIKDIK.get(), false),
+            new SpectatorSpec(EntityTypes.MEERKAT.get(), false),
+            new SpectatorSpec(EntityTypes.MEERKAT.get(), false),
+            new SpectatorSpec(EntityTypes.DIKDIK.get(), false),
+            new SpectatorSpec(EntityTypes.FLAMINGO.get(), false),
+            new SpectatorSpec(EntityTypes.WARTHOG.get(), false),
+            new SpectatorSpec(EntityTypes.ZEBRA.get(), false),
+            new SpectatorSpec(EntityTypes.ZEBRA.get(), true),
+            new SpectatorSpec(EntityTypes.OSTRICH.get(), false),
+            new SpectatorSpec(EntityTypes.ZEBRA.get(), false),
+            new SpectatorSpec(EntityTypes.WARTHOG.get(), false),
+            // Row 2 — Mid grand herd arc (14 spots)
+            new SpectatorSpec(EntityTypes.WILDEBEEST.get(), false),
+            new SpectatorSpec(EntityTypes.GEMSBOK.get(), false),
+            new SpectatorSpec(EntityTypes.RHINO.get(), false),
+            new SpectatorSpec(EntityTypes.ZEBRA.get(), false),
+            new SpectatorSpec(EntityTypes.GEMSBOK.get(), false),
+            new SpectatorSpec(EntityTypes.RHINO.get(), false),
+            new SpectatorSpec(EntityTypes.WILDEBEEST.get(), false),
+            new SpectatorSpec(EntityTypes.OSTRICH.get(), false),
+            new SpectatorSpec(EntityTypes.FLAMINGO.get(), false),
+            new SpectatorSpec(EntityTypes.HIPPO.get(), false),
+            new SpectatorSpec(EntityTypes.WILDEBEEST.get(), false),
+            new SpectatorSpec(EntityTypes.RHINO.get(), true),
+            new SpectatorSpec(EntityTypes.OSTRICH.get(), false),
+            new SpectatorSpec(EntityTypes.HIPPO.get(), false),
+            // Row 3 — Outer monumental skyline arc (12 spots: elephants, giraffes, flanking herds)
+            new SpectatorSpec(EntityTypes.WILDEBEEST.get(), false),
+            new SpectatorSpec(EntityTypes.ELEPHANT.get(), false),
+            new SpectatorSpec(EntityTypes.GIRAFFE.get(), false),
+            new SpectatorSpec(EntityTypes.ELEPHANT.get(), false),
+            new SpectatorSpec(EntityTypes.ELEPHANT.get(), true),
+            new SpectatorSpec(EntityTypes.GIRAFFE.get(), false),
+            new SpectatorSpec(EntityTypes.GEMSBOK.get(), false),
+            new SpectatorSpec(EntityTypes.GIRAFFE.get(), false),
+            new SpectatorSpec(EntityTypes.ELEPHANT.get(), false),
+            new SpectatorSpec(EntityTypes.GIRAFFE.get(), true),
+            new SpectatorSpec(EntityTypes.ELEPHANT.get(), false),
+            new SpectatorSpec(EntityTypes.GIRAFFE.get(), false)
         };
 
-        BlockPos tip = PrideRockLandmark.PROMONTORY_TIP;
         for (int i = 0; i < Math.min(spots.size(), cast.length); i++) {
-            BlockPos spot = spots.get(i);
-            if (!level.isPositionEntityTicking(spot)) {
+            BlockPos rawSpot = spots.get(i);
+            if (!level.isPositionEntityTicking(rawSpot)) {
                 continue;
             }
-            int sy = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot.getX(), spot.getZ());
-            Entity created = cast[i].create(level);
+            BlockPos finalSpot = resolveOpenPlainSpot(level, rawSpot);
+            SpectatorSpec spec = cast[i];
+            Entity created = spec.type().create(level);
             if (!(created instanceof Mob mob)) continue;
-            float yawToRock = yawToward(spot.getX() + 0.5D, spot.getZ() + 0.5D, tip.getX() + 0.5D, tip.getZ() + 0.5D);
-            // New visitors enter from the savannah, outside their final semicircle.
-            int x = spot.getX() + 12;
-            int z = spot.getZ() + Math.round(spot.getZ() * 0.45f);
-            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-            mob.moveTo(x + 0.5, y, z + 0.5, yawToRock, 0);
-            mob.setYHeadRot(yawToRock);
-            mob.yBodyRot = yawToRock;
+            if (spec.baby() && mob instanceof AgeableMob ageable) {
+                ageable.setBaby(true);
+            }
+            BlockPos startPos = chooseFarStartPos(level, finalSpot, i);
+            float startYaw = yawToward(
+                    startPos.getX() + 0.5D, startPos.getZ() + 0.5D, finalSpot.getX() + 0.5D, finalSpot.getZ() + 0.5D);
+            mob.moveTo(startPos.getX() + 0.5D, startPos.getY(), startPos.getZ() + 0.5D, startYaw, 0.0F);
+            mob.setYHeadRot(startYaw);
+            mob.yBodyRot = startYaw;
             mob.addTag(CEREMONY_SPECTATOR_TAG);
             mob.setPersistenceRequired();
             if (!level.addFreshEntity(mob)) continue;
-            ceremony.arrivals.put(
-                    mob, new CeremonyArrival(mob, new Vec3(spot.getX() + 0.5, sy, spot.getZ() + 0.5), yawToRock, -20));
+            ceremony.spectatorTargets.put(
+                    mob, new Vec3(finalSpot.getX() + 0.5D, finalSpot.getY(), finalSpot.getZ() + 0.5D));
         }
+    }
+
+    /**
+     * Summons wild savannah animals already roaming far out on the plain east of Pride Rock so they
+     * visibly turn and trot/walk in to join the outer amphitheater, then return to wild AI afterward.
+     */
+    private static void recruitFarSavannahAnimals(@NotNull ServerLevel level, ActiveCeremony ceremony) {
+        AABB savannahBox =
+                new AABB(PrideRockLandmark.CENTER_X + 56, 56, -90, PrideRockLandmark.CENTER_X + 175, 110, 90);
+        List<ModAnimal> candidates = level.getEntitiesOfClass(ModAnimal.class, savannahBox, animal -> {
+            if (!animal.isAlive()
+                    || animal instanceof LionEntity
+                    || animal instanceof ZazuEntity
+                    || animal instanceof BugEntity
+                    || animal instanceof ToucanEntity) {
+                return false;
+            }
+            if (animal.getTags().contains(CEREMONY_SPECTATOR_TAG)
+                    || animal.getTags().contains(CEREMONY_RECRUITED_TAG)
+                    || animal.getTags().contains(PRIDE_RESIDENT_TAG)) {
+                return false;
+            }
+            return !animal.isLeashed() && !animal.isPassenger() && animal.getTarget() == null && !animal.isInWater();
+        });
+        if (candidates.isEmpty()) return;
+
+        BlockPos tip = PrideRockLandmark.PROMONTORY_TIP;
+        candidates.sort(Comparator.comparingDouble(a -> a.distanceToSqr(tip.getX(), a.getY(), tip.getZ())));
+
+        int recruited = 0;
+        int maxRecruited = 20;
+        for (ModAnimal animal : candidates) {
+            if (recruited >= maxRecruited) break;
+            // Place recruited wild herds along an outer gathering arc behind Row 3 matching their bearing.
+            double angle = Mth.clamp(
+                    Math.atan2(animal.getZ() - tip.getZ(), Math.max(8.0D, animal.getX() - tip.getX())), -0.88D, 0.88D);
+            double radius = 44.0D + (recruited % 3) * 5.0D;
+            int tx = tip.getX() + (int) Math.round(Math.cos(angle) * radius);
+            int tz = tip.getZ() + (int) Math.round(Math.sin(angle) * radius) + ((recruited % 2 == 0) ? 2 : -2);
+            BlockPos rawTarget = new BlockPos(Math.max(PrideRockLandmark.CENTER_X + 74, tx), 68, tz);
+            if (!level.isPositionEntityTicking(rawTarget)) continue;
+            BlockPos finalSpot = resolveOpenPlainSpot(level, rawTarget);
+            animal.addTag(CEREMONY_RECRUITED_TAG);
+            ceremony.spectatorTargets.put(
+                    animal, new Vec3(finalSpot.getX() + 0.5D, finalSpot.getY(), finalSpot.getZ() + 0.5D));
+            recruited++;
+        }
+    }
+
+    /** Finds open grass ground near target, dodging tree trunks, canopies, water, and cliff boulders. */
+    private static BlockPos resolveOpenPlainSpot(@NotNull ServerLevel level, @NotNull BlockPos target) {
+        return resolveOpenPlainSpot(level, target, PrideRockLandmark.CENTER_X + 66);
+    }
+
+    private static BlockPos resolveOpenPlainSpot(@NotNull ServerLevel level, @NotNull BlockPos target, int minX) {
+        int baseX = target.getX();
+        int baseZ = target.getZ();
+        int maxY = baseX < PrideRockLandmark.CENTER_X + 74 ? 71 : 86;
+        int gy = CeremonyArrival.findPlainGroundY(level, baseX, baseZ);
+        if (gy <= maxY && CeremonyArrival.hasClearHeadroom(level, baseX, gy, baseZ)) {
+            return new BlockPos(baseX, gy, baseZ);
+        }
+        for (int r = 1; r <= 5; r++) {
+            for (int dx = -r; dx <= r; dx++) {
+                for (int dz = -r; dz <= r; dz++) {
+                    if (Math.abs(dx) != r && Math.abs(dz) != r) continue;
+                    int nx = baseX + dx;
+                    int nz = baseZ + dz;
+                    if (nx < minX) continue;
+                    if (!level.isPositionEntityTicking(new BlockPos(nx, 68, nz))) continue;
+                    int ny = CeremonyArrival.findPlainGroundY(level, nx, nz);
+                    if (ny <= maxY && CeremonyArrival.hasClearHeadroom(level, nx, ny, nz)) {
+                        return new BlockPos(nx, ny, nz);
+                    }
+                }
+            }
+        }
+        return new BlockPos(baseX, gy, baseZ);
+    }
+
+    /**
+     * Picks a far savannah starting point along the outward radial vector from Pride Rock so herds
+     * visibly march in from across the plain, stepping inward only if outer chunks are not ticking.
+     */
+    private static BlockPos chooseFarStartPos(@NotNull ServerLevel level, @NotNull BlockPos finalSpot, int index) {
+        int minStartX = PrideRockLandmark.CENTER_X + 77;
+        double dx = Math.max(10.0D, finalSpot.getX() - (PrideRockLandmark.CENTER_X + 51));
+        double dz = finalSpot.getZ();
+        double len = Math.hypot(dx, dz);
+        double dirX = dx / len;
+        double dirZ = dz / len;
+        // Stagger approach distance (28..56 blocks outward) so herds arrive in natural waves.
+        int desiredOutward = 28 + (index % 5) * 7;
+        for (int outward = desiredOutward; outward >= 0; outward -= 4) {
+            int sx = Math.max(minStartX, finalSpot.getX() + (int) Math.round(dirX * outward));
+            int sz = finalSpot.getZ() + (int) Math.round(dirZ * outward);
+            BlockPos candidate = new BlockPos(sx, 68, sz);
+            if (level.isPositionEntityTicking(candidate)) {
+                return resolveOpenPlainSpot(level, candidate, minStartX);
+            }
+        }
+        BlockPos clamped = new BlockPos(Math.max(minStartX, finalSpot.getX()), 68, finalSpot.getZ());
+        if (level.isPositionEntityTicking(clamped)) {
+            return resolveOpenPlainSpot(level, clamped, minStartX);
+        }
+        return finalSpot;
     }
 
     private static void tickActiveCeremony(@NotNull ServerLevel level) {
@@ -1157,6 +1352,9 @@ public final class PrideRockQuestActions {
         boolean ready = true;
         for (CeremonyArrival arrival : c.arrivals.values()) ready &= arrival.tick();
         if (c.tick < 0) {
+            if (c.approachTicks > 0 && c.approachTicks % 26 == 0) {
+                playMigrationChorus(level, c);
+            }
             if (c.presenter != null && c.presenter.isAlive()) {
                 ready &= walkRoute(c.presenter, true, c.mark);
                 // Only the final straight is timed. Turns and pauses on the stairs can vary.
@@ -1208,14 +1406,25 @@ public final class PrideRockQuestActions {
             }
         }
 
+        // First swell as Rafiki lifts Simba overhead.
+        if (t == 35 && c.simbaUuid != null) {
+            playCongregationCheers(level, c, false);
+        }
+
         // Beat 2 (2.25s): The herd answers the presentation or crowning.
         if (t == 45) {
             if (c.simbaUuid == null && c.presenter != null) c.presenter.playCeremonyGesture("ceremony_reveal");
-            playCongregationCheers(level);
+            playCongregationCheers(level, c, true);
+        }
+
+        // Mid-presentation celebration swell before Mufasa roars.
+        if (t == 95 && c.simbaUuid != null) {
+            playCongregationCheers(level, c, false);
         }
 
         // Give the elephants time to answer before the king roars.
-        if (t == (c.simbaUuid == null ? 70 : 130)) {
+        int roarTick = c.simbaUuid == null ? 70 : 130;
+        if (t == roarTick) {
             playVictoryRoar(level);
             if (c.simbaPresentation) {
                 ChatHelper.broadcastNpcMessage(
@@ -1230,17 +1439,25 @@ public final class PrideRockQuestActions {
             }
         }
 
-        // A second answer near the end of the hold.
+        // Reverent ceremonial bow right after Mufasa's roar, then lift heads to cheer again.
+        if (t == roarTick + 10) {
+            c.bowing = true;
+        } else if (t == roarTick + (c.simbaUuid == null ? 40 : 65)) {
+            c.bowing = false;
+            playCongregationCheers(level, c, false);
+        }
+
+        // A grand second cheer near the end of the hold.
         if (t == (c.simbaUuid == null ? 115 : RafikiEntity.CUB_LOWER_TICK - 40)) {
-            playCongregationCheers(level);
+            playCongregationCheers(level, c, true);
             level.playSound(null, tip, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.9F, 1.0F);
         }
 
-        // The cub is safely down before the presenter steps aside.
+        // The cub is safely down before the presenter steps aside. Keep the crowd until departure!
         if (t == c.farewellTick) {
             releaseCeremonySimba(level);
             ChatHelper.broadcastNpcMessage(level, "Rafiki", "Asante sana! De Circle of Life turns on! Hahaha!");
-            clearSpectators(level);
+            playCongregationCheers(level, c, false);
         }
 
         c.tick++;
@@ -1268,6 +1485,29 @@ public final class PrideRockQuestActions {
             } else continue;
             departures.put(actor, new CeremonyArrival(actor, Vec3.atBottomCenterOf(destination), 90, 0));
         }
+
+        // Release all downstairs animals (recruited wild herds and ceremony visitors) back to their regular AI!
+        for (Mob spectator : ceremony.spectatorTargets.keySet()) {
+            if (!spectator.isAlive()) continue;
+            releaseSpectatorToRegularAi(level, spectator);
+        }
+    }
+
+    private static void releaseSpectatorToRegularAi(@NotNull ServerLevel level, @NotNull Mob spectator) {
+        spectator.setSprinting(false);
+        spectator.setXRot(0.0F);
+        spectator.getNavigation().stop();
+        if (spectator instanceof FlamingoEntity flamingo) {
+            flamingo.setStanding(false);
+        }
+        spectator.removeTag(CEREMONY_RECRUITED_TAG);
+        // Let the animal's own regular AI stroll naturally back into the savannah.
+        double angle = (level.random.nextDouble() - 0.5D) * Math.PI * 0.9D;
+        double dist = 12.0D + level.random.nextDouble() * 18.0D;
+        int wx = Mth.floor(spectator.getX() + Math.cos(angle) * dist);
+        int wz = Mth.floor(spectator.getZ() + Math.sin(angle) * dist);
+        int wy = CeremonyArrival.findPlainGroundY(level, wx, wz);
+        spectator.getNavigation().moveTo(wx + 0.5D, wy, wz + 0.5D, 1.0D);
     }
 
     private static void tickDepartures(ServerLevel level) {
@@ -1282,7 +1522,9 @@ public final class PrideRockQuestActions {
                     || actor.getTarget() != null
                     || actor.hurtTime > 0
                     || actor.isPassenger()
-                    || actor.isLeashed()) return true;
+                    || actor.isLeashed()) {
+                return true;
+            }
             if (actor instanceof SimbaEntity cub && cub.isOrderedToSit()) return true;
             return entry.getValue().tick();
         });
@@ -1461,30 +1703,155 @@ public final class PrideRockQuestActions {
         return arriving;
     }
 
-    private static void playCongregationCheers(@NotNull ServerLevel level) {
-        for (ElephantEntity elephant : level.getEntitiesOfClass(
-                ElephantEntity.class,
-                prideRockBox().inflate(40),
-                e -> e.isAlive() && e.getTags().contains(CEREMONY_SPECTATOR_TAG))) {
-            elephant.raiseTrunk();
+    /** Emits staggered savannah calls as herds march in from across the plain. */
+    private static void playMigrationChorus(@NotNull ServerLevel level, @NotNull ActiveCeremony ceremony) {
+        List<Mob> callers = new ArrayList<>();
+        for (Mob mob : ceremony.spectatorTargets.keySet()) {
+            if (mob.isAlive()) callers.add(mob);
         }
-        BlockPos plain = PrideRockLandmark.CEREMONY_SPECTATOR_SPOTS.get(0);
-        BlockPos plainSouth = PrideRockLandmark.CEREMONY_SPECTATOR_SPOTS.get(1);
-        level.playSound(null, plain, ModSoundEvents.ELEPHANT_TRUMPET.get(), SoundSource.NEUTRAL, 3.0F, 0.95F);
-        level.playSound(null, plainSouth, ModSoundEvents.ELEPHANT_TRUMPET.get(), SoundSource.NEUTRAL, 2.8F, 1.08F);
+        if (callers.isEmpty()) return;
+        int voices = Math.min(2, callers.size());
+        for (int i = 0; i < voices; i++) {
+            Mob caller = callers.get(level.random.nextInt(callers.size()));
+            if (caller instanceof ElephantEntity elephant) {
+                if (level.random.nextInt(3) == 0) {
+                    elephant.raiseTrunk();
+                    playPlainSound(level, elephant, ModSoundEvents.ELEPHANT_TRUMPET.get(), 4.0F, 0.9F, 0.22F);
+                } else {
+                    playPlainSound(level, elephant, ModSoundEvents.ELEPHANT_AMBIENT.get(), 3.8F, 0.9F, 0.2F);
+                }
+            } else {
+                playSpectatorVoice(level, caller, false);
+            }
+        }
+    }
+
+    private static void playCongregationCheers(
+            @NotNull ServerLevel level, @NotNull ActiveCeremony ceremony, boolean fullChorus) {
+        int elephantsVoiced = 0;
+        int zebrasVoiced = 0;
+        int rhinosVoiced = 0;
+        int flamingosVoiced = 0;
+        int birdsVoiced = 0;
+
+        for (Map.Entry<Mob, Vec3> entry : ceremony.spectatorTargets.entrySet()) {
+            Mob mob = entry.getKey();
+            if (!mob.isAlive()) continue;
+            Vec3 mark = entry.getValue();
+            double dx = mark.x - mob.getX();
+            double dz = mark.z - mob.getZ();
+            boolean settled = dx * dx + dz * dz <= 4.5D * 4.5D;
+            boolean animateThis = fullChorus || level.random.nextInt(3) != 0;
+
+            if (mob instanceof ElephantEntity elephant) {
+                if (animateThis) elephant.raiseTrunk();
+                if (elephantsVoiced < (fullChorus ? 3 : 2)) {
+                    playPlainSound(level, elephant, ModSoundEvents.ELEPHANT_TRUMPET.get(), 4.5F, 0.88F, 0.26F);
+                    elephantsVoiced++;
+                }
+            } else if (mob instanceof OstrichEntity ostrich) {
+                if (animateThis) {
+                    ostrich.flapWings();
+                    if (settled) ceremony.pendingHops.add(ostrich);
+                }
+                if (birdsVoiced < (fullChorus ? 2 : 1)) {
+                    playPlainSound(level, ostrich, ModSoundEvents.RAFIKI_BIRD_AMBIENT.get(), 3.6F, 0.85F, 0.2F);
+                    birdsVoiced++;
+                }
+            } else if (mob instanceof RhinoEntity rhino) {
+                if (animateThis) rhino.playCeremonyCheer();
+                if (rhinosVoiced < (fullChorus ? 2 : 1)) {
+                    playPlainSound(level, rhino, ModSoundEvents.RHINO_AMBIENT.get(), 4.0F, 0.92F, 0.18F);
+                    rhinosVoiced++;
+                }
+            } else if (mob instanceof HippoEntity hippo) {
+                if (animateThis) hippo.playCeremonyCheer();
+                if (rhinosVoiced < 2) {
+                    playPlainSound(level, hippo, ModSoundEvents.ELEPHANT_AMBIENT.get(), 3.8F, 0.72F, 0.12F);
+                    rhinosVoiced++;
+                }
+            } else if (mob instanceof FlamingoEntity flamingo) {
+                if (animateThis && settled) flamingo.setStanding(true);
+                if (flamingosVoiced < (fullChorus ? 2 : 1)) {
+                    playPlainSound(level, flamingo, ModSoundEvents.FLAMINGO_AMBIENT.get(), 3.8F, 0.95F, 0.2F);
+                    flamingosVoiced++;
+                }
+            } else if (mob instanceof ZebraEntity zebra) {
+                if (animateThis && settled) ceremony.pendingHops.add(zebra);
+                if (zebrasVoiced < (fullChorus ? 2 : 1)) {
+                    playPlainSound(level, zebra, ModSoundEvents.ZEBRA_AMBIENT.get(), 4.0F, 0.92F, 0.22F);
+                    zebrasVoiced++;
+                }
+            } else if (mob instanceof DikDikEntity dikDik) {
+                if (animateThis) {
+                    dikDik.playCeremonyCheer();
+                    if (settled) ceremony.pendingHops.add(dikDik);
+                }
+            } else if (mob instanceof WarthogEntity
+                    || mob instanceof GemsbokEntity
+                    || mob instanceof WildebeestEntity
+                    || mob instanceof MeerkatEntity) {
+                if (animateThis && settled && level.random.nextBoolean()) {
+                    ceremony.pendingHops.add(mob);
+                }
+            }
+        }
+
+        // Ensure elephants and Zazu always ring clearly even if spectators are still mid-approach.
+        if (elephantsVoiced == 0) {
+            BlockPos plain = PrideRockLandmark.CEREMONY_SPECTATOR_SPOTS.get(0);
+            level.playSound(null, plain, ModSoundEvents.ELEPHANT_TRUMPET.get(), SoundSource.NEUTRAL, 4.2F, 0.96F);
+        }
         level.playSound(
                 null,
                 PrideRockLandmark.PROMONTORY_PERCH,
                 ModSoundEvents.ZAZU_TALK.get(),
                 SoundSource.NEUTRAL,
-                1.2F,
+                1.6F,
                 1.0F);
     }
 
+    private static void playSpectatorVoice(@NotNull ServerLevel level, @NotNull Mob mob, boolean loud) {
+        float vol = loud ? 4.2F : 3.6F;
+        if (mob instanceof ZebraEntity) {
+            playPlainSound(level, mob, ModSoundEvents.ZEBRA_AMBIENT.get(), vol, 0.92F, 0.22F);
+        } else if (mob instanceof RhinoEntity) {
+            playPlainSound(level, mob, ModSoundEvents.RHINO_AMBIENT.get(), vol, 0.9F, 0.18F);
+        } else if (mob instanceof FlamingoEntity) {
+            playPlainSound(level, mob, ModSoundEvents.FLAMINGO_AMBIENT.get(), vol, 0.95F, 0.2F);
+        } else if (mob instanceof OstrichEntity) {
+            playPlainSound(level, mob, ModSoundEvents.RAFIKI_BIRD_AMBIENT.get(), vol, 0.85F, 0.2F);
+        } else if (mob instanceof HippoEntity) {
+            playPlainSound(level, mob, ModSoundEvents.ELEPHANT_AMBIENT.get(), vol, 0.72F, 0.12F);
+        } else if (mob instanceof ElephantEntity) {
+            playPlainSound(level, mob, ModSoundEvents.ELEPHANT_AMBIENT.get(), vol, 0.9F, 0.2F);
+        } else {
+            playPlainSound(level, mob, ModSoundEvents.ZEBRA_AMBIENT.get(), vol, 0.95F, 0.2F);
+        }
+    }
+
+    private static void playPlainSound(
+            @NotNull ServerLevel level,
+            @NotNull Mob source,
+            @NotNull SoundEvent sound,
+            float volume,
+            float basePitch,
+            float pitchSpread) {
+        float pitch = basePitch + level.random.nextFloat() * pitchSpread;
+        if (source.isBaby()) pitch = Math.min(1.8F, pitch * 1.35F);
+        level.playSound(null, source.blockPosition(), sound, SoundSource.NEUTRAL, volume, pitch);
+    }
+
     private static void clearSpectators(ServerLevel level) {
-        for (Mob mob : level.getEntitiesOfClass(
-                Mob.class, prideRockBox().inflate(50.0D), m -> m.getTags().contains(CEREMONY_SPECTATOR_TAG))) {
+        AABB search = prideRockBox().inflate(90.0D);
+        for (Mob mob :
+                level.getEntitiesOfClass(Mob.class, search, m -> m.getTags().contains(CEREMONY_SPECTATOR_TAG))) {
             mob.discard();
+        }
+        for (Mob mob :
+                level.getEntitiesOfClass(Mob.class, search, m -> m.getTags().contains(CEREMONY_RECRUITED_TAG))) {
+            mob.setSprinting(false);
+            mob.removeTag(CEREMONY_RECRUITED_TAG);
         }
     }
 
