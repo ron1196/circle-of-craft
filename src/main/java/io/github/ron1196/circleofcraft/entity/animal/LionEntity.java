@@ -108,7 +108,13 @@ public class LionEntity extends ModAnimal implements GenderedAnimal, AnimatedLio
                 && this.getTags().contains(PrideRockQuestActions.PRIDE_RESIDENT_TAG)
                 && this.level().dimension() == Dimensions.PRIDE_LANDS_LEVEL) {
             double distSq = this.blockPosition().distSqr(PrideRockLandmark.DEN_HEART);
-            if (distSq > (double) PrideRockLandmark.RESIDENT_LEASH_RADIUS * PrideRockLandmark.RESIDENT_LEASH_RADIUS) {
+            boolean fellOffCliff = this.getY() < PrideRockLandmark.DEN_FLOOR_Y - 12;
+            if (fellOffCliff) {
+                BlockPos home = PrideRockLandmark.DEN_MOUTH;
+                this.moveTo(home.getX() + 0.5D, home.getY(), home.getZ() + 0.5D, -90.0F, 0.0F);
+                this.getNavigation().stop();
+            } else if (distSq
+                    > (double) PrideRockLandmark.RESIDENT_LEASH_RADIUS * PrideRockLandmark.RESIDENT_LEASH_RADIUS) {
                 BlockPos home = PrideRockLandmark.DEN_MOUTH;
                 this.getNavigation().moveTo(home.getX() + 0.5D, home.getY(), home.getZ() + 0.5D, 0.9D);
             }

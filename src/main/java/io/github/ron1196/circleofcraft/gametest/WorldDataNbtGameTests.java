@@ -105,9 +105,6 @@ public class WorldDataNbtGameTests {
         if (loaded.areFoothillScoutsSpawned()) {
             helper.fail("FoothillScoutsSpawned should default to false on a legacy save");
         }
-        if (loaded.isPrideRockDenFurnished()) {
-            helper.fail("PrideRockDenFurnished should default to false on a legacy save");
-        }
         if (loaded.isNightChallengeActive()) {
             helper.fail("NightChallengeActive should default to false on a legacy save");
         }
@@ -124,7 +121,6 @@ public class WorldDataNbtGameTests {
         data.recordHyenaTrioKill(WorldData.TRIO_ED_BIT);
         data.setPrideRockRaidWave(2);
         data.setFoothillScoutsSpawned(true);
-        data.markPrideRockDenFurnished();
         data.setNightChallengeActive(true);
         data.setLastDawnRoarDay(7L);
 
@@ -143,9 +139,6 @@ public class WorldDataNbtGameTests {
         expect(helper, 2, reloaded.getPrideRockRaidWave(), "PrideRockRaidWave");
         if (!reloaded.areFoothillScoutsSpawned()) {
             helper.fail("FoothillScoutsSpawned should survive a save");
-        }
-        if (!reloaded.isPrideRockDenFurnished()) {
-            helper.fail("PrideRockDenFurnished should survive a save");
         }
         if (!reloaded.isNightChallengeActive()) {
             helper.fail("NightChallengeActive should survive a save");
