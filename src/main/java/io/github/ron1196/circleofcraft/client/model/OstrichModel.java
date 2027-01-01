@@ -112,6 +112,7 @@ public class OstrichModel extends HierarchicalModel<OstrichEntity> {
             float headPitch) {
         this.root().getAllParts().forEach(ModelPart::resetPose);
         this.animate(entity.idle, OstrichAnimation.OSTRICH_IDLE, ageInTicks);
+        this.animate(entity.flap, OstrichAnimation.OSTRICH_FLAP, ageInTicks);
         if (limbSwingAmount > 0.65F) {
             this.animateWalk(OstrichAnimation.OSTRICH_RUN_B_1, limbSwing, limbSwingAmount, 2.0F, 2.0F);
         } else {

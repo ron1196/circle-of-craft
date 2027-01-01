@@ -1,6 +1,7 @@
 package io.github.ron1196.circleofcraft.entity.animal;
 
 import io.github.ron1196.circleofcraft.data.ModCriteriaTriggers;
+import io.github.ron1196.circleofcraft.entity.ai.CeremonyGatherGoal;
 import io.github.ron1196.circleofcraft.entity.ai.CrossTypeBreedGoal;
 import io.github.ron1196.circleofcraft.entity.animal.favor.AnimalFavor;
 import io.github.ron1196.circleofcraft.entity.animal.favor.AnimalFavorEntry;
@@ -38,7 +39,7 @@ import org.jetbrains.annotations.NotNull;
 public abstract class ModAnimal extends Animal {
     @Override
     public boolean isEffectiveAi() {
-        return super.isEffectiveAi() && !PrideRockQuestActions.isStaging(this);
+        return super.isEffectiveAi() && !PrideRockQuestActions.isPromontoryStaging(this);
     }
 
     protected static final Random QUEST_RANDOM = new Random();
@@ -55,6 +56,7 @@ public abstract class ModAnimal extends Animal {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(0, new CeremonyGatherGoal(this));
         this.goalSelector.addGoal(2, new CrossTypeBreedGoal(this, 1.0));
         this.goalSelector.addGoal(4, new FollowParentGoal(this, 1.1));
         this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 1.0));
