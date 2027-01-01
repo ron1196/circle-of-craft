@@ -31,20 +31,27 @@ class PrideRockLandmarkTest {
 
     @Test
     void denLandmarksHaveWalkableHeadroom() {
-        for (BlockPos pos : new BlockPos[] {
-            PrideRockLandmark.DEN_HEART,
-            PrideRockLandmark.ROYAL_SHELF,
-            PrideRockLandmark.DEN_BED_FOOT,
-            PrideRockLandmark.DEN_BED_FOOT.west(),
-            PrideRockLandmark.DEN_GRINDING_BOWL
-        }) {
-            int localX = pos.getX() - PrideRockLandmark.CENTER_X;
-            int z = pos.getZ();
-            int floor = PrideRockDen.shelf(localX, z);
-            int clearance = PrideRockDen.clearance(localX, z);
-            assertEquals(PrideRockLandmark.DEN_FLOOR_Y + floor + 1, pos.getY());
-            assertTrue(clearance - floor >= 3, "Den spot " + pos + " lacked headroom");
+        for (BlockPos pos : new BlockPos[] {PrideRockLandmark.DEN_HEART, PrideRockLandmark.ROYAL_SHELF}) {
+            assertDenSpotWalkable(pos);
         }
+        assertTrue(PrideRockLandmark.PRIDE_LOUNGE_SPOTS.size() >= 9);
+        for (BlockPos pos : PrideRockLandmark.PRIDE_LOUNGE_SPOTS) {
+            int localX = pos.getX() - PrideRockLandmark.CENTER_X;
+            if (localX < 0) {
+                assertDenSpotWalkable(pos);
+            } else {
+                assertEquals(PrideRock.ledgeTop(localX, pos.getZ()) + 1, pos.getY());
+            }
+        }
+    }
+
+    private static void assertDenSpotWalkable(BlockPos pos) {
+        int localX = pos.getX() - PrideRockLandmark.CENTER_X;
+        int z = pos.getZ();
+        int floor = PrideRockDen.shelf(localX, z);
+        int clearance = PrideRockDen.clearance(localX, z);
+        assertEquals(PrideRockLandmark.DEN_FLOOR_Y + floor + 1, pos.getY());
+        assertTrue(clearance - floor >= 3, "Den spot " + pos + " lacked headroom");
     }
 
     @Test

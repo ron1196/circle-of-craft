@@ -34,7 +34,6 @@ public class WorldData extends SavedData {
     private int defeatedHyenaTrioMask = 0;
     private int prideRockRaidWave = 0;
     private boolean foothillScoutsSpawned = false;
-    private boolean prideRockDenFurnished = false;
     private boolean nightChallengeActive = false;
     private long lastDawnRoarDay = -1L;
 
@@ -169,17 +168,6 @@ public class WorldData extends SavedData {
         }
     }
 
-    public boolean isPrideRockDenFurnished() {
-        return prideRockDenFurnished;
-    }
-
-    public void markPrideRockDenFurnished() {
-        if (!this.prideRockDenFurnished) {
-            this.prideRockDenFurnished = true;
-            setDirty();
-        }
-    }
-
     public boolean isNightChallengeActive() {
         return nightChallengeActive;
     }
@@ -226,7 +214,6 @@ public class WorldData extends SavedData {
             data.prideRockRaidWave = 1;
         }
         data.foothillScoutsSpawned = tag.getBoolean("FoothillScoutsSpawned");
-        data.prideRockDenFurnished = tag.getBoolean("PrideRockDenFurnished");
         data.nightChallengeActive = tag.getBoolean("NightChallengeActive");
         data.lastDawnRoarDay = tag.contains("LastDawnRoarDay") ? tag.getLong("LastDawnRoarDay") : -1L;
         return data;
@@ -244,7 +231,6 @@ public class WorldData extends SavedData {
         tag.putInt("PrideRockRaidWave", prideRockRaidWave);
         tag.putBoolean("PrideRockRaidSpawned", prideRockRaidWave > 0);
         tag.putBoolean("FoothillScoutsSpawned", foothillScoutsSpawned);
-        tag.putBoolean("PrideRockDenFurnished", prideRockDenFurnished);
         tag.putBoolean("NightChallengeActive", nightChallengeActive);
         tag.putLong("LastDawnRoarDay", lastDawnRoarDay);
         return tag;

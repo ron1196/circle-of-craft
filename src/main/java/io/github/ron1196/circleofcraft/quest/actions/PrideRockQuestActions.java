@@ -32,7 +32,6 @@ import io.github.ron1196.circleofcraft.quest.questline.PrideRockQuestline.Stage;
 import io.github.ron1196.circleofcraft.quest.questline.QuestlineManager;
 import io.github.ron1196.circleofcraft.quest.stage.QuestTrigger;
 import io.github.ron1196.circleofcraft.registry.EntityTypes;
-import io.github.ron1196.circleofcraft.registry.ModBlocks;
 import io.github.ron1196.circleofcraft.registry.ModItems;
 import io.github.ron1196.circleofcraft.registry.ModSoundEvents;
 import io.github.ron1196.circleofcraft.util.ChatHelper;
@@ -48,7 +47,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundStopSoundPacket;
@@ -72,9 +70,6 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.BedBlock;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -82,10 +77,10 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Idempotent world-state helper, resident court manager, Royal Den furnisher, foothill scout
- * encounter, two-wave siege controller, repeatable night defense challenge, and movie-faithful
- * choreographed Pride Rock ceremony engine (featuring Rafiki, Mufasa, Sarabi, Zazu, Simba, and a
- * gathered semicircle of savannah herds below the cliff).
+ * Idempotent world-state helper, resident court manager, foothill scout encounter, two-wave siege
+ * controller, repeatable night defense challenge, and movie-faithful choreographed Pride Rock
+ * ceremony engine (featuring Rafiki, Mufasa, Sarabi, Zazu, Simba, and a gathered semicircle of
+ * savannah herds below the cliff).
  */
 public final class PrideRockQuestActions {
 
@@ -98,7 +93,9 @@ public final class PrideRockQuestActions {
     public static final String CEREMONY_SPECTATOR_TAG = "coc_pride_rock_spectator";
     public static final String CEREMONY_RECRUITED_TAG = "coc_pride_rock_recruited";
 
-    public static final int RESIDENT_PRIDE_COUNT = 3;
+    public static final int RESIDENT_LIONESS_COUNT = 5;
+    public static final int RESIDENT_CUB_COUNT = 3;
+    public static final int RESIDENT_PRIDE_COUNT = 1 + RESIDENT_LIONESS_COUNT + RESIDENT_CUB_COUNT;
     public static final int FOOTHILL_SCOUT_COUNT = 4;
     public static final int RAID_WAVE1_COUNT = 5;
     public static final int RAID_WAVE2_COUNT = 6;
@@ -297,7 +294,6 @@ public final class PrideRockQuestActions {
         }
 
         if (prideLands != null && isPrideRockLoaded(prideLands)) {
-            ensureDenFurnishings(prideLands, worldData);
             ensureCourtResidents(prideLands, stage);
             if (stage == Stage.CLEAR_FOOTHILL_SCOUTS) {
                 ensureFoothillScoutsActive(prideLands, worldData, false);
@@ -308,9 +304,9 @@ public final class PrideRockQuestActions {
     }
 
     /**
-     * Periodic Pride Lands server tick for Pride Rock: maintains the resident court & den
-     * furnishings when players are nearby, ticks the movie-faithful ceremony, manages foothill
-     * scouts, the 2-wave siege, repeatable night challenges, and Mufasa's distant dawn roar.
+     * Periodic Pride Lands server tick for Pride Rock: maintains the resident court when players
+     * are nearby, ticks the movie-faithful ceremony, manages foothill scouts, the 2-wave siege,
+     * repeatable night challenges, and Mufasa's distant dawn roar.
      */
     public static void tickPrideLands(@NotNull ServerLevel prideLands) {
         if (prideLands.dimension() != Dimensions.PRIDE_LANDS_LEVEL) {
@@ -329,7 +325,6 @@ public final class PrideRockQuestActions {
         if (gameTime % 40 == 0) {
             boolean playerNearby = hasPlayerNearPrideRock(prideLands, PrideRockLandmark.COURT_ACTIVATION_RADIUS);
             if (playerNearby && isPrideRockLoaded(prideLands)) {
-                ensureDenFurnishings(prideLands, worldData);
                 ensureCourtResidents(prideLands, stage);
             } else if (!playerNearby
                     && activeCeremony == null
@@ -405,38 +400,6 @@ public final class PrideRockQuestActions {
         activeCeremony = null;
     }
 
-    // ── Royal Den Furnishings (One-Time Cozy Sanctuary) ─────────────────────
-
-    /**
-     * Places a traveler's Pride Bed and Grinding Bowl inside the south alcove of the Royal Den
-     * once per world so players can rest through the night to sunrise right beside the pride.
-     */
-    public static void ensureDenFurnishings(@NotNull ServerLevel prideLands, @NotNull WorldData worldData) {
-        if (worldData.isPrideRockDenFurnished()) {
-            return;
-        }
-        if (!prideLands.isPositionEntityTicking(PrideRockLandmark.DEN_BED_FOOT)
-                || !prideLands.isPositionEntityTicking(PrideRockLandmark.DEN_GRINDING_BOWL)) {
-            return;
-        }
-
-        BlockPos footPos = PrideRockLandmark.DEN_BED_FOOT;
-        BlockPos headPos = footPos.west();
-        if (prideLands.isEmptyBlock(footPos) && prideLands.isEmptyBlock(headPos)) {
-            BlockState bedBase =
-                    ModBlocks.PRIDE_BED.get().defaultBlockState().setValue(BedBlock.FACING, Direction.WEST);
-            prideLands.setBlock(footPos, bedBase.setValue(BedBlock.PART, BedPart.FOOT), 3);
-            prideLands.setBlock(headPos, bedBase.setValue(BedBlock.PART, BedPart.HEAD), 3);
-        }
-
-        BlockPos bowlPos = PrideRockLandmark.DEN_GRINDING_BOWL;
-        if (prideLands.isEmptyBlock(bowlPos)) {
-            prideLands.setBlock(bowlPos, ModBlocks.GRINDING_BOWL.get().defaultBlockState(), 3);
-        }
-
-        worldData.markPrideRockDenFurnished();
-    }
-
     // ── Resident Court (Mufasa, Royal Zazu, Sarabi & Resident Pride) ────────
 
     /**
@@ -487,7 +450,7 @@ public final class PrideRockQuestActions {
             }
         }
 
-        // 3. Resident pride (Sarabi + pride huntress + playful cub; skip mid-raid)
+        // 3. Resident pride (Sarabi + lionesses + playful cubs living in the Royal Den & terraces; skip mid-raid)
         if (raidOrChallenge) {
             return;
         }
@@ -498,18 +461,26 @@ public final class PrideRockQuestActions {
                 l -> l.isAlive()
                         && l.getTags().contains(PRIDE_RESIDENT_TAG)
                         && !l.getTags().contains(PRIDE_SARABI_TAG));
+        int adultCount = (int) residents.stream().filter(l -> !l.isBaby()).count();
+        int cubCount = (int) residents.stream().filter(LionEntity::isBaby).count();
         int missing = RESIDENT_PRIDE_COUNT - 1 - residents.size();
-        boolean needsHuntress = residents.stream().noneMatch(l -> !l.isBaby());
         for (int i = 0; i < missing; i++) {
-            int slot = needsHuntress ? 1 : 2;
-            BlockPos spot = PrideRockLandmark.PRIDE_LOUNGE_SPOTS.get(slot);
+            boolean spawnAdult = adultCount < RESIDENT_LIONESS_COUNT;
+            int slot = spawnAdult ? (1 + adultCount) : (1 + RESIDENT_LIONESS_COUNT + cubCount);
+            BlockPos spot =
+                    PrideRockLandmark.PRIDE_LOUNGE_SPOTS.get(slot % PrideRockLandmark.PRIDE_LOUNGE_SPOTS.size());
             LionEntity lion = EntityTypes.LION.get().create(prideLands);
             if (lion == null) continue;
             lion.moveTo(
                     spot.getX() + 0.5D, spot.getY(), spot.getZ() + 0.5D, prideLands.random.nextFloat() * 360.0F, 0.0F);
-            lion.setGender(Gender.FEMALE);
-            if (!needsHuntress) lion.setBaby(true);
-            needsHuntress = false;
+            if (spawnAdult) {
+                lion.setGender(Gender.FEMALE);
+                adultCount++;
+            } else {
+                lion.setGender(cubCount % 2 == 0 ? Gender.FEMALE : Gender.MALE);
+                lion.setBaby(true);
+                cubCount++;
+            }
             lion.addTag(PRIDE_RESIDENT_TAG);
             lion.setPersistenceRequired();
             prideLands.addFreshEntity(lion);
